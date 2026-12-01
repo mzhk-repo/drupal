@@ -76,7 +76,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Edge cases.** Несумісність версій CMS/core/PHP → зупинити фазу й повернутись до spec §3.1; `mariadb` довго ініціалізується на першому старті → healthcheck зі `start_period`; права на bind mounts для UID `www-data`; `cron` не може стартувати здоровим до інсталяції Drupal (старт `cron` відкладається — профіль у compose, `replicas: 0` у стеку); `drush site:install --existing-config` на Drupal CMS 2.2 може мати нюанси з рецептами (перевіряється в 1.6); на staging має вистачити диска під повний дамп D7 (Q2).
 
-### [ ] Задача 1.1: Скелет репозиторію, AGENTS.md, AI_CONTEXT.md, скіли
+### [x] Задача 1.1: Скелет репозиторію, AGENTS.md, AI_CONTEXT.md, скіли
 
 - **Ціль:** Репозиторій має узгоджену структуру, правила для ШІ-агента та початковий контекст проєкту.
 - **Залежності:** Немає

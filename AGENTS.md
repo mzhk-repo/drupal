@@ -11,3 +11,32 @@ Use the default triage labels. See `docs/agents/triage-labels.md`.
 ### Domain docs
 
 This is a single-context project. See `docs/agents/domain.md`.
+
+## Project workflow
+
+Read `docs/AI_CONTEXT.md`, the relevant `docs/SPEC.md` and `docs/ROADMAP.md` sections, and the active changelog before substantive work. Source documents and applicable ADRs take precedence over the summary. Follow the applicable project skill in `.claude/skills/`.
+
+### Structure
+
+`web/modules/custom/` contains project modules; `config/sync/` contains exported Drupal configuration; `docker/` holds image configuration; `scripts/` holds operational scripts; `docs/` contains project documentation. See roadmap §1.3 for the target tree.
+
+### Constraints
+
+- Export configuration with `drush config:export`; never edit `config/sync` manually. Do not modify `vendor/`.
+- Never commit secrets; use SOPS/age and the specified secrets workflow. Keep production code immutable.
+- Do not add modules or packages outside the approved lists in `docs/SPEC.md` §§0.3 and 3.2 without an explicit decision.
+- Preserve unrelated work and obtain explicit authorization for production changes.
+
+### Approved tools and checks
+
+The approved tools are Context7 MCP, PHPStan, PHPCS, PHPUnit, Gitleaks, Trivy, Hadolint, ShellCheck, Yamllint, SOPS and age; see `docs/SPEC.md` §0.3. Roadmap D6 identifies proposed test-only tools requiring approval.
+
+Once the corresponding files and dependencies exist, use `composer validate` and `composer audit`, `vendor/bin/phpcs`, `vendor/bin/phpstan analyse`, `vendor/bin/phpunit`, `shellcheck scripts/*.sh`, `yamllint`, `hadolint` and `trivy` as applicable; build with `docker compose build` when the Compose configuration exists. Check the relevant roadmap task for exact commands and acceptance criteria. These commands are not yet verified against an implemented project.
+
+### Script categories
+
+- **1a:** checks and diagnostics without reading secret values or using SOPS; `verify-env.sh` is the specified specialized exception.
+- **1b:** environment preparation without SOPS; follow the secret-handling restrictions of the relevant roadmap task.
+- **2:** operational scripts such as backup and restore that may require secrets; follow the environment contract and use safe temporary storage. `dev-init.sh` is a dev-only exception without SOPS.
+
+See `docs/ROADMAP.md` and `docs/scripts_runbook.md` when available for exact contracts.

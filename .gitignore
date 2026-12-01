@@ -12,3 +12,10 @@ logs/
 **/logs/
 .archive
 
+# Local secrets, dependencies, generated files and database dumps
+.secrets/
+vendor/
+web/sites/default/files/
+*.sql
+*.sql.gz
+*.tmp
