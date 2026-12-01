@@ -6,18 +6,18 @@
 
 ## 0. Експрес-аудит
 
-### 0.1 Відкриті питання
+### 0.1 Підтверджені питання
 
-Питання щодо мов новин D7 закрито: увесь архів новин D7 ведеться виключно українською мовою. Інші питання не блокують старт Phase 0 — для кожного діє припущення за замовчуванням, яке замінюється після підтвердження.
+Питання щодо мов новин D7 закрито: увесь архів новин D7 ведеться виключно українською мовою. Відповіді Q1–Q6 підтверджено 01.12.2026; деталі реалізації, не визначені відповідями, залишаються предметом проєктування.
 
-| \# | Питання | Прийняте припущення (діє, доки немає відповіді) | 
+| \# | Питання | Підтверджена відповідь |
 | ----- | ----- | ----- | 
-| Q1 | Які мови підтримуються для нових сторінок порталу? | `[ASSUMPTION]` `uk` (основна) + `en` для нових статичних сторінок і меню | 
-| Q2 | Обсяг архіву D7 (кількість новин, ГБ файлів) і як ETL отримує доступ до БД D7? PRD описує файли (`rsync`), але не джерело БД | `[ASSUMPTION]` ≤ 10 000 новин (майже 7 000), ≤ 20 ГБ файлів; дамп БД D7 імпортується в тимчасову схему `d7_source` тієї ж MariaDB на час міграції й видаляється після cut-over | 
-| Q3 | Чи є staging-середовище? PRD згадує dev/staging, але не описує їх | `[ASSUMPTION]` окремий Swarm-стек `drupal-stg` тієї самої топології (окремий домен і дані); dev — локальний `docker compose` на тих самих образах | 
-| Q4 | Очікуване навантаження та SLA? | `[ASSUMPTION]` ≤ 50 000 переглядів/добу, ≤ 200 одночасних відвідувачів у пік, \~95% анонімного трафіку; доступність 99,5%/міс., RPO 24 год, RTO 4 год | 
-| Q5 | Чи потрібні SMTP і форми зворотного зв'язку на запуску? | `[ASSUMPTION]` ні: 200рми з email-розсилкою та системні листи Drupal поза MVP; контакти — статичні сторінки; аварійне відновлення `uid=1` — через `drush uli`; email-сповіщення Update Manager вимкнені (замінені `composer audit` у CI) | 
-| Q6 | Як саме реалізується парсинг ресурсів OpenCloud на сторінках сайту — клієнтським JS у браузері чи PHP-бекендом Drupal? | `[ASSUMPTION]` базово — клієнтський рівень (CSP + CORS allowlist); якщо потрібен серверний парсинг у PHP, у модулі `university_site` додається окремий сервіс із SSRF-allowlist, таймаутами 3–5 с, `Xss::filter()` та кешем із TTL 5–15 хв | 
+| Q1 | Які мови підтримуються для нових сторінок порталу? | `uk` (основна) + `en` для нових статичних сторінок і меню |
+| Q2 | Обсяг архіву D7 (кількість новин, ГБ файлів) і як ETL отримує доступ до БД D7? PRD описує файли (`rsync`), але не джерело БД | ≤ 10 000 новин (майже 7 000), ≤ 20 ГБ файлів; дамп БД D7 імпортується в тимчасову схему `d7_source` тієї ж MariaDB на час міграції й видаляється після cut-over |
+| Q3 | Чи є staging-середовище? PRD згадує dev/staging, але не описує їх | dev/stage — один окремий Swarm-стек `drupal-stg`, дзеркальний до production за топологією, образами та способом деплою, з окремими доменами, секретами й даними |
+| Q4 | Очікуване навантаження та SLA? | ≤ 50 000 переглядів/добу, ≤ 200 одночасних відвідувачів у пік, \~95% анонімного трафіку; доступність 99,5%/міс., RPO 24 год, RTO 4 год |
+| Q5 | Чи потрібні SMTP і форми зворотного зв'язку на запуску? | ні: форми з email-розсилкою та системні листи Drupal поза MVP; контакти — статичні сторінки; аварійне відновлення `uid=1` — через `drush uli`; email-сповіщення Update Manager вимкнені (замінені `composer audit` у CI) |
+| Q6 | Як саме реалізується парсинг ресурсів OpenCloud на сторінках сайту — клієнтським JS у браузері чи PHP-бекендом Drupal? | PHP-бекенд Drupal формує з багаторівневої структури публічного посилання OpenCloud без пароля збережений HTML; розробник визначає типи, поля, правила зіставлення та за потреби розклад, редактор обирає тип і джерело та запускає ручне оновлення; файли відкриваються безпосередньо з OpenCloud; при збої зберігається останній успішний результат і редактор бачить помилку |
 
 ### 0.2 Головні ризики та прості рішення
 
@@ -84,7 +84,7 @@
 
  6. Media-бандл `cloud_document` і стабільний маршрут `/doc/{mid}` (HTTP 302 з `Cache-Control: no-store, max-age=0`, обов'язкова перевірка статусу публікації, бандлу, entity access і дозволеного хоста/протоколу/порту/формату шляху).
 
- 7. Контрольований allowlist для парсингу й вбудовування ресурсів OpenCloud на сторінках сайту (CSP, CORS; за потреби серверного парсингу — SSRF-захист і санація).
+ 7. Контрольований allowlist для парсингу й вбудовування ресурсів OpenCloud на сторінках сайту (CSP, CORS; серверний парсинг із SSRF-захистом і санацією).
 
  8. SEO-стек: `pathauto`, `metatag` (`canonical`, `robots`, Open Graph, **Dublin Core `DC.*`** для Google Scholar), `schema_metatag` (**JSON-LD `CollegeOrUniversity`, `NewsArticle`**), `simple_sitemap` (`hreflang`).
 
@@ -102,7 +102,7 @@
 
 * Міграція не-новинного контенту, таксономій, форм, блоків і облікових записів авторів D7.
 
-* Кастомний API-клієнт OpenCloud, фонова синхронізація метаданих, Graph API-виклики, Entra App Roles.
+* Загальний кастомний API-клієнт OpenCloud, фонова синхронізація метаданих поза оновленням структурованих списків (Q6), Graph API-виклики, Entra App Roles.
 
 * Мультинодовий/HA-режим, blue-green deployment, Kubernetes, CDN, WAF, зовнішній пошуковий рушій `[ASSUMPTION]`.
 
@@ -142,7 +142,7 @@
 
 **F7. Міграція та cut-over (одноразово).**
 
-1. `rsync` файлів D7 у `/srv/drupal/migration/source/` (read-only) та імпорт дампу БД D7 у тимчасову схему `d7_source` `[ASSUMPTION]`.
+1. `rsync` файлів D7 у `/srv/drupal/migration/source/` (read-only) та імпорт дампу БД D7 у тимчасову схему `d7_source`.
 
 2. PoC-прогін на 100 новинах (включно з `MediaTokenReplace`, інлайн-картинками, звітом аудиту).
 
@@ -171,7 +171,7 @@
 | BR-07 | Роль `administrator` синхронізується (видача та відкликання) за групою Entra (`SecurityGroup` з ID token); решта ролей призначаються вручну | 
 | BR-08 | Бінарні файли OpenCloud не проксуються через PHP/MariaDB. Публічні посилання `/s/<token>` OpenCloud не є механізмом захисту конфіденційних документів: зняття з публікації в Drupal закриває `/doc/{mid}`, але не відкликає токен, який користувач уже отримав | 
 | BR-09 | Контролер `/doc/{mid}` обов'язково перевіряє існування Media, бандл `cloud_document`, статус публікації, entity `view` access та строгий allowlist URL (схема `https://`, хост, порт, формат шляху); не кешується | 
-| BR-10 | Якщо виконується серверний парсинг OpenCloud у PHP — дозволені лише `https://` запити на точний хост OpenCloud, таймаут 3–5 с, ліміт розміру відповіді та обов'язкова санація (`Xss::filter()` / Twig auto-escaping) `[PRD §6.2]` | 
+| BR-10 | Для серверного парсингу OpenCloud у PHP дозволені лише `https://` запити на точний хост OpenCloud, таймаут 3–5 с, ліміт розміру відповіді та обов'язкова санація (`Xss::filter()` / Twig auto-escaping) `[PRD §6.2]` |
 | BR-11 | Заборонені службові шляхи в Nginx віддають `403`/`404` і ніколи не перенаправляються на `old.site.edu.ua` | 
 | BR-12 | Конфігурація змінюється лише через Git (`config/sync`); код у production імутабельний; відповідність перевіряється `drush config:status` у smoke-тесті | 
 
@@ -191,7 +191,7 @@
 | AC-10 | Щоденний бекап (`mariadb-dump` від read-only користувача `backup`, без `d7_source` + BorgBackup) створюється та реплікується на віддалене сховище; повне відновлення на чистій ноді з віддаленого бекапу успішно пройдено **до** запуску в production | pre-launch restore test + квартальний регламент | 
 | AC-11 | Негативні security-тести: Nginx блокує прямий `.php` (включно з `update.php`), `/vendor/`, `/sites/default/files/php/`, `composer.*`, `*.yml`, `*.twig`, `*.md`, кореневі `CHANGELOG/INSTALL/README.txt`, без блокування `/robots.txt`, `/.well-known/`, `/core/assets/`; заборонені шляхи не йдуть у fallback на D7; безпечні Text Formats (XSS-перевірка); `composer audit` і `Trivy` без high/critical | `curl` + CI (`Trivy`, `Gitleaks`, `composer audit`) | 
 | AC-12 | `cron` працює під непривілейованим UID (`www-data`) кожні \~15 хв; час останнього успішного виконання контролюється (`/tmp/cron_ok` ≤ 40 хв); `dblog` не перевищує `row_limit` | `docker exec ... id`, healthcheck, `drush` | 
-| AC-13 | Навантажувальний тест за погодженим профілем (Q4: ≤ 30 одночасних відвідувачів, \~95% анонімного трафіку) проходить без OOM-killer, без `5xx`, у межах TTFB SLA (§2.4), із фіксацією фактичного RSS процесів PHP-FPM | звіт навантажувального тесту на staging | 
+| AC-13 | Навантажувальний тест за погодженим профілем (Q4: 200 паралельних віртуальних користувачів із паузами між діями, \~95% анонімного трафіку) проходить без OOM-killer, без `5xx`, у межах TTFB SLA (§2.4), із фіксацією фактичного RSS процесів PHP-FPM | звіт навантажувального тесту на staging |
 | AC-14 | Багатомовність (`uk`/`en`), коректні `canonical`, `hreflang`, XML `sitemap.xml`, метадані Dublin Core (`DC.*`), JSON-LD (`CollegeOrUniversity`, `NewsArticle`); режим консервації `old.site.edu.ua` підтверджено (`GET`/`HEAD`, логін/адмінка заблоковані, `X-Robots-Tag: noindex, follow`, у `robots.txt` немає `Disallow: /`) | автоматична перевірка HTML/заголовків + `curl` | 
 | AC-15 | Мобільна адаптивність і доступність WCAG 2.1 AA (Lighthouse/axe на 3 базових шаблонах: головна, новина, сторінка Canvas) + проходження ручного редакційного чекліста (публікація новини, сторінки Canvas, вставка `cloud_document`) | звіт Lighthouse/axe + чекліст приймання | 
 
@@ -201,7 +201,7 @@
 | ----- | ----- | 
 | Продуктивність | Анонімні сторінки з кешу: TTFB p95 < 500 мс; без кешу < 1,5 с; адмінка < 3 с `[ASSUMPTION]` | 
 | Навантаження | Профіль із Q4; `pm.max_children = 12` (діапазон 10–12) — стартово, коригується за результатами AC-13 `[PRD §3.1]` | 
-| Доступність | 99,5%/міс.; планові зупинки — у вікно поза робочими годинами (30–90 с HTTP 503 на деплой); RPO 24 год; RTO 4 год `[ASSUMPTION]` | 
+| Доступність | 99,5%/міс.; планові зупинки — у вікно поза робочими годинами (30–90 с HTTP 503 на деплой); RPO 24 год; RTO 4 год |
 | Масштабування | Лише вертикальне; горизонтальне — поза MVP | 
 | Доступність інтерфейсу | WCAG 2.1 AA для публічних сторінок; перевірка Lighthouse/axe на 3 ключових шаблонах `[ASSUMPTION]` | 
 | Спостережуваність | Healthchecks усіх 4 сервісів (включно з `cron`), stdout-логи з ротацією `10m × 5`, `dblog` із `row_limit: 10000` | 
@@ -222,7 +222,7 @@
 | Оркестрація | Docker Swarm, single node, мітка `node.labels.drupal == primary` | Вимога інфраструктури; без Kubernetes | 
 | Ingress | Центральний Traefik v3 (TLS, Let's Encrypt) | Поза локальним стеком | 
 | IdP | Microsoft Entra ID (Free Tier, single-tenant, `SecurityGroup`); OIDC-модуль затверджується за PoC (`openid_connect 1.6` або `oidc`) | Стабільний реліз із Security Advisory, без P1/P2 та Graph API | 
-| Файли документів | OpenCloud (PosixFS), лише публічні посилання `/s/<token>` | Без API-клієнта і фонової синхронізації метаданих | 
+| Файли документів | OpenCloud (PosixFS), лише публічні посилання `/s/<token>` | Без загального API-клієнта і фонової синхронізації метаданих поза Q6 |
 | Бекап | `mariadb-dump` (read-only користувач `backup`) + локальний BorgBackup + зовнішній pull | Дедуплікація, ізоляція прав БД, винесення за межі ноди | 
 | Секрети та CI/CD | SOPS + age у Git → версійні Swarm Secrets через наявний `shared-ci-cd.yml` | Уніфікований підхід університету; нуль секретів у відкритому вигляді | 
 
@@ -234,7 +234,7 @@
 | `php` | Drupal, PHP-FPM 8.4, SSO, виконання `drush` під час деплою і міграції | 1 репліка, ліміт 2,5G | 
 | `cron` | Цикл `drush core:cron` кожні 900 с із оновленням `/tmp/cron_ok` для healthcheck | Той самий образ і UID (`www-data`), ліміт 512M | 
 | `mariadb` | БД Drupal (+ тимчасова схема `d7_source` лише до cut-over) | 1 репліка, ліміт 2,5G, bind mount | 
-| `university_site` (постійний кастомний модуль) | `DocRedirectController` (перевірка доступу + no-cache 302); `LegacyFallbackSubscriber` (404-fallback); `EntraGroupSync` (синхронізація `administrator` за `SecurityGroup` із ID token); власний Media Source plugin, якщо `media_entity_link` не підходить; *опційно* сервіс серверного парсингу OpenCloud (якщо Q6 підтвердить бекенд-парсинг) | Без власних таблиць БД (або одна індексована таблиця для fallback як запасний варіант) | 
+| `university_site` (постійний кастомний модуль) | `DocRedirectController` (перевірка доступу + no-cache 302); `LegacyFallbackSubscriber` (404-fallback); `EntraGroupSync` (синхронізація `administrator` за `SecurityGroup` із ID token); власний Media Source plugin, якщо `media_entity_link` не підходить; сервіс серверного парсингу OpenCloud зі збереженням HTML та ручним або плановим оновленням (Q6) | Без власних таблиць БД (або одна індексована таблиця для fallback як запасний варіант) |
 | `university_migrate` (тимчасовий кастомний модуль) | YAML-міграції D7, `MediaTokenReplace` process-плагін, експорт пасивного набору редиректів новин | Повністю видаляється після cut-over | 
 
 **Contrib-модулі (постійні):** обраний за PoC OIDC-модуль (`openid_connect` або `oidc`), `pathauto`, `metatag`, `schema_metatag`, `simple_sitemap`, модуль CSP (або заголовок на рівні Nginx), `media_entity_link` (лише за наявності стабільного релізу під D11 із SA).
@@ -336,7 +336,7 @@ erDiagram
 
 * **Файли:** bind mounts `/srv/drupal/data/{mariadb,public,private}`; `private/` лежить поза webroot; `migration/source` — read-only.
 
-* **Кеш:** Drupal Cache API у MariaDB (Internal Page Cache, Dynamic Page Cache, Render Cache). Якщо за Q6 реалізується серверний парсер OpenCloud — кешування розпарсених даних із коротким TTL (5–15 хв `[ASSUMPTION]`), щоб недоступність OpenCloud не блокувала рендеринг сторінки.
+* **Кеш:** Drupal Cache API у MariaDB (Internal Page Cache, Dynamic Page Cache, Render Cache). Результат парсингу OpenCloud зберігається до наступного успішного ручного або планового оновлення; невдале оновлення не замінює попередній результат і повідомляє редактора про помилку.
 
 ## 5. API та контракти взаємодії
 
@@ -407,7 +407,7 @@ erDiagram
 
 * **Заголовки:** CSP із явним allowlist OpenCloud (без `*`); `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors 'self'`; HSTS — на Traefik `[ASSUMPTION]`.
 
-* **Безпека контенту та SSRF:** безпечні Text Formats Drupal (без `Full HTML` для неперевірених ролей); у разі серверного парсингу OpenCloud — перевірка `https://` + точного хоста, таймаут 3–5 с, ліміт розміру відповіді, `Xss::filter()` / Twig auto-escaping `[PRD §6.2]`.
+* **Безпека контенту та SSRF:** безпечні Text Formats Drupal (без `Full HTML` для неперевірених ролей); для серверного парсингу OpenCloud — перевірка `https://` + точного хоста, таймаут 3–5 с, ліміт розміру відповіді, `Xss::filter()` / Twig auto-escaping `[PRD §6.2]`.
 
 * **Залежності та образи:** `composer audit` і `Trivy` у CI; патч-оновлення ядра й contrib за Security Advisories — не рідше разу на місяць `[ASSUMPTION]`.
 
@@ -490,7 +490,7 @@ erDiagram
 
 3. **Узгоджений відкат (Rollback):** при збої на кроках 5–8 скрипт (або оператор за `RUNBOOK.md`) повертає попередню пару образів `nginx` + `php`, відновлює передрелізний дамп БД (якщо встигли запуститися міграції схеми `updatedb`) і постійні файли (якщо реліз їх модифікував), після чого відновлює `cron` і знімає `503`.
 
-**Середовища:** dev (`docker compose`) → staging (`drupal-stg`) → production. Конфігурація рухається виключно `dev/staging → drush config:export → Git → production`.
+**Середовища:** dev/stage (`development`, окремий Swarm-стек `drupal-stg`) → production. Локальний `docker compose` — інструмент розробки, не окреме серверне середовище. Конфігурація рухається через `drush config:export → Git → production`.
 
 ### 6.4 Надійність
 
@@ -535,11 +535,11 @@ erDiagram
 | 1\. SSO (PoC → Імплементація) | PoC порівняння `openid_connect 1.6` vs `oidc` (PKCE S256, single-tenant, SA); налаштування Entra ID `SecurityGroup` (читання `groups` з ID token); JIT і відкликання адмін-ролі | AC-03 + звіт PoC | 
 | 2\. Контент, SEO та доступність | Тип `news`, ролі, Pathauto, Metatag (`DC.*`), Schema Metatag (`CollegeOrUniversity`, `NewsArticle`), `simple_sitemap` (`hreflang`); PoC Canvas + багатомовність (R6) | AC-14 (частина SEO), AC-15, звіт PoC | 
 | 3\. Міграція | Джерело D7 (`d7_source` + `rsync`), PoC на 100 новинах, `MediaTokenReplace`, збереження `public://` 1:1, аудит IMCE, повна міграція, генерація пасивного артефакту 301-редиректів новин (без активації таблиці `redirect` у D11) | AC-04, AC-05 | 
-| 4\. OpenCloud | `cloud_document`, `DocRedirectController` (перевірка доступу + bundle + URL + `no-store, max-age=0`), CSP/CORS allowlist (+ серверний парсер за підтвердженням Q6) | AC-08 | 
+| 4\. OpenCloud | `cloud_document`, `DocRedirectController` (перевірка доступу + bundle + URL + `no-store, max-age=0`), CSP/CORS allowlist + серверний парсер структурованих списків за Q6 | AC-08 |
 | 5\. Fallback і консервація | `LegacyFallbackSubscriber` (Kernel-тести пріоритету й `max-age=0`), `legacy_paths.php`, правила Nginx, підготовка `old.site.edu.ua` у read-only із 301-редиректами мігрованих новин | AC-06, AC-07, AC-14 (консервація) | 
 | 6\. Експлуатація та приймання | Бекапи (read-only `backup` DB user + Borg + pull), повний restore на чистій ноді, навантажувальний тест (R4), security hardening та перевірка `Trivy`/Nginx/XSS | AC-10, AC-11, AC-12, AC-13 | 
 | 7\. Cut-over | Дельта-міграція, перемикання трафіку, видалення `university_migrate`, `migrate_*` і `d7_source`, фінальна активація `shared-ci-cd.yml` | AC-09, запуск у production | 
 
 ### 7.3 Рекомендований перший крок
 
-Створити репозиторій зі структурою з PRD §2.1, додати `AGENTS.md` (із затвердженим тулчейном §0.3), multi-stage `Dockerfile` на два образи та базовий 10-кроковий deploy-скрипт; підняти на staging порожній Drupal CMS 2.2 за Traefik із `reverse_proxy_addresses` і healthchecks та пройти AC-01 і AC-02. Паралельно провести PoC OIDC-модуля (`openid_connect 1.6` vs `oidc`) із Entra ID `SecurityGroup` (R1, R2) та зафіксувати відповіді на Q1–Q6.
+Створити репозиторій зі структурою з PRD §2.1, додати `AGENTS.md` (із затвердженим тулчейном §0.3), multi-stage `Dockerfile` на два образи та базовий 10-кроковий deploy-скрипт; підняти на staging порожній Drupal CMS 2.2 за Traefik із `reverse_proxy_addresses` і healthchecks та пройти AC-01 і AC-02. Паралельно провести PoC OIDC-модуля (`openid_connect 1.6` vs `oidc`) із Entra ID `SecurityGroup` (R1, R2), використовуючи підтверджені відповіді Q1–Q6.
