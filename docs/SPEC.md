@@ -210,12 +210,12 @@
 
 ### 3.1 Вибір стеку
 
-Стек підтверджено з PRD; точні патч-версії фіксуються на старті Phase 0 перевіркою сумісності Drupal CMS 2.2 ↔ core 11.4 ↔ PHP 8.4 ↔ обраного OIDC-модуля.
+Стек підтверджено з PRD; точні патч-версії фіксуються на старті Phase 0 перевіркою сумісності Drupal CMS 2.2 ↔ core 11.4 ↔ PHP 8.5 ↔ обраного OIDC-модуля.
 
 | Шар | Рішення | Чому найпростіше | 
 | ----- | ----- | ----- | 
-| CMS | Drupal CMS 2.2 (`core-recommended ^11.4`, Composer 2.x, Recipes, Canvas) | Готові рецепти й візуальний конструктор; стандартний Composer-проєкт для подальшого апгрейду на D12 `[PRD §1.2]` | 
-| Runtime | PHP-FPM 8.4, OPcache увімкнено, JIT вимкнено, `validate_timestamps=0` | Рекомендована версія для D11.3+; атомарне скидання кешу коду разом з образом | 
+| CMS | Drupal CMS 2.2 (`core-recommended ~11.4.0`, Composer 2.11.x, Recipes, Canvas) | Готові рецепти й візуальний конструктор; стандартний Composer-проєкт для подальшого апгрейду на D12 `[PRD §1.2]` |
+| Runtime | PHP-FPM 8.5, OPcache увімкнено, JIT вимкнено, `validate_timestamps=0` | Підтримується Drupal 11.4 і відповідає мінімуму Drupal 12; атомарне скидання кешу коду разом з образом |
 | Веб-сервер | Nginx `stable-alpine` | Статика, FastCGI, 302-fallback для відсутніх старих медіафайлів, `/healthz` | 
 | БД | MariaDB 11.4 LTS, InnoDB, `utf8mb4_unicode_ci`, `innodb_flush_log_at_trx_commit = 1` | Один stateful-сервіс із суворою ACID-надійністю; кеш і сесії теж у ній | 
 | Кеш | Drupal Cache API, без Valkey/Redis | Мінус один сервіс і ризик витіснення сесій; Valkey — лише Фаза 2 | 
@@ -231,7 +231,7 @@
 | Компонент | Відповідальність | Примітки | 
 | ----- | ----- | ----- | 
 | `nginx` | Прийом HTTP від Traefik, `set_real_ip_from`, статика, FastCGI, 302 для відсутніх старих файлів поза `styles|css|js`, `/healthz`, security-фільтрація та заголовки | 1 репліка, ліміт 256M | 
-| `php` | Drupal, PHP-FPM 8.4, SSO, виконання `drush` під час деплою і міграції | 1 репліка, ліміт 2,5G | 
+| `php` | Drupal, PHP-FPM 8.5, SSO, виконання `drush` під час деплою і міграції | 1 репліка, ліміт 2,5G |
 | `cron` | Цикл `drush core:cron` кожні 900 с із оновленням `/tmp/cron_ok` для healthcheck | Той самий образ і UID (`www-data`), ліміт 512M | 
 | `mariadb` | БД Drupal (+ тимчасова схема `d7_source` лише до cut-over) | 1 репліка, ліміт 2,5G, bind mount | 
 | `university_site` (постійний кастомний модуль) | `DocRedirectController` (перевірка доступу + no-cache 302); `LegacyFallbackSubscriber` (404-fallback); `EntraGroupSync` (синхронізація `administrator` за `SecurityGroup` із ID token); власний Media Source plugin, якщо `media_entity_link` не підходить; сервіс серверного парсингу OpenCloud зі збереженням HTML та ручним або плановим оновленням (Q6) | Без власних таблиць БД (або одна індексована таблиця для fallback як запасний варіант) |
@@ -249,7 +249,7 @@
 flowchart LR
   U["Браузер"] -->|"HTTPS"| T["Traefik v3, окрема нода"]
   subgraph NODE["Swarm node (>= 8GB RAM, 4 vCPU), мітка drupal=primary"]
-    N["nginx"] -->|"FastCGI :9000"| P["php-fpm 8.4, Drupal CMS 2.2"]
+    N["nginx"] -->|"FastCGI :9000"| P["php-fpm 8.5, Drupal CMS 2.2"]
     P -->|"3306"| D[("MariaDB 11.4")]
     C["cron: drush core:cron"] -->|"3306"| D
   end
@@ -438,7 +438,7 @@ erDiagram
 | Компонент | Параметри контракту | 
 | ----- | ----- | 
 | **Нода (мінімум)** | ≥ 8 ГБ RAM, ≥ 4 vCPU, SSD/NVMe-сховище | 
-| **PHP-FPM 8.4** | `pm = dynamic`; `pm.max_children = 12` (стартово 10–12, тюнінг за AC-13); `pm.start_servers = 3`; `pm.min_spare_servers = 2`; `pm.max_spare_servers = 6`; `pm.max_requests = 1000`. Ліміти: `memory_limit = 384M` (`-1` для CLI/Drush); `max_execution_time = 60` (без ліміту для CLI); `upload_max_filesize = 25M`; `post_max_size = 32M`. OPcache: `enable = 1`, `memory_consumption = 256`, `interned_strings_buffer = 32`, `max_accelerated_files = 30000`, `validate_timestamps = 0`, `jit = disable`, `jit_buffer_size = 0`. Обов'язкові розширення: `pdo_mysql`, `gd`, `apcu`, `intl`, `mbstring`, `zip`, `xml` | 
+| **PHP-FPM 8.5** | `pm = dynamic`; `pm.max_children = 12` (стартово 10–12, тюнінг за AC-13); `pm.start_servers = 3`; `pm.min_spare_servers = 2`; `pm.max_spare_servers = 6`; `pm.max_requests = 1000`. Ліміти: `memory_limit = 384M` (`-1` для CLI/Drush); `max_execution_time = 60` (без ліміту для CLI); `upload_max_filesize = 25M`; `post_max_size = 32M`. OPcache: `enable = 1`, `memory_consumption = 256`, `interned_strings_buffer = 32`, `max_accelerated_files = 30000`, `validate_timestamps = 0`, `jit = disable`, `jit_buffer_size = 0`. Обов'язкові розширення: `pdo_mysql`, `gd`, `apcu`, `intl`, `mbstring`, `zip`, `xml` |
 | **Nginx `stable-alpine`** | `client_max_body_size 32m` (узгоджено з PHP `post_max_size = 32M`); `fastcgi_pass php:9000`; `fastcgi_buffers 16 16k`; `fastcgi_buffer_size 32k`; FastCGI microcache вимкнено; статика (`expires max`, `Cache-Control "public, no-transform"`, `sendfile on`, `tcp_nopush on`, `tcp_nodelay on`); `try_files $uri @rewrite;` для `/sites/default/files/{styles,css,js}/` | 
 | **MariaDB 11.4 LTS** | Рушій InnoDB; `character-set-server = utf8mb4`; `collation-server = utf8mb4_unicode_ci`; `innodb_flush_log_at_trx_commit = 1` (ACID); `innodb_buffer_pool_size = 1.5G` (50–60% ліміту контейнера); `innodb_log_file_size = 256M`; `max_connections = 100`; `innodb_lock_wait_timeout = 50` | 
 
@@ -524,7 +524,7 @@ erDiagram
 | `ROADMAP.md` | Покрокова імплементація за фазами нижче, зі статусами | 
 | `RUNBOOK.md` | 10-кроковий деплой, узгоджений відкат, restore на чистій ноді, ротація секретів SOPS/Swarm, cut-over, break-glass `drush uli` | 
 | `MIGRATION.md` | Джерела D7 (`d7_source` + `rsync`), порядок міграцій, пасивний артефакт редиректів, метрики AC-04/05, звіти | 
-| `docker/` + стек-файл | Multi-stage `Dockerfile` (2 образи), конфіги Nginx (збалансований deny-list) і PHP-FPM 8.4, `docker-stack.yml` | 
+| `docker/` + стек-файл | Multi-stage `Dockerfile` (2 образи), конфіги Nginx (збалансований deny-list) і PHP-FPM 8.5, `docker-stack.yml` |
 | `scripts/` | 10-кроковий deploy-скрипт із `flock`, backup-скрипт (`docker exec` + Borg), smoke-тести на `curl` | 
 
 ### 7.2 Дорожня карта (Walking Skeleton першим)

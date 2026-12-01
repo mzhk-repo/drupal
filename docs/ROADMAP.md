@@ -67,7 +67,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 **Скоуп.** Порожній Drupal CMS 2.2 локально на двох образах, сервіси з healthchecks, лінтери, правила для агента, **ручний staging `drupal-stg` за Cloudflare Tunnel → Traefik**, PoC вибору OIDC-модуля на реальному HTTPS-домені. *Поза скоупом:* SOPS, оркестратор, CI/CD, будь-яка кастомна логіка.
 
 **Архітектурні рішення.**
-- Версії (CMS 2.2 ↔ core 11.4 ↔ PHP 8.4 ↔ OIDC-модуль) фіксуються в `composer.lock` і записуються в `docs/AI_CONTEXT.md` до будь-якої подальшої роботи (spec §3.1).
+- Версії (CMS 2.2 ↔ core 11.4 ↔ PHP 8.5 ↔ OIDC-модуль) фіксуються в `composer.lock` і записуються в `docs/AI_CONTEXT.md` до будь-якої подальшої роботи (spec §3.1).
 - Dev використовує ті самі Dockerfile-таргети, що й production; відмінності — лише через override в `docker-compose.yml` (`validate_timestamps=1`, bind mount коду).
 - Локальні «секрети» — файли в `.secrets/` (gitignored), змонтовані в `/run/secrets/*`, щоб `settings.php` з першого дня читав секрети з файлів.
 - Конфіг Nginx — шаблон `/etc/nginx/templates/*.template` офіційного образу (`envsubst` при старті, значення з `environment:`, фільтр `NGINX_ENVSUBST_FILTER=^NGX_`): образ лишається імутабельним, окремих рендер-скриптів немає. Базовий образ — `nginxinc/nginx-unprivileged:stable-alpine` (порт 8080).
@@ -100,12 +100,12 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     ! grep -E '=.+' .env.example   # жодних значень
     ```
 
-### [ ] Задача 1.2: Composer-проєкт Drupal CMS 2.2 і матриця сумісності
+### [x] Задача 1.2: Composer-проєкт Drupal CMS 2.2 і матриця сумісності
 
-- **Ціль:** Є відтворюваний `composer.lock` на Drupal CMS 2.2 (core 11.4, PHP 8.4) без жодних кастомних модулів.
+- **Ціль:** Є відтворюваний `composer.lock` на Drupal CMS 2.2 (core 11.4, PHP 8.5) без жодних кастомних модулів.
 - **Залежності:** 1.1
 - **Кроки реалізації:**
-    1. Ініціалізувати проєкт із шаблону Drupal CMS 2.2 (`core-recommended ^11.4`), `composer 2.x`, `platform.php = 8.4`.
+    1. Ініціалізувати проєкт із шаблону Drupal CMS 2.2 (`core-recommended ~11.4.0`), `composer 2.11.x`, `platform.php = 8.5`.
     2. Додати contrib з spec §3.2: `pathauto`, `metatag`, `schema_metatag`, `simple_sitemap`; OIDC-модуль **поки не додавати** (рішення — після 1.8). Тимчасові `migrate_*` — окремою задачею 3.5.
     3. Зафіксувати в `docs/AI_CONTEXT.md` точні версії core, CMS, PHP, кожного contrib і наявність Security Advisory для кожного.
     4. Налаштувати `composer.json` scripts: `lint`, `stan`, `test` (заглушки до 1.3).
@@ -119,7 +119,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     composer validate --strict
     composer audit
     composer show drupal/core --format=json | jq -e '.versions[0] | startswith("11.")' >/dev/null
-    composer show drupal/cms --format=json | jq -e '.versions[0] | startswith("2.2")' >/dev/null
+    test "$(composer config extra.drupal-cms-template)" = "2.2.10"
+    composer show drupal/drupal_cms_installer --format=json | jq -e '.versions[0] | startswith("2.2.")' >/dev/null
     composer check-platform-reqs
     ```
 
@@ -152,7 +153,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Збірка двох образів `drupal-php` і `drupal-nginx` з одного коміту через multi-stage `Dockerfile`; конфіг Nginx — шаблон, що рендериться самим образом.
 - **Залежності:** 1.2
 - **Кроки реалізації:**
-    1. Таргети: `composer-deps` (`--no-dev`), `composer-deps-dev` (з dev-залежностями, лише для `php-dev`), `php` (PHP-FPM 8.4, розширення `pdo_mysql, gd, apcu, intl, mbstring, zip, xml`, OPcache за контрактом spec §6.3, `pm` параметри, `/ping`), `php-dev` (поверх `php` + `composer-deps-dev`, `validate_timestamps=1`), `nginx` (на `nginxinc/nginx-unprivileged:stable-alpine`, порт 8080, статика `web/` з `composer-deps`).
+    1. Таргети: `composer-deps` (`--no-dev`), `composer-deps-dev` (з dev-залежностями, лише для `php-dev`), `php` (PHP-FPM 8.5, розширення `pdo_mysql, gd, apcu, intl, mbstring, zip, xml`, OPcache за контрактом spec §6.3, `pm` параметри, `/ping`), `php-dev` (поверх `php` + `composer-deps-dev`, `validate_timestamps=1`), `nginx` (на `nginxinc/nginx-unprivileged:stable-alpine`, порт 8080, статика `web/` з `composer-deps`).
     2. Конфіг Nginx — `docker/nginx/templates/default.conf.template` (штатний механізм образу: `envsubst` при старті; значення — змінні `NGX_*` з `environment:`, `NGINX_ENVSUBST_FILTER=^NGX_`, щоб не зачепити `$uri` тощо). Скелет: `fastcgi_pass php:9000`, `/healthz` (`200`, `text/plain`, без PHP), `client_max_body_size 32m`, `fastcgi_buffers 16 16k`, `fastcgi_buffer_size 32k`. Власного `entrypoint`/рендер-скрипта немає.
     3. Написати `docker/php/php.ini`, `docker/php/www.conf`, `.dockerignore`.
     4. Жорсткі правила безпеки Nginx (deny-list) тут **не** додавати — це 4.4.

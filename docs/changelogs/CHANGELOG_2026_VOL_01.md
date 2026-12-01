@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-01 — Initialize Drupal CMS Composer project (P1.2)
+
+- **Context:** Establish the selected CMS, core, PHP and Composer version lines and a reproducible dependency lock.
+- **Change:** Initialize from CMS 2.2.10, constrain core to 11.4 and PHP to 8.5, add approved contrib packages and Drush, and document resolved versions and security coverage. Update the specification and roadmap to PHP 8.5 and Composer 2.11.
+- **Verification:** In an isolated PHP 8.5.13 / Composer 2.11.3 container with GD, `composer validate --strict`, `composer audit` and `composer check-platform-reqs` pass; a clean `composer install --no-dev` from the lock succeeds with Drush present; review package coverage.
+- **Risks:** The upstream template requires Canvas Translate 1.0.0-beta1, which lacks a stable release covered by Drupal security advisories. The actual PHP-FPM image, site installation and OIDC integration remain unverified.
+- **Rollback:** Revert the P1.2 Composer, scaffold, ignore and documentation changes; preserve prior project work.
+
 ## 2026-12-01 — Complete repository skeleton (P1.1)
 
 - **Context:** Prepare the repository and agent guidance for the planned Drupal portal.

@@ -19,3 +19,17 @@ web/sites/default/files/
 *.sql
 *.sql.gz
 *.tmp
+# Composer-managed Drupal dependencies and site-specific configuration
+/recipes/
+/web/core/
+/web/libraries/
+/web/modules/contrib/
+/web/profiles/contrib/
+/web/themes/contrib/
+/web/sites/*/settings*.php
+/web/sites/*/services*.yml
+/web/sites/*/files/
+/web/sites/*/private/
+/web/sites/simpletest/
+/web/*.php
+/auth.json

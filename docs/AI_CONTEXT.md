@@ -4,7 +4,7 @@ Compact orientation for AI agents. `docs/SPEC.md`, `docs/ROADMAP.md`, and applic
 
 ## Project Summary
 
-A university portal is planned to replace Drupal 7 with Drupal 11, preserving the news archive and redirects. The repository contains a skeleton and agent configuration; application and infrastructure implementation are not yet present. See the roadmap for current task status.
+A university portal is planned to replace Drupal 7 with Drupal 11, preserving the news archive and redirects. The Composer project and dependency lock are present; the Drupal site and infrastructure are not yet installed or deployed. See the roadmap for current task status.
 
 ## Key Decisions
 
@@ -20,7 +20,11 @@ Planned single-node Swarm: Cloudflare Tunnel → Traefik → Nginx → PHP-FPM, 
 
 ## Tech Stack
 
-Planned: Drupal CMS 2.2 / Drupal core 11.4, Composer 2, PHP-FPM 8.4, Nginx unprivileged, MariaDB 11.4 LTS, Docker Compose and Swarm, Traefik v3, Microsoft Entra ID via OIDC, OpenCloud, SOPS/age and BorgBackup. Versions and OIDC module compatibility must be validated during roadmap tasks 1.2 and 1.8; no lockfile or deployed stack has been verified here.
+Target: Drupal CMS 2.2.x / core 11.4.x, PHP 8.5.x, Composer 2.11.x; Nginx, MariaDB 11.4, Docker Swarm, Entra OIDC, OpenCloud, SOPS/age and Borg. PHP 8.5 supports Drupal 11.4 and Drupal 12; Composer 2.11 exceeds Drupal 11's minimum. Sources: [Drupal PHP requirements](https://www.drupal.org/docs/getting-started/system-requirements/php-requirements), [Composer requirements](https://www.drupal.org/docs/getting-started/system-requirements/composer-requirements), [CMS template](https://packagist.org/packages/drupal/cms).
+
+2026-12-01 Composer resolution: CMS template/installer 2.2.10, core 11.4.14, PHP 8.5.13, Composer 2.11.3, Drush 13.8.1. Direct contrib: Pathauto 1.16.0, Metatag 2.2.8, Schema.org Metatag 3.1.0, Simple XML Sitemap 4.2.3; their selected stable releases are covered by Drupal's security advisory policy. `composer audit` found no reported advisories for the lock at that time. The CMS template also requires Canvas Translate 1.0.0-beta1, which has no stable security-covered release; treat this as an unresolved security risk, not as cleared by audit. Other Drupal modules locked: Canvas 1.13.0, Configuration Language Lock 1.0.2, CTools 4.1.2 and Token 1.18.0 have security-covered stable releases; Recipe Locale 1.0.0 coverage was not verified. The CMS Installer 2.2.10 is security-covered. Exact transitive versions are in `composer.lock`.
+
+The isolated Composer check used PHP 8.5.13 with GD; it does not prove the future PHP-FPM image has every required runtime extension. OIDC module compatibility remains subject to task 1.8.
 
 ## Security Constraints
 
@@ -31,7 +35,7 @@ Planned: Drupal CMS 2.2 / Drupal core 11.4, Composer 2, PHP-FPM 8.4, Nginx unpri
 
 ## Repository Structure
 
-Skeleton directories for `web/`, `config/sync/`, `docker/`, `scripts/` and `.github/workflows/` are present; their implementations are planned. See roadmap §1.3 for the target tree.
+Composer-managed Drupal dependencies are installed locally; `config/sync/`, `docker/`, `scripts/` and `.github/workflows/` remain skeletons. See roadmap §1.3 for the target tree.
 
 ## Important Documents
 
