@@ -14,3 +14,9 @@ Planned Drupal 11 university portal replacing the Drupal 7 site, including news 
 ## Quick start
 
 The application and local environment are not implemented yet. Follow roadmap tasks 1.2–1.6 to create them; this section will be updated when a runnable setup exists.
+
+## Quality checks
+
+Install Composer development dependencies in the PHP 8.5 development environment. Run `composer lint`, `composer stan`, and `composer test` (or `composer test:unit`, `composer test:kernel`, `composer test:functional`). Empty test suites are allowed until tests are added. Kernel and functional tests need a disposable test database; functional tests also need the development web server. Supply `SIMPLETEST_DB` through the environment and set `SIMPLETEST_BASE_URL` as needed; never use production data.
+
+For `pre-commit run --all-files`, install `pre-commit`, Gitleaks, Hadolint, ShellCheck, Yamllint and PHP with Composer dev dependencies on the machine running the hooks. `pre-commit install` enables hooks for future commits. The Gitleaks hook scans staged changes; `--all-files` does not turn it into a repository-wide secret scan. Run a separate Gitleaks repository scan in CI. Drupal-generated service YAML is excluded from Yamllint; project YAML remains checked.

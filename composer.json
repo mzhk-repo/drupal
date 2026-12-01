@@ -48,7 +48,9 @@
             "drupal/core-vendor-hardening": true,
             "drupal/site_template_helper": true,
             "php-http/discovery": true,
-            "symfony/runtime": true
+            "symfony/runtime": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "phpstan/extension-installer": true
         },
         "bin-dir": "vendor/bin",
         "sort-packages": true,
@@ -124,14 +126,21 @@
         "post-install-cmd": [
             "@post-update-cmd"
         ],
-        "lint": [
-            "@php -r \"fwrite(STDERR, 'Not configured yet; see roadmap task 1.3.\\n'); exit(1);\""
-        ],
-        "stan": [
-            "@php -r \"fwrite(STDERR, 'Not configured yet; see roadmap task 1.3.\\n'); exit(1);\""
-        ],
+        "lint": "phpcs",
+        "stan": "sh -c 'test -d web/modules/custom || exit 1; files=$(find web/modules/custom -type f \\( -name \"*.php\" -o -name \"*.module\" -o -name \"*.inc\" -o -name \"*.install\" -o -name \"*.test\" -o -name \"*.profile\" -o -name \"*.theme\" \\) -print -quit) || exit 1; if [ -n \"$files\" ]; then vendor/bin/phpstan analyse --no-progress; else echo \"No custom PHP files to analyse.\"; fi'",
         "test": [
-            "@php -r \"fwrite(STDERR, 'Not configured yet; see roadmap task 1.3.\\n'); exit(1);\""
-        ]
+            "@test:unit",
+            "@test:kernel",
+            "@test:functional"
+        ],
+        "test:unit": "phpunit --testsuite unit --do-not-fail-on-empty-test-suite",
+        "test:kernel": "phpunit --testsuite kernel --do-not-fail-on-empty-test-suite",
+        "test:functional": "phpunit --testsuite functional --do-not-fail-on-empty-test-suite"
+    },
+    "require-dev": {
+        "drupal/coder": "^8.3",
+        "drupal/core-dev": "~11.4.0",
+        "mglaman/phpstan-drupal": "^2.0",
+        "phpunit/phpunit": "^11.5"
     }
 }

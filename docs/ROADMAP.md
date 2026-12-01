@@ -124,7 +124,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     composer check-platform-reqs
     ```
 
-### [ ] Задача 1.3: Інструменти контролю якості, testsuite-и та pre-commit
+### [x] Задача 1.3: Інструменти контролю якості, testsuite-и та pre-commit
 
 - **Ціль:** Єдиний швидкий фідбек-луп: pre-commit і ті самі перевірки доступні як команди для CI; визначена піраміда тестів.
 - **Залежності:** 1.2

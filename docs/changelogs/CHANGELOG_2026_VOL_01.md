@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-01 — Configure development quality checks (P1.3)
+
+- **Context:** Establish Drupal-aware local quality tools and a pre-commit feedback loop.
+- **Change:** Add development-only QA dependencies, PHPCS and PHPStan configuration, three PHPUnit suites, Composer scripts and five pre-commit checks; document prerequisites and test isolation.
+- **Verification:** Run Composer validation, audit, lint, analysis and empty suites in an isolated PHP 8.5 container; exercise PHPUnit discovery and negative PHPCS/PHPStan fixtures; validate pre-commit, YAML, ShellCheck, Hadolint and staged Gitleaks secret detection in a temporary repository.
+- **Risks:** Kernel and functional tests need the future dev stack and a disposable database. The Gitleaks hook scans staged changes only; CI needs a separate repository scan. Canvas Translate beta remains outside stable Drupal security coverage.
+- **Rollback:** Revert the P1.3 configuration, dev dependencies, Composer scripts and documentation changes; preserve unrelated work.
+
 ## 2026-12-01 — Initialize Drupal CMS Composer project (P1.2)
 
 - **Context:** Establish the selected CMS, core, PHP and Composer version lines and a reproducible dependency lock.

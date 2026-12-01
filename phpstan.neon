@@ -1,0 +1,13 @@
+parameters:
+    level: 6
+    paths:
+        - web/modules/custom
+    fileExtensions:
+        - php
+        - module
+        - inc
+        - install
+        - test
+        - profile
+        - theme
+    tmpDir: .local/phpstan

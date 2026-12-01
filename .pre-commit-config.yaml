@@ -1,0 +1,30 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: Gitleaks (staged changes)
+        entry: gitleaks protect --staged --redact --no-banner
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: hadolint
+        name: Hadolint
+        entry: hadolint
+        language: system
+        types: [dockerfile]
+      - id: shellcheck
+        name: ShellCheck
+        entry: shellcheck
+        language: system
+        types: [shell]
+      - id: yamllint
+        name: Yamllint
+        entry: yamllint
+        language: system
+        types: [yaml]
+        exclude: ^web/sites/(default/default\.services\.yml|development\.services\.yml)$
+      - id: phpcs
+        name: PHPCS
+        entry: vendor/bin/phpcs
+        language: system
+        files: ^web/modules/custom/.*\.(php|module|inc|install|test|profile|theme)$

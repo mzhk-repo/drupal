@@ -24,7 +24,7 @@ Target: Drupal CMS 2.2.x / core 11.4.x, PHP 8.5.x, Composer 2.11.x; Nginx, Maria
 
 2026-12-01 Composer resolution: CMS template/installer 2.2.10, core 11.4.14, PHP 8.5.13, Composer 2.11.3, Drush 13.8.1. Direct contrib: Pathauto 1.16.0, Metatag 2.2.8, Schema.org Metatag 3.1.0, Simple XML Sitemap 4.2.3; their selected stable releases are covered by Drupal's security advisory policy. `composer audit` found no reported advisories for the lock at that time. The CMS template also requires Canvas Translate 1.0.0-beta1, which has no stable security-covered release; treat this as an unresolved security risk, not as cleared by audit. Other Drupal modules locked: Canvas 1.13.0, Configuration Language Lock 1.0.2, CTools 4.1.2 and Token 1.18.0 have security-covered stable releases; Recipe Locale 1.0.0 coverage was not verified. The CMS Installer 2.2.10 is security-covered. Exact transitive versions are in `composer.lock`.
 
-The isolated Composer check used PHP 8.5.13 with GD; it does not prove the future PHP-FPM image has every required runtime extension. OIDC module compatibility remains subject to task 1.8.
+The isolated Composer check used PHP 8.5.13 with GD; it does not prove the future PHP-FPM image has every required runtime extension. OIDC module compatibility remains subject to task 1.8. Dev-only QA uses Drupal core-dev 11.4.14, PHPUnit 11.5.58, PHPCS 3.13.6 and PHPStan with phpstan-drupal 2.5.0. See `README.md` for checks and pre-commit prerequisites.
 
 ## Security Constraints
 
