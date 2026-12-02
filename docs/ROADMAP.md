@@ -30,7 +30,7 @@
 
 ### 1.1 Стратегія
 
-Спершу піднімається порожній Drupal CMS 2.2 локально на тих самих двох образах (`drupal-php`, `drupal-nginx`), що підуть у production, з працюючими healthchecks; одразу ж робиться ручний bring-up `drupal-stg` за Cloudflare Tunnel → Traefik (справжній Walking Skeleton), і вже на ньому проходять ризикові PoC (OIDC-модуль, Canvas + багатомовність). Далі додається модель даних і весь бізнес-функціонал MVP (новини, `/doc/{mid}`, 404-fallback, ETL-міграція, SEO), після цього — SSO, hardening і SOPS-секрети, і лише тоді — автоматизація деплою (production-образи за digest, оркестратор, 10-кроковий реліз зі станом і відкатом, staging-drill) та підключення до спільного CI/CD. Остання фаза — бекапи, відновлення, навантажувальний тест, приймання за AC-01…AC-15 і cut-over.
+Спершу піднімається Drupal Core 11.4 через профіль `standard` із вибірковими компонентами Drupal CMS 2.2 та Canvas локально на двох образах (`drupal-php`, `drupal-nginx`) із healthchecks; далі — ручний bring-up `drupal-stg` за Cloudflare Tunnel → Traefik і PoC OIDC та Canvas із багатомовністю. Starter, Blank і повний набір CMS recipes не встановлюються. Після цього додаються модель даних і функціонал MVP, SSO, hardening, секрети, автоматизація, бекапи та приймання.
 
 ### 1.2 Глобальний Definition of Done
 
@@ -64,7 +64,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 ## Фаза 1: Ініціалізація та локальне середовище (Walking Skeleton)
 
-**Скоуп.** Порожній Drupal CMS 2.2 локально на двох образах, сервіси з healthchecks, лінтери, правила для агента, **ручний staging `drupal-stg` за Cloudflare Tunnel → Traefik**, PoC вибору OIDC-модуля на реальному HTTPS-домені. *Поза скоупом:* SOPS, оркестратор, CI/CD, будь-яка кастомна логіка.
+**Скоуп.** Drupal Core 11.4 зі стандартним профілем і вибірковими компонентами CMS 2.2 локально на двох образах, сервіси з healthchecks, лінтери, правила для агента, **ручний staging `drupal-stg` за Cloudflare Tunnel → Traefik**, PoC вибору OIDC-модуля на реальному HTTPS-домені. *Поза скоупом:* SOPS, оркестратор, CI/CD, будь-яка кастомна логіка.
 
 **Архітектурні рішення.**
 - Версії (CMS 2.2 ↔ core 11.4 ↔ PHP 8.5 ↔ OIDC-модуль) фіксуються в `composer.lock` і записуються в `docs/AI_CONTEXT.md` до будь-якої подальшої роботи (spec §3.1).
@@ -74,7 +74,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - Dev-залежності Composer (PHPUnit, PHPStan, PHPCS) ставляться лише в таргеті `php-dev`; production-таргети — `--no-dev`.
 - Перший `docker-stack.yml` з'являється вже в 1.7 як чернетка контракту spec §6.3 і уточнюється в 5.2.
 
-**Edge cases.** Несумісність версій CMS/core/PHP → зупинити фазу й повернутись до spec §3.1; `mariadb` довго ініціалізується на першому старті → healthcheck зі `start_period`; права на bind mounts для UID `www-data`; `cron` не може стартувати здоровим до інсталяції Drupal (старт `cron` відкладається — профіль у compose, `replicas: 0` у стеку); `drush site:install --existing-config` на Drupal CMS 2.2 може мати нюанси з рецептами (перевіряється в 1.6); на staging має вистачити диска під повний дамп D7 (Q2).
+**Edge cases.** Несумісність версій CMS/core/PHP → зупинити фазу й повернутись до spec §3.1; `mariadb` довго ініціалізується на першому старті → healthcheck зі `start_period`; права на bind mounts для UID `www-data`; `cron` не може стартувати здоровим до інсталяції Drupal (старт `cron` відкладається — профіль у compose, `replicas: 0` у стеку); на staging має вистачити диска під повний дамп D7 (Q2).
 
 ### [x] Задача 1.1: Скелет репозиторію, AGENTS.md, AI_CONTEXT.md, скіли
 
@@ -200,38 +200,40 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     test "$grants" = "$expected"
     ```
 
-### [ ] Задача 1.6: Інсталяція Drupal CMS, settings.php із секретами, перший config export і перевірка `--existing-config`
+### [x] Задача 1.6: Інсталяція Drupal Core standard, settings.php із секретами, config export і перевірка `--existing-config`
 
-- **Ціль:** Працює порожній Drupal CMS 2.2; `settings.php` читає секрети з файлів; базова конфігурація експортована, і сайт відтворюється з чистої БД з `config/sync`.
+- **Ціль:** Drupal Core 11.4 з профілем `standard`, Canvas і погодженими компонентами CMS відтворюється з чистої БД та `config/sync`; `settings.php` читає секрети з файлів.
 - **Залежності:** 1.5
 - **Кроки реалізації:**
-    1. Встановити сайт через `drush site:install` (рецепти CMS 2.2), мова інтерфейсу `uk`.
+    1. Встановити сайт через `drush site:install standard`, мова `uk`, і ввімкнути погоджені компоненти та Canvas. Starter/Blank і повний набір CMS recipes не встановлювати.
     2. Створити `web/sites/default/settings.php`: БД, `hash_salt` і майбутні секрети — із `/run/secrets/<name>` через функцію читання файлу; `config_sync_directory = ../config/sync`; `trusted_host_patterns`/`reverse_proxy` — у 4.3.
     3. `drush config:export`; перевірити, що в `config/sync` немає паролів, солі, токенів.
-    4. **Перевірка відтворюваності:** `drush sql:drop` → `drush site:install --existing-config` → сайт відповідає `200`, `config:status` чистий. Якщо профіль Drupal CMS 2.2 не підтримує `--existing-config`, зафіксувати робочу альтернативу (`site:install` + `config:import` із тим самим site UUID) — саме вона піде в першу інсталяцію 5.6/1.7.
-    5. Запустити `cron` (`docker compose --profile cron up -d cron`) — `healthy` ≤ 3 хв після інсталяції.
+    4. **Перевірка відтворюваності:** на окремій порожній БД виконати `drush site:install --existing-config`; сайт відповідає `200`, `config:status` чистий. Не видаляти наявні БД користувача.
+    5. Запустити `cron` (`docker compose --profile cron up -d cron`) — `healthy` ≤ 3 хв після інсталяції; перевірити повтор після тимчасової помилки. Вимкнути `automated_cron` і email-сповіщення Update Manager.
     6. Задокументувати команду відтворення інсталяції в `README.md` і `docs/AI_CONTEXT.md`.
 - **Файли / Директорії:** `web/sites/default/settings.php`, `config/sync/`, `README.md`, `docs/AI_CONTEXT.md`
 - **Критерії прийняття (Acceptance Criteria):**
     - `http://localhost:8080/` → `200`; `/user/login` доступний.
     - Інсталяція з чистої БД з `config/sync` проходить; `config:status` порожній; `grep` секретів у `config/sync` порожній.
-    - `cron` стає `healthy`; `settings.php` не містить значень секретів.
+    - `cron` стає `healthy` ≤ 180 с та відновлюється після тимчасової помилки; `automated_cron` і системні email-сповіщення користувачів вимкнені; Update Status увімкнений без email-сповіщень; `settings.php` не містить значень секретів.
+    - Canvas увімкнений; інтерактивне редагування й багатомовність перевіряються в 2.5.
 - **Перевірка (Validation):**
 
     ```bash
     D="docker compose exec -T php vendor/bin/drush"
     test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/)" = 200
-    $D sql:drop -y && $D site:install --existing-config -y
+    # Execute only against a separately provisioned empty database.
+    $D site:install --existing-config -y
     test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/)" = 200
     test -z "$($D config:status --format=list)"
-    ! grep -rEi 'password|hash_salt|client_secret' config/sync | grep -viE 'label|description|permission'
+    gitleaks detect --no-git --source config/sync --redact
     docker compose --profile cron up -d cron && timeout 180 sh -c 'until docker compose ps cron --format json | grep -q "\"Health\":\"healthy\""; do sleep 5; done'
     gitleaks detect --source .
     ```
 
 ### [ ] Задача 1.7: Ручний staging bring-up `drupal-stg` за Cloudflare Tunnel → Traefik (Walking Skeleton)
 
-- **Ціль:** Порожній Drupal CMS доступний за реальним HTTPS-доменом staging через повний ланцюжок Cloudflare Tunnel → Traefik → Swarm → Nginx → PHP; це майданчик для PoC (1.8), міграційної репетиції (3.11) і всіх наступних перевірок.
+- **Ціль:** Drupal Core зі стандартним профілем і вибірковими компонентами CMS доступний за реальним HTTPS-доменом staging через повний ланцюжок Cloudflare Tunnel → Traefik → Swarm → Nginx → PHP; це майданчик для PoC (1.8), міграційної репетиції (3.11) і всіх наступних перевірок.
 - **Залежності:** 1.6
 - **Кроки реалізації:**
     1. Підготувати ноду: Docker Swarm (single node), мітка `drupal=primary`, мережа `proxy-net`, каталоги `/srv/drupal/{data/{mariadb,public,private,run},migration/{source,reports},backups/{db,borg},releases}` (вручну на цьому етапі), вільний диск ≥ 2× розміру дампу D7 (Q2) + запас.

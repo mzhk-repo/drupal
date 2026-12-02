@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-02 — Enable Update Status without email notifications
+
+- **Context:** Keep Drupal Core Update Status enabled in the project while email remains outside MVP.
+- **Change:** Enable `update` and export an empty notification email list; align project documentation and task 1.6 acceptance criteria.
+- **Verification:** Reinstall from exported configuration on an isolated clean database; Update Status is enabled, both its email list and user notification flags are empty, and `config:status` is clean.
+- **Risks:** Live update checks and staging or production deployment remain unverified; earlier Ukrainian translation warnings persist.
+- **Rollback:** Disable `update` through Drupal, export the configuration and revert the associated documentation changes.
+
+## 2026-12-02 — Complete standard-profile installation (P1.6)
+
+- **Context:** Accept Drupal Core 11.4 with the standard profile, Canvas and selected CMS components; exclude Starter, Blank and the full CMS recipe set.
+- **Change:** Export configuration with `automated_cron`, `announcements_feed`, `update` and user email notifications disabled; retain `layout_builder` for Dashboard and Navigation. Align installation documentation and add a Gitleaks fingerprint exception for the synthetic fixture in the first commit.
+- **Verification:** On 2026-12-02 at 22:49 EET, use an isolated project with the current Compose file, separate data and secrets, existing local images and port 18090. Install `--existing-config` into an empty DB; `/` and `/user/login` returned HTTP 200 and `config:status` was clean. Cron became healthy in 61.4 seconds; after a simulated MariaDB outage its retry succeeded 12.8 seconds after restart. After disabling user notifications, repeat the clean-database installation and HTTP/configuration checks; zero user notifications were enabled, and cron started at 22:55 EET and became healthy in 61.3 seconds. Gitleaks history and 287 exported YAML files passed; no generated test secret values matched. Compose config, Yamllint, Hadolint and `git diff --check` passed.
+- **Risks:** Two upstream Ukrainian translation strings were rejected; Canvas interactive editing and multilingual behavior are deferred to task 2.5. Staging and production remain unverified. The Gitleaks exception covers one historical synthetic fixture only.
+- **Rollback:** Restore the prior Drupal configuration through Drupal and export it; revert the documentation and specific Gitleaks exception while preserving existing data and secrets.
+
 ## 2026-12-02 — Verify local routing and repair cron startup
 
 - **Context:** Verify the isolated Drupal installation through Nginx, cron and Canvas.

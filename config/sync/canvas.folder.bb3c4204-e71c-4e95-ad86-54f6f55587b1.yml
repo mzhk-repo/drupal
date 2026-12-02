@@ -1,11 +1,8 @@
 uuid: bb3c4204-e71c-4e95-ad86-54f6f55587b1
 langcode: uk
 status: true
-dependencies:
-  config:
-    - canvas.component.block.announce_block
+dependencies: {  }
 name: Announcements
 configEntityTypeId: component
 weight: 0
-items:
-  - block.announce_block
+items: {  }

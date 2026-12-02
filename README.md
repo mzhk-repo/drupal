@@ -1,6 +1,6 @@
 # University Drupal Portal
 
-Planned Drupal 11 university portal replacing the Drupal 7 site, including news migration, Entra ID sign-in and OpenCloud documents. See [the specification](docs/SPEC.md) and [roadmap](docs/ROADMAP.md) for the authoritative requirements and implementation plan.
+Planned Drupal Core 11.4 university portal using the `standard` profile, Canvas and selected Drupal CMS 2.2 components, replacing the Drupal 7 site. Starter, Blank and the full CMS recipe set are not installed. See [the specification](docs/SPEC.md) and [roadmap](docs/ROADMAP.md) for requirements and implementation.
 
 This repository is public. Do not commit plaintext secrets or other sensitive data. Review all changes, including exported Drupal configuration, before committing; store secrets using the project's SOPS/age workflow.
 
@@ -15,9 +15,11 @@ This repository is public. Do not commit plaintext secrets or other sensitive da
 
 ## Quick start
 
-Prepare the local environment with `./scripts/dev-init.sh`, then run `docker compose up -d --build`. Nginx listens on `127.0.0.1:8080`; `/healthz` checks Nginx. The Drupal site is not installed yet; follow roadmap task 1.6 before enabling the `cron` profile. See [the script runbook](docs/scripts_runbook.md) for secret and data handling.
+Prepare the local environment with `./scripts/dev-init.sh`, then run `docker compose up -d --build`. Nginx listens on `127.0.0.1:8080`; `/healthz` checks Nginx. Install Drupal into a new local database before enabling the `cron` profile. See [the script runbook](docs/scripts_runbook.md) for secret and data handling.
 
 For a new, empty local database, install the exported configuration with `docker compose exec php vendor/bin/drush site:install --existing-config`, then check `docker compose exec php vendor/bin/drush config:status`. If translations changed configuration during installation, run `docker compose exec php vendor/bin/drush config:import -y` and check the status again. Supply the administrator credentials securely when prompted. Never use this procedure on an existing database.
+
+Start the scheduled runner with `docker compose --profile cron up -d cron`. Drupal's `automated_cron` and `announcements_feed` modules and user email notifications are disabled. Update Status (`update`) is enabled with no notification email addresses; its configuration is exported with the site. Password recovery by email is unavailable; use `drush uli` for emergency administrator access. `layout_builder` remains enabled because Dashboard and Navigation depend on it. Canvas interactive editing and multilingual acceptance are planned for roadmap task 2.5.
 
 ## Quality checks
 

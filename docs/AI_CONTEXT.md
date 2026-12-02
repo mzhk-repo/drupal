@@ -4,7 +4,7 @@ Compact orientation for AI agents. `docs/SPEC.md`, `docs/ROADMAP.md`, and applic
 
 ## Project Summary
 
-A university portal is planned to replace Drupal 7 with Drupal 11, preserving the news archive and redirects. Local Compose, image definitions and the Composer project are present; the Drupal site and Swarm infrastructure are not yet installed or deployed. See the roadmap for current task status.
+A university portal is planned to replace Drupal 7 with Drupal 11, preserving the news archive and redirects. Local Compose, image definitions, Composer and exported site configuration are present; installation has been validated in an isolated local environment, while Swarm infrastructure is not yet deployed. See the roadmap for current task status.
 
 ## Key Decisions
 
@@ -20,7 +20,7 @@ Planned single-node Swarm: Cloudflare Tunnel → Traefik → Nginx → PHP-FPM, 
 
 ## Tech Stack
 
-Target: Drupal CMS 2.2.x / core 11.4.x, PHP 8.5.x, Composer 2.11.x; Nginx, MariaDB 11.4, Docker Swarm, Entra OIDC, OpenCloud, SOPS/age and Borg. PHP 8.5 supports Drupal 11.4 and Drupal 12; Composer 2.11 exceeds Drupal 11's minimum. Sources: [Drupal PHP requirements](https://www.drupal.org/docs/getting-started/system-requirements/php-requirements), [Composer requirements](https://www.drupal.org/docs/getting-started/system-requirements/composer-requirements), [CMS template](https://packagist.org/packages/drupal/cms).
+Target: Drupal Core 11.4 using the `standard` profile, Canvas and selected Drupal CMS 2.2 components; PHP 8.5.x, Composer 2.11.x, Nginx, MariaDB 11.4, Docker Swarm, Entra OIDC, OpenCloud, SOPS/age and Borg. Starter, Blank and the full CMS recipe set are excluded. Sources: [Drupal PHP requirements](https://www.drupal.org/docs/getting-started/system-requirements/php-requirements), [Composer requirements](https://www.drupal.org/docs/getting-started/system-requirements/composer-requirements), [CMS template](https://packagist.org/packages/drupal/cms).
 
 2026-12-01 Composer resolution: CMS template/installer 2.2.10, core 11.4.14, PHP 8.5.13, Composer 2.11.3, Drush 13.8.1. Direct contrib: Pathauto 1.16.0, Metatag 2.2.8, Schema.org Metatag 3.1.0, Simple XML Sitemap 4.2.3; their selected stable releases are covered by Drupal's security advisory policy. `composer audit` found no reported advisories for the lock at that time. The CMS template also requires Canvas Translate 1.0.0-beta1, which has no stable security-covered release; treat this as an unresolved security risk, not as cleared by audit. Other Drupal modules locked: Canvas 1.13.0, Configuration Language Lock 1.0.2, CTools 4.1.2 and Token 1.18.0 have security-covered stable releases; Recipe Locale 1.0.0 coverage was not verified. The CMS Installer 2.2.10 is security-covered. Exact transitive versions are in `composer.lock`.
 
@@ -28,7 +28,7 @@ Local PHP 8.5-FPM images were built with the required extensions; production/sta
 
 ## Security Constraints
 
-The Nginx configuration is a task 1.4 skeleton and is not production-hardened; deny-list and security checks are scheduled for task 4.4. The image copies `docker/drupal/settings.php`, which reads secret files; task 1.6 has not yet validated it through a complete site installation.
+The Nginx configuration is a task 1.4 skeleton and is not production-hardened; deny-list and security checks are scheduled for task 4.4. The image copies `docker/drupal/settings.php`, which reads secret files and was used for an isolated site installation.
 
 - The repository is public. Never commit plaintext secrets or other sensitive data; review exports and other changes before committing and use the SOPS/age secret-management contract. Do not change production without explicit authorization.
 - Entra SSO is single-tenant; isolate the local `uid=1` account. Validate identity and role changes against the specification.
@@ -37,7 +37,7 @@ The Nginx configuration is a task 1.4 skeleton and is not production-hardened; d
 
 ## Repository Structure
 
-`Dockerfile` defines production PHP, development PHP and Nginx targets; `docker/php/` and `docker/nginx/` contain their configuration. Local Compose uses file secrets and host UID/GID from `scripts/dev-init.sh`; see `docs/scripts_runbook.md`. `config/sync/` and `.github/workflows/` remain skeletons. See roadmap §1.3 for the target tree.
+`Dockerfile` defines production PHP, development PHP and Nginx targets; `docker/php/` and `docker/nginx/` contain their configuration. Local Compose uses file secrets and host UID/GID from `scripts/dev-init.sh`; see `docs/scripts_runbook.md`. `config/sync/` contains exported configuration; `.github/workflows/` remains a skeleton. See roadmap §1.3 for the target tree.
 
 ## Important Documents
 
@@ -60,11 +60,11 @@ Targets in the specification are not runtime evidence. Capacity, TTFB, infrastru
 
 ## Task 1.6: Base installation verified in isolation
 
-Task 1.6 remains open. A disposable local install of CMS 2.2.10 failed because the installer attempted to modify `composer.json`, which was not writable by the container's runtime UID. Do not make production code writable to bypass this. The setup adds `docker/drupal/settings.php` and mounts `config/sync` into PHP and cron.
+Task 1.6 is complete for the agreed Core standard-profile approach. A previous disposable CMS installer attempt failed when it tried to modify a read-only `composer.json`; production code must remain immutable. The setup adds `docker/drupal/settings.php` and mounts `config/sync` into PHP and cron.
 
 The user selected the base Drupal installation path and approved additional packages listed in `docs/SPEC.md` §3.2. A local image was built and the requested modules, Canvas 1.13.0 and Gin admin theme were enabled on a disposable standard-profile site. Canvas Translate remains disabled. No separate email stack is requested. Conditional packages remain deferred until their conditions are met.
 
-Configuration including Canvas was exported with Drush and reproduced on a clean local database using `site:install --existing-config`; `config:status` was clean. A previous export required `config:import` after translations changed eight Gin blocks. In an isolated Compose project, Nginx returned HTTP 200 for `/`, `/user/login` and a Canvas page created through the API; an authenticated Canvas editor route returned 200. Cron became healthy after its MariaDB startup dependency and retry behavior were corrected. A core performance recipe applied successfully; Drupal CMS site templates were not installed or verified. Interactive Canvas editing and multilingual behavior remain unverified. The standard profile is not the CMS recipe installation originally specified. Never run `drush sql:drop` against existing user data.
+Configuration including Canvas was exported with Drush and reproduced on a clean local database using `site:install --existing-config`; `config:status` was clean. On 2026-12-02 the current Compose file was verified in an isolated project: Nginx returned HTTP 200 for `/` and `/user/login`, cron became healthy in 61.4 seconds and retried successfully 12.8 seconds after MariaDB was restored. `automated_cron`, `announcements_feed` and user email notifications are disabled; Update Status (`update`) is enabled with an empty notification address list, and `layout_builder` is required by Dashboard and Navigation. Use `drush uli` for emergency administrator access. Gitleaks passes with a single fingerprint exception for a synthetic historical fixture. Interactive Canvas editing and multilingual behavior are deferred to task 2.5. Never run `drush sql:drop` against existing user data.
 
 ## Open Questions
 

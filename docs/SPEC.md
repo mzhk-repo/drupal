@@ -72,7 +72,7 @@
 
 **In Scope (MVP)**
 
- 1. Drupal CMS 2.2 у Docker Swarm (single node, ≥ 8 ГБ RAM / ≥ 4 vCPU / SSD-NVMe): сервіси `nginx`, `php`, `mariadb`, `cron` за зовнішнім Traefik v3.
+ 1. Drupal Core 11.4 із вибірковими компонентами CMS 2.2 у Docker Swarm (single node, ≥ 8 ГБ RAM / ≥ 4 vCPU / SSD-NVMe): сервіси `nginx`, `php`, `mariadb`, `cron` за зовнішнім Traefik v3.
 
  2. Імутабельна збірка двох образів (`drupal-php`, `drupal-nginx`) з одного Git-коміту; конфігурація — `config/sync` у Git + послідовний 10-кроковий деплой із `drush deploy`.
 
@@ -210,11 +210,11 @@
 
 ### 3.1 Вибір стеку
 
-Стек підтверджено з PRD; точні патч-версії фіксуються на старті Phase 0 перевіркою сумісності Drupal CMS 2.2 ↔ core 11.4 ↔ PHP 8.5 ↔ обраного OIDC-модуля.
+Стек базується на PRD з погодженим профілем `standard`; точні патч-версії фіксуються перевіркою сумісності компонентів CMS 2.2 ↔ core 11.4 ↔ PHP 8.5 ↔ обраного OIDC-модуля.
 
 | Шар | Рішення | Чому найпростіше | 
 | ----- | ----- | ----- | 
-| CMS | Drupal CMS 2.2 (`core-recommended ~11.4.0`, Composer 2.11.x, Recipes, Canvas) | Готові рецепти й візуальний конструктор; стандартний Composer-проєкт для подальшого апгрейду на D12 `[PRD §1.2]` |
+| CMS | Drupal Core 11.4 (`core-recommended ~11.4.0`, Composer 2.11.x) із вибірковими компонентами Drupal CMS 2.2 та Canvas | Інсталяція профілем `standard` із подальшим імпортом конфігурації; Starter, Blank і повний набір CMS recipes не встановлюються |
 | Runtime | PHP-FPM 8.5, OPcache увімкнено, JIT вимкнено, `validate_timestamps=0` | Підтримується Drupal 11.4 і відповідає мінімуму Drupal 12; атомарне скидання кешу коду разом з образом |
 | Веб-сервер | Nginx `stable-alpine` | Статика, FastCGI, 302-fallback для відсутніх старих медіафайлів, `/healthz` | 
 | БД | MariaDB 11.4 LTS, InnoDB, `utf8mb4_unicode_ci`, `innodb_flush_log_at_trx_commit = 1` | Один stateful-сервіс із суворою ACID-надійністю; кеш і сесії теж у ній | 
@@ -240,6 +240,8 @@
 **Contrib-модулі (постійні):** обраний за PoC OIDC-модуль (`openid_connect` або `oidc`), `pathauto`, `metatag`, `schema_metatag`, `simple_sitemap`, модуль CSP (або заголовок на рівні Nginx), `media_entity_link` (лише за наявності стабільного релізу під D11 із SA).
 
 **Додатково затверджені пакети:** `gin`, `autosave_form`, `field_group`, `focal_point`, `media_library_bulk_upload`, `scheduler`, `trash`, `easy_breadcrumb`, `coffee`, `dashboard`, `tagify`, `linkit`, `sam`, `menu_link_attributes`, `navigation_extra_tools`, `scheduler_content_moderation_integration`, `media_file_delete` та їхні залежності `crop` і `gin_toolbar`. Функціональне налаштування й перевірка застосовності виконуються під час реалізації відповідних можливостей порталу.
+
+`automated_cron`, `announcements_feed` і системні email-сповіщення користувачів вимкнені: cron запускає окремий сервіс, аудит залежностей заплановано в CI, а email поза MVP; для аварійного входу використовується `drush uli`. Update Status (`update`) увімкнений із порожнім списком адрес сповіщень і входить до експортованої конфігурації. `layout_builder` зберігається як залежність Dashboard і Navigation.
 **Модуль `drupal/redirect`:** у рантаймі нового порталу **не активується** на обробку вхідних запитів, щоб уникнути перевірки таблиці `redirect` на кожному HTTP-запиті; може залишатися неактивним/вилученим до Фази 2 або окремого рішення.
 **Тимчасові модулі (лише на етап міграції):** `migrate_drupal*`, `migrate_plus`, `migrate_tools`, `migrate_upgrade`.
 
@@ -251,7 +253,7 @@
 flowchart LR
   U["Браузер"] -->|"HTTPS"| T["Traefik v3, окрема нода"]
   subgraph NODE["Swarm node (>= 8GB RAM, 4 vCPU), мітка drupal=primary"]
-    N["nginx"] -->|"FastCGI :9000"| P["php-fpm 8.5, Drupal CMS 2.2"]
+    N["nginx"] -->|"FastCGI :9000"| P["php-fpm 8.5, Drupal Core 11.4"]
     P -->|"3306"| D[("MariaDB 11.4")]
     C["cron: drush core:cron"] -->|"3306"| D
   end
@@ -533,7 +535,7 @@ erDiagram
 
 | Фаза | Результат | Критерій завершення | 
 | ----- | ----- | ----- | 
-| 0\. Walking Skeleton | Порожній Drupal CMS 2.2 за Traefik на staging; 2 образи; `reverse_proxy_addresses` (CIDR); healthchecks (`mariadb`, `php`, `nginx`, `cron`); SOPS + версійні секрети; 10-кроковий deploy-скрипт | AC-01, AC-02, базовий AC-09 | 
+| 0\. Walking Skeleton | Drupal Core 11.4 зі стандартним профілем і вибірковими компонентами CMS 2.2 за Traefik на staging; 2 образи; `reverse_proxy_addresses` (CIDR); healthchecks (`mariadb`, `php`, `nginx`, `cron`); SOPS + версійні секрети; 10-кроковий deploy-скрипт | AC-01, AC-02, базовий AC-09 |
 | 1\. SSO (PoC → Імплементація) | PoC порівняння `openid_connect 1.6` vs `oidc` (PKCE S256, single-tenant, SA); налаштування Entra ID `SecurityGroup` (читання `groups` з ID token); JIT і відкликання адмін-ролі | AC-03 + звіт PoC | 
 | 2\. Контент, SEO та доступність | Тип `news`, ролі, Pathauto, Metatag (`DC.*`), Schema Metatag (`CollegeOrUniversity`, `NewsArticle`), `simple_sitemap` (`hreflang`); PoC Canvas + багатомовність (R6) | AC-14 (частина SEO), AC-15, звіт PoC | 
 | 3\. Міграція | Джерело D7 (`d7_source` + `rsync`), PoC на 100 новинах, `MediaTokenReplace`, збереження `public://` 1:1, аудит IMCE, повна міграція, генерація пасивного артефакту 301-редиректів новин (без активації таблиці `redirect` у D11) | AC-04, AC-05 | 
@@ -544,4 +546,4 @@ erDiagram
 
 ### 7.3 Рекомендований перший крок
 
-Створити репозиторій зі структурою з PRD §2.1, додати `AGENTS.md` (із затвердженим тулчейном §0.3), multi-stage `Dockerfile` на два образи та базовий 10-кроковий deploy-скрипт; підняти на staging порожній Drupal CMS 2.2 за Traefik із `reverse_proxy_addresses` і healthchecks та пройти AC-01 і AC-02. Паралельно провести PoC OIDC-модуля (`openid_connect 1.6` vs `oidc`) із Entra ID `SecurityGroup` (R1, R2), використовуючи підтверджені відповіді Q1–Q6.
+Створити репозиторій зі структурою з PRD §2.1, додати `AGENTS.md` (із затвердженим тулчейном §0.3), multi-stage `Dockerfile` на два образи та базовий 10-кроковий deploy-скрипт; підняти на staging Drupal Core зі стандартним профілем і вибірковими компонентами CMS за Traefik із `reverse_proxy_addresses` і healthchecks та пройти AC-01 і AC-02. Паралельно провести PoC OIDC-модуля (`openid_connect 1.6` vs `oidc`) із Entra ID `SecurityGroup` (R1, R2), використовуючи підтверджені відповіді Q1–Q6.
