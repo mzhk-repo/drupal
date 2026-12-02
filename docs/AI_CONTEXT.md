@@ -4,7 +4,7 @@ Compact orientation for AI agents. `docs/SPEC.md`, `docs/ROADMAP.md`, and applic
 
 ## Project Summary
 
-A university portal is planned to replace Drupal 7 with Drupal 11, preserving the news archive and redirects. The Composer project and local image definitions are present; the Drupal site and infrastructure are not yet installed or deployed. See the roadmap for current task status.
+A university portal is planned to replace Drupal 7 with Drupal 11, preserving the news archive and redirects. Local Compose, image definitions and the Composer project are present; the Drupal site and Swarm infrastructure are not yet installed or deployed. See the roadmap for current task status.
 
 ## Key Decisions
 
@@ -37,7 +37,7 @@ The Nginx configuration is a task 1.4 skeleton and is not production-hardened; d
 
 ## Repository Structure
 
-`Dockerfile` defines production PHP, development PHP and Nginx targets; `docker/php/` and `docker/nginx/` contain their configuration. `config/sync/`, `scripts/` and `.github/workflows/` remain skeletons. See roadmap §1.3 for the target tree.
+`Dockerfile` defines production PHP, development PHP and Nginx targets; `docker/php/` and `docker/nginx/` contain their configuration. Local Compose uses file secrets and host UID/GID from `scripts/dev-init.sh`; see `docs/scripts_runbook.md`. `config/sync/` and `.github/workflows/` remain skeletons. See roadmap §1.3 for the target tree.
 
 ## Important Documents
 
@@ -73,4 +73,4 @@ Q1–Q6 were confirmed on 2026-12-01. OpenCloud source structures, listing integ
 
 ## Last Updated
 
-2026-12-01
+2026-12-02

@@ -13,7 +13,7 @@ Planned Drupal 11 university portal replacing the Drupal 7 site, including news 
 
 ## Quick start
 
-The Drupal site is not installed and the local Compose environment is not implemented yet. Follow roadmap tasks 1.5–1.6; this section will be updated when a runnable setup exists.
+Prepare the local environment with `./scripts/dev-init.sh`, then run `docker compose up -d --build`. Nginx listens on `127.0.0.1:8080`; `/healthz` checks Nginx. The Drupal site is not installed yet; follow roadmap task 1.6 before enabling the `cron` profile. See [the script runbook](docs/scripts_runbook.md) for secret and data handling.
 
 ## Quality checks
 

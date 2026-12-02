@@ -172,7 +172,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     docker run --rm drupal-php-dev:local test -x vendor/bin/phpunit
     ```
 
-### [ ] Задача 1.5: Локальний docker-compose, healthchecks, dev-секрети та користувач `backup`
+### [x] Задача 1.5: Локальний docker-compose, healthchecks, dev-секрети та користувач `backup`
 
 - **Ціль:** `docker compose up` піднімає `nginx`, `php`, `mariadb` (усі `healthy`); `cron` готовий стартувати окремим профілем після інсталяції; секрети читаються з `/run/secrets`; у MariaDB є read-only користувач `backup`.
 - **Залежності:** 1.4, 1.3

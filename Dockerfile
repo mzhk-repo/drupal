@@ -15,7 +15,7 @@ FROM php:8.5-fpm-alpine AS php-base
 
 # Alpine runtime libraries follow the selected base image's security repository.
 # hadolint ignore=DL3018
-RUN apk add --no-cache freetype icu-libs libjpeg-turbo libpng libzip
+RUN apk add --no-cache fcgi freetype icu-libs libjpeg-turbo libpng libzip
 COPY --from=php-build /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=php-build /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 

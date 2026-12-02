@@ -33,3 +33,6 @@ web/sites/default/files/
 /web/sites/simpletest/
 /web/*.php
 /auth.json
+
+# Local development data
+/data/

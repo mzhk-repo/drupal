@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-02 — Add local Compose environment (P1.5)
+
+- **Context:** Prepare isolated local development services before Drupal installation.
+- **Change:** Add local Compose services, health checks, development secrets initialization, MariaDB settings and restricted backup user; document the local workflow.
+- **Verification:** ShellCheck, Yamllint and Compose config passed; in an isolated project, three services became healthy, HTTP health and cross-service TCP checks passed, secrets and public mount were accessible, backup grants were inspected and CREATE was denied. Secret initialization was idempotent.
+- **Risks:** Drupal installation and cron are pending task 1.6. Local file secrets require matching UID/GID and are not a production secret mechanism. Existing MariaDB data is not reinitialized.
+- **Rollback:** Stop the local project and revert the P1.5 files; preserve local secrets and data unless intentionally removed.
+
 ## 2026-12-01 — Build Drupal PHP and Nginx images (P1.4)
 
 - **Context:** Prepare a local multi-stage build for the Drupal application and web server.
