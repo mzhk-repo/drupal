@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-02 — Verify local routing and repair cron startup
+
+- **Context:** Verify the isolated Drupal installation through Nginx, cron and Canvas.
+- **Change:** Make Compose cron wait for healthy MariaDB and retry failed runs after 10 seconds; document the local cron behavior.
+- **Verification:** An isolated Compose project returned HTTP 200 through Nginx for the home page, login and an API-created Canvas page; an authenticated editor route returned 200. Cron became healthy after the change. A core performance recipe applied successfully. Compose configuration resolved the expected cron command and dependency.
+- **Risks:** Interactive Canvas editing, multilingual behavior, CMS site templates and the production environment remain unverified. The isolated cron check used an equivalent temporary Compose configuration.
+- **Rollback:** Revert the cron command, dependency and documentation changes; preserve local databases and secrets.
+
 ## 2026-12-02 — Document public repository security
 
 - **Context:** The repository is public, including its exported Drupal configuration.
