@@ -23,7 +23,7 @@ Read `docs/AI_CONTEXT.md`, the relevant `docs/SPEC.md` and `docs/ROADMAP.md` sec
 ### Constraints
 
 - Export configuration with `drush config:export`; never edit `config/sync` manually. Do not modify `vendor/`.
-- Never commit secrets; use SOPS/age and the specified secrets workflow. Keep production code immutable.
+- This repository is public. Never commit plaintext secrets or other sensitive data; review all changes, including `config/sync/`, before committing. Use the specified SOPS/age workflow for encrypted secrets. Keep production code immutable.
 - Do not add modules or packages outside the approved lists in `docs/SPEC.md` §§0.3 and 3.2 without an explicit decision.
 - Preserve unrelated work and obtain explicit authorization for production changes.
 

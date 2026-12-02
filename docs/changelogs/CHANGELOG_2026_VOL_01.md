@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-02 — Document public repository security
+
+- **Context:** The repository is public, including its exported Drupal configuration.
+- **Change:** Document the prohibition on committing plaintext secrets and sensitive data, the need to review changes, and the existing SOPS/age workflow.
+- **Verification:** Review the updated documentation and check the diff for whitespace errors.
+- **Risks:** Documentation does not replace reviewing changes or scanning for secrets.
+- **Rollback:** Revert the corresponding documentation changes and this entry.
+
 ## 2026-12-02 — Enable Drupal Canvas
 
 - **Context:** Enable the requested visual editor in the standard-profile baseline.

@@ -2,6 +2,8 @@
 
 Planned Drupal 11 university portal replacing the Drupal 7 site, including news migration, Entra ID sign-in and OpenCloud documents. See [the specification](docs/SPEC.md) and [roadmap](docs/ROADMAP.md) for the authoritative requirements and implementation plan.
 
+This repository is public. Do not commit plaintext secrets or other sensitive data. Review all changes, including exported Drupal configuration, before committing; store secrets using the project's SOPS/age workflow.
+
 ## Repository structure
 
 - `config/sync/`: exported Drupal configuration.

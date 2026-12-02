@@ -30,7 +30,7 @@ Local PHP 8.5-FPM images were built with the required extensions; production/sta
 
 The Nginx configuration is a task 1.4 skeleton and is not production-hardened; deny-list and security checks are scheduled for task 4.4. The image copies `docker/drupal/settings.php`, which reads secret files; task 1.6 has not yet validated it through a complete site installation.
 
-- Never expose or commit secrets; use the project secret-management contract. Do not change production without explicit authorization.
+- The repository is public. Never commit plaintext secrets or other sensitive data; review exports and other changes before committing and use the SOPS/age secret-management contract. Do not change production without explicit authorization.
 - Entra SSO is single-tenant; isolate the local `uid=1` account. Validate identity and role changes against the specification.
 - OpenCloud fetching requires HTTPS, an exact allowed host, redirect checks, timeouts, response-size limits and sanitized output. Public share links do not protect confidential documents.
 - Keep MariaDB and PHP off public ports; preserve trusted-proxy and network boundaries. See `docs/SPEC.md` §§2.2, 4 and 6.
