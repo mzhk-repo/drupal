@@ -5,7 +5,7 @@ Planned Drupal 11 university portal replacing the Drupal 7 site, including news 
 ## Repository structure
 
 - `config/sync/`: exported Drupal configuration.
-- `docker/`: planned PHP, Nginx and MariaDB image configuration.
+- `docker/`: PHP and Nginx image configuration; MariaDB configuration is planned.
 - `web/modules/custom/`: project Drupal modules.
 - `scripts/`: operational scripts; `docs/poc/`: proof-of-concept reports.
 - `.github/workflows/`: planned CI/CD workflows; `.claude/skills/`: project agent skills.
@@ -13,7 +13,7 @@ Planned Drupal 11 university portal replacing the Drupal 7 site, including news 
 
 ## Quick start
 
-The application and local environment are not implemented yet. Follow roadmap tasks 1.2–1.6 to create them; this section will be updated when a runnable setup exists.
+The Drupal site is not installed and the local Compose environment is not implemented yet. Follow roadmap tasks 1.5–1.6; this section will be updated when a runnable setup exists.
 
 ## Quality checks
 

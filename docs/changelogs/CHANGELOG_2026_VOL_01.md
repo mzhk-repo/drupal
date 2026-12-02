@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-01 — Build Drupal PHP and Nginx images (P1.4)
+
+- **Context:** Prepare a local multi-stage build for the Drupal application and web server.
+- **Change:** Add PHP 8.5 extension build, separate production and development Composer stages, non-root PHP-FPM and unprivileged Nginx configuration, and a restrictive build context.
+- **Verification:** Hadolint passes; PHP, PHP-dev and Nginx targets build locally. Verify PHP extensions, FPM configuration and startup, production/dev tool separation, dev quality commands, Nginx template rendering, syntax and isolated `/healthz` response.
+- **Risks:** Nginx deny-list and security acceptance are deferred to task 4.4; the site and Swarm deployment remain untested. Local `settings.php` is excluded from the build context and task 1.6 must define a secret-free application configuration path. Base image tags are not digest-pinned until task 5.1.
+- **Rollback:** Revert the P1.4 Dockerfile, build context, configuration and documentation changes; preserve unrelated work.
+
 ## 2026-12-01 — Configure development quality checks (P1.3)
 
 - **Context:** Establish Drupal-aware local quality tools and a pre-commit feedback loop.

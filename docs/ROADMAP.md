@@ -148,7 +148,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     echo 'AWS_SECRET_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE1234567890abcdefgh' > /tmp/leak.txt && ! gitleaks detect --no-git --source /tmp/leak.txt
     ```
 
-### [ ] Задача 1.4: Multi-stage Dockerfile, шаблон Nginx і базові конфіги PHP-FPM
+### [x] Задача 1.4: Multi-stage Dockerfile, шаблон Nginx і базові конфіги PHP-FPM
 
 - **Ціль:** Збірка двох образів `drupal-php` і `drupal-nginx` з одного коміту через multi-stage `Dockerfile`; конфіг Nginx — шаблон, що рендериться самим образом.
 - **Залежності:** 1.2
