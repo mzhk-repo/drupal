@@ -1,0 +1,11 @@
+uuid: 89f6f3b6-12df-478f-b790-d69d6351864f
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.block.language_block.language_interface
+name: Система
+configEntityTypeId: component
+weight: 0
+items:
+  - block.language_block.language_interface

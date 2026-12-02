@@ -1,0 +1,12 @@
+uuid: b1085ff9-8bfa-4595-a978-61233869f120
+langcode: uk
+status: true
+dependencies:
+  module:
+    - node
+    - trash
+id: node_purge_action
+label: 'Permanently delete матеріал'
+type: node
+plugin: 'entity:purge_action:node'
+configuration: {  }

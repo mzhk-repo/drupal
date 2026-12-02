@@ -1,0 +1,17 @@
+uuid: 1bb3e847-6c0f-48dd-87fc-75925a4335c8
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.block.views_block.dashboard_content-block_edited_content
+    - canvas.component.block.views_block.dashboard_content-block_own_drafts
+    - canvas.component.block.views_block.dashboard_content-block_own_recent_content
+    - canvas.component.block.views_block.dashboard_content-block_site_content
+name: 'Content Management'
+configEntityTypeId: component
+weight: 0
+items:
+  - block.views_block.dashboard_content-block_edited_content
+  - block.views_block.dashboard_content-block_own_drafts
+  - block.views_block.dashboard_content-block_own_recent_content
+  - block.views_block.dashboard_content-block_site_content

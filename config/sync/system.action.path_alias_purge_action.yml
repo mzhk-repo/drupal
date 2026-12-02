@@ -1,0 +1,12 @@
+uuid: 5ae80a64-57b2-44b5-950a-cef92e920ec5
+langcode: uk
+status: true
+dependencies:
+  module:
+    - path_alias
+    - trash
+id: path_alias_purge_action
+label: 'Permanently delete URL-синонім'
+type: path_alias
+plugin: 'entity:purge_action:path_alias'
+configuration: {  }

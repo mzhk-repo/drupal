@@ -1,0 +1,22 @@
+uuid: 11b52cdc-b5e1-4a65-a056-3eba15e89054
+langcode: uk
+status: false
+dependencies:
+  module:
+    - navigation
+active_version: b7ffefdb612f2edc
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: navigation_shortcuts
+        label: 'Швидкі кнопки навігації'
+        label_display: '0'
+        provider: navigation
+    fallback_metadata:
+      slot_definitions: null
+label: 'Швидкі кнопки навігації'
+id: block.navigation_shortcuts
+provider: navigation
+source: block
+source_local_id: navigation_shortcuts

@@ -1,0 +1,11 @@
+uuid: 9769e0e7-864c-4870-a76b-2407830351a1
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.block.dashboard_site_status
+name: 'Панель керування'
+configEntityTypeId: component
+weight: 0
+items:
+  - block.dashboard_site_status

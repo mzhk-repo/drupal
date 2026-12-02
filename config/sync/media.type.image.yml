@@ -1,0 +1,16 @@
+uuid: 65a7802f-014a-44a4-9e70-da75d8c80785
+langcode: uk
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: VWUWqwszm5ZaqT3frIPWjyyVmvmWnWMFRphkVXCl8t0
+id: image
+label: Зображення
+description: 'Локально розміщений файл зображення.'
+source: image
+queue_thumbnail_downloads: false
+new_revision: true
+source_configuration:
+  source_field: field_media_image
+field_map:
+  name: name

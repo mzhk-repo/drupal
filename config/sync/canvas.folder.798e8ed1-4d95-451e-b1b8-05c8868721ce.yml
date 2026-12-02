@@ -1,0 +1,11 @@
+uuid: 798e8ed1-4d95-451e-b1b8-05c8868721ce
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.block.dashboard_placeholder
+name: Блок
+configEntityTypeId: component
+weight: 0
+items:
+  - block.dashboard_placeholder

@@ -1,0 +1,10 @@
+uuid: 969cfb22-9674-4a19-b96a-e9a9341146dd
+langcode: uk
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: 5B4_r5Vd0_9UaJwtAC5yFCm9-k8NNvp1xiQNhFFkknU
+id: long
+label: 'Базова довга дата'
+locked: false
+pattern: 'l, j F Y - H:i'

@@ -1,0 +1,12 @@
+uuid: 2247202b-0732-4986-a419-8cc21bb21451
+langcode: uk
+status: true
+dependencies:
+  module:
+    - node
+    - trash
+id: node_restore_action
+label: 'Restore матеріал from trash'
+type: node
+plugin: 'entity:restore_action:node'
+configuration: {  }

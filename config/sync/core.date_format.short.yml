@@ -1,0 +1,10 @@
+uuid: 16384efa-f20c-460f-8b7c-61dfb5a418f0
+langcode: uk
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: SAeixlV7Djy_Ggv_1P95TiqD4KUihA5icvU521tA84Y
+id: short
+label: 'Базова коротка дата'
+locked: false
+pattern: 'j M Y - H:i'

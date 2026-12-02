@@ -1,0 +1,11 @@
+uuid: cb0d185a-7014-4635-a6e7-46963d16a098
+langcode: uk
+status: true
+dependencies:
+  enforced:
+    module:
+      - canvas
+_core:
+  default_config_hash: 0jybTkVJanZ1dzDEISt8KuVGlp4LQE3Mho6mOlS9VL0
+id: global
+label: 'Global brand kit'

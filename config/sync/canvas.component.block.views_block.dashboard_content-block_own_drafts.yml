@@ -1,0 +1,26 @@
+uuid: 915c1cc2-83bb-4067-bd03-bfc07be1ff42
+langcode: uk
+status: true
+dependencies:
+  config:
+    - views.view.dashboard_content
+  module:
+    - views
+active_version: b9ea08fa0352222d
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:dashboard_content-block_own_drafts'
+        label: "Current user's drafts"
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: "Current user's drafts"
+id: block.views_block.dashboard_content-block_own_drafts
+provider: views
+source: block
+source_local_id: 'views_block:dashboard_content-block_own_drafts'

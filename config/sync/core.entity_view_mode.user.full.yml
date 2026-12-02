@@ -1,0 +1,13 @@
+uuid: cf38a9eb-0069-46d4-b847-24d490d2aca6
+langcode: uk
+status: false
+dependencies:
+  module:
+    - user
+_core:
+  default_config_hash: ZbXunWS_xAvMZXFfinyvClDAb_RCVLt7gAzE3v16E-Q
+id: user.full
+label: 'Обліковий запис користувача'
+description: ''
+targetEntityType: user
+cache: true

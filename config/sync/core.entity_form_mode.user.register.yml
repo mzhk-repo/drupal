@@ -1,0 +1,13 @@
+uuid: b49285b7-beba-4fcd-aaa3-cc3a012ce760
+langcode: uk
+status: true
+dependencies:
+  module:
+    - user
+_core:
+  default_config_hash: 1TFiplNN7Wmj_DtVLLLP-NLPYpZJdAswKY-vTrYgFyo
+id: user.register
+label: Реєстрація
+description: null
+targetEntityType: user
+cache: true

@@ -1,0 +1,22 @@
+uuid: fdfc2ab2-5982-47ae-a7d4-d432b90cc167
+langcode: uk
+status: false
+dependencies:
+  module:
+    - navigation
+active_version: 2c4c6a492b2eae99
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: navigation_user
+        label: Користувач
+        label_display: '0'
+        provider: navigation
+    fallback_metadata:
+      slot_definitions: null
+label: Користувач
+id: block.navigation_user
+provider: navigation
+source: block
+source_local_id: navigation_user

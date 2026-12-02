@@ -58,13 +58,13 @@ The Nginx configuration is a task 1.4 skeleton and is not production-hardened; d
 
 Targets in the specification are not runtime evidence. Capacity, TTFB, infrastructure and implementation details still need the roadmap's PoCs and acceptance checks; the OIDC module choice remains open. The proposed test-only tools in roadmap D6 require approval.
 
-## Task 1.6: CMS composition decision pending
+## Task 1.6: Base installation verified in isolation
 
-Task 1.6 remains open. A disposable local install of CMS 2.2.10 failed because the installer attempted to modify `composer.json`, which was not writable by the container's runtime UID. Do not make production code writable to bypass this. The partial setup adds `docker/drupal/settings.php` and mounts `config/sync` into PHP and cron; it has not been validated end to end.
+Task 1.6 remains open. A disposable local install of CMS 2.2.10 failed because the installer attempted to modify `composer.json`, which was not writable by the container's runtime UID. Do not make production code writable to bypass this. The setup adds `docker/drupal/settings.php` and mounts `config/sync` into PHP and cron.
 
-The user selected the base Drupal installation path and approved additional packages listed in `docs/SPEC.md` §3.2. Their versions are locked, but installation and module activation have not been verified. No separate email stack is requested. The conditional packages proposed by the user remain deferred until their conditions are met. The installation path still needs to be established and verified.
+The user selected the base Drupal installation path and approved additional packages listed in `docs/SPEC.md` §3.2. A local image was built and the requested modules, Canvas 1.13.0 and Gin admin theme were enabled on a disposable standard-profile site. Canvas Translate remains disabled. No separate email stack is requested. Conditional packages remain deferred until their conditions are met.
 
-The isolated test database was partially initialized and is not a baseline. Configuration export, clean-database `--existing-config` reproduction, site HTTP acceptance and cron remain unverified. Never run `drush sql:drop` against existing user data; use a disposable database for reproduction. See roadmap task 1.6 and the 2026-12-02 P1.6 changelog entry.
+Configuration including Canvas was exported with Drush and reproduced on a clean local database using `site:install --existing-config`; `config:status` was clean. A previous export required `config:import` after translations changed eight Gin blocks. The PHP development server previously returned HTTP 200 for `/` and `/user/login`; Drush cron completed. Nginx routing, Compose cron health, Canvas editing and multilingual behavior remain unverified. The standard profile is not the CMS recipe installation originally specified. Never run `drush sql:drop` against existing user data.
 
 ## Open Questions
 

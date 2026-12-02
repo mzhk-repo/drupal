@@ -1,0 +1,25 @@
+uuid: 3999f70d-c2bf-4d03-b03e-a2fadc0739fb
+langcode: uk
+status: true
+dependencies:
+  module:
+    - system
+active_version: 57b008dd24266b65
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: system_branding_block
+        label: 'Брендування сайту'
+        label_display: '0'
+        provider: system
+        use_site_logo: true
+        use_site_name: true
+        use_site_slogan: true
+    fallback_metadata:
+      slot_definitions: null
+label: 'Брендування сайту'
+id: block.system_branding_block
+provider: system
+source: block
+source_local_id: system_branding_block

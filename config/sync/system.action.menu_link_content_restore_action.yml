@@ -1,0 +1,12 @@
+uuid: 4b15fb7d-233d-4b5a-b33b-f3ac9ce886a1
+langcode: uk
+status: true
+dependencies:
+  module:
+    - menu_link_content
+    - trash
+id: menu_link_content_restore_action
+label: 'Restore посилання власного меню from trash'
+type: menu_link_content
+plugin: 'entity:restore_action:menu_link_content'
+configuration: {  }

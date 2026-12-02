@@ -1,0 +1,25 @@
+uuid: 0f0918f2-088d-4ae7-8ff5-d39f5b178acd
+langcode: uk
+status: false
+dependencies:
+  module:
+    - navigation
+active_version: d7ff4d4b3c81beff
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: navigation_link
+        label: Посилання
+        label_display: '0'
+        provider: navigation
+        title: ''
+        uri: ''
+        icon_class: ''
+    fallback_metadata:
+      slot_definitions: null
+label: Посилання
+id: block.navigation_link
+provider: navigation
+source: block
+source_local_id: navigation_link

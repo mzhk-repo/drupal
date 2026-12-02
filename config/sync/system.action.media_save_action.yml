@@ -1,0 +1,13 @@
+uuid: 754fc3e3-8204-4084-8bfe-ec7e0ba31163
+langcode: uk
+status: true
+dependencies:
+  module:
+    - media
+_core:
+  default_config_hash: VVyUA6PIaVeGtcIbgEWqJ6SYDiJdReBeojFswURFpKs
+id: media_save_action
+label: 'Зберегти медіа'
+type: media
+plugin: 'entity:save_action:media'
+configuration: {  }

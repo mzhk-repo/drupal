@@ -15,6 +15,8 @@ Planned Drupal 11 university portal replacing the Drupal 7 site, including news 
 
 Prepare the local environment with `./scripts/dev-init.sh`, then run `docker compose up -d --build`. Nginx listens on `127.0.0.1:8080`; `/healthz` checks Nginx. The Drupal site is not installed yet; follow roadmap task 1.6 before enabling the `cron` profile. See [the script runbook](docs/scripts_runbook.md) for secret and data handling.
 
+For a new, empty local database, install the exported configuration with `docker compose exec php vendor/bin/drush site:install --existing-config`, then check `docker compose exec php vendor/bin/drush config:status`. If translations changed configuration during installation, run `docker compose exec php vendor/bin/drush config:import -y` and check the status again. Supply the administrator credentials securely when prompted. Never use this procedure on an existing database.
+
 ## Quality checks
 
 Install Composer development dependencies in the PHP 8.5 development environment. Run `composer lint`, `composer stan`, and `composer test` (or `composer test:unit`, `composer test:kernel`, `composer test:functional`). Empty test suites are allowed until tests are added. Kernel and functional tests need a disposable test database; functional tests also need the development web server. Supply `SIMPLETEST_DB` through the environment and set `SIMPLETEST_BASE_URL` as needed; never use production data.

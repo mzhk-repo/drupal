@@ -1,0 +1,22 @@
+uuid: b0db24da-bf5e-4477-a9d3-ce77f7372ee2
+langcode: uk
+status: false
+dependencies: {  }
+active_version: 4958e2cd41ff919d
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: local_tasks_block
+        label: Вкладки
+        label_display: '0'
+        provider: core
+        primary: true
+        secondary: true
+    fallback_metadata:
+      slot_definitions: null
+label: Вкладки
+id: block.local_tasks_block
+provider: core
+source: block
+source_local_id: local_tasks_block

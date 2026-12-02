@@ -1,0 +1,27 @@
+uuid: 731c3201-b40b-40a2-890b-ab8c006704bb
+langcode: uk
+status: true
+dependencies:
+  config:
+    - system.menu.main
+  module:
+    - system
+active_version: 60e7a17169e63ece
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:main'
+        label: 'Основна навіґація'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+label: 'Основна навіґація'
+id: block.system_menu_block.main
+provider: system
+source: block
+source_local_id: 'system_menu_block:main'

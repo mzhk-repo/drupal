@@ -1,0 +1,11 @@
+uuid: b14ea7f3-03f4-4f6b-912a-9bdcaa6521b3
+langcode: uk
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: PWTsHiwkIfp5TW-iTBc9AhBtvbYY6wrp3MopazQ-95o
+name: Теґи
+vid: tags
+description: 'Використовуйте теґи для групування матеріалів за схожими темами у категорії.'
+weight: 0
+new_revision: false

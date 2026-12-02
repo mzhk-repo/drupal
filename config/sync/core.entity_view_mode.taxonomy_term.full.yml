@@ -1,0 +1,13 @@
+uuid: f0fee011-dd9f-4adb-b2ff-6b67d020b796
+langcode: uk
+status: true
+dependencies:
+  module:
+    - taxonomy
+_core:
+  default_config_hash: iukUENpf8CFvjZbGGacKX_Ges0-lU9z6zvsd32P6kbo
+id: taxonomy_term.full
+label: 'Сторінка терміна таксономії'
+description: ''
+targetEntityType: taxonomy_term
+cache: true

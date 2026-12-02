@@ -1,0 +1,15 @@
+uuid: ed2f577e-905c-445c-82c0-2b5a8b9958b3
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.navigation.message
+    - canvas.component.sdc.navigation.title
+    - canvas.component.sdc.olivero.teaser
+name: Інше
+configEntityTypeId: component
+weight: 0
+items:
+  - sdc.navigation.message
+  - sdc.navigation.title
+  - sdc.olivero.teaser

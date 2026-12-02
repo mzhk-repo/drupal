@@ -1,0 +1,13 @@
+uuid: 57615cae-07aa-43db-8ec1-736ee566583e
+langcode: uk
+status: true
+dependencies:
+  enforced:
+    module:
+      - navigation
+_core:
+  default_config_hash: nqVwm91Uyib_rvFaNPF1MdYqHlmZ38w5rsOVVy4uWDw
+id: content
+label: Вміст
+description: 'Content task links'
+locked: true

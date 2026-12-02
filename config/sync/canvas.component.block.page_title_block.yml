@@ -1,0 +1,20 @@
+uuid: 4cf7a616-7350-4e3c-a7e5-71170e5cede5
+langcode: uk
+status: false
+dependencies: {  }
+active_version: 8b5114db094ecb98
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: page_title_block
+        label: 'Заголовок сторінки'
+        label_display: '0'
+        provider: core
+    fallback_metadata:
+      slot_definitions: null
+label: 'Заголовок сторінки'
+id: block.page_title_block
+provider: core
+source: block
+source_local_id: page_title_block

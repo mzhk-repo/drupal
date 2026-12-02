@@ -1,0 +1,22 @@
+uuid: 21dd5bee-886f-47dd-a774-a9e0ae19c4a3
+langcode: uk
+status: true
+dependencies:
+  module:
+    - language
+active_version: d2f5348e71ccf402
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'language_block:language_interface'
+        label: 'Перемикач мови'
+        label_display: '0'
+        provider: language
+    fallback_metadata:
+      slot_definitions: null
+label: 'Перемикач мови'
+id: block.language_block.language_interface
+provider: language
+source: block
+source_local_id: 'language_block:language_interface'

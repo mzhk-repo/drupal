@@ -1,0 +1,20 @@
+uuid: 58b2ea28-a737-4e8c-bd58-2d28fb93df1e
+langcode: uk
+status: false
+dependencies: {  }
+active_version: 134853bdcc5308d9
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: local_actions_block
+        label: 'Основні адміністративні дії'
+        label_display: '0'
+        provider: core
+    fallback_metadata:
+      slot_definitions: null
+label: 'Основні адміністративні дії'
+id: block.local_actions_block
+provider: core
+source: block
+source_local_id: local_actions_block

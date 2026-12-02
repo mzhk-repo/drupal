@@ -1,0 +1,27 @@
+uuid: e32a6933-71ec-4f9e-afd9-793afb0a9ce8
+langcode: uk
+status: false
+dependencies:
+  config:
+    - system.menu.content
+  module:
+    - system
+active_version: 726690f640b8c186
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:content'
+        label: Вміст
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+label: Вміст
+id: block.system_menu_block.content
+provider: system
+source: block
+source_local_id: 'system_menu_block:content'

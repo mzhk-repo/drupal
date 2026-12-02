@@ -1,0 +1,11 @@
+uuid: bc52e618-1232-49be-a924-9b6eb979d913
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.marker.page_content
+name: Other
+configEntityTypeId: component
+weight: 0
+items:
+  - marker.page_content

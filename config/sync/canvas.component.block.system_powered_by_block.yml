@@ -1,0 +1,22 @@
+uuid: 7f8a97a4-9723-436a-9fc8-f12d13134555
+langcode: uk
+status: true
+dependencies:
+  module:
+    - system
+active_version: 3dd8c8ac39abdc2d
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: system_powered_by_block
+        label: 'Працює на Drupal'
+        label_display: '0'
+        provider: system
+    fallback_metadata:
+      slot_definitions: null
+label: 'Працює на Drupal'
+id: block.system_powered_by_block
+provider: system
+source: block
+source_local_id: system_powered_by_block

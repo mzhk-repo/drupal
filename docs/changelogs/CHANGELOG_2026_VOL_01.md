@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-02 — Enable Drupal Canvas
+
+- **Context:** Enable the requested visual editor in the standard-profile baseline.
+- **Change:** Enable the existing Canvas 1.13.0 package and export its configuration; leave Canvas Translate disabled.
+- **Verification:** Reinstall the exported configuration on a clean isolated database; Canvas is enabled and configuration status is clean. Scan 291 YAML files for the local test secret values with no matches.
+- **Risks:** Canvas editing, permissions and multilingual behavior remain unverified; two upstream Ukrainian translation strings were rejected during installation.
+- **Rollback:** Disable Canvas through Drupal and export the resulting configuration; revert the associated documentation changes.
+
+## 2026-12-02 — Install and reproduce base Drupal configuration
+
+- **Context:** Complete local installation work for task 1.6 using the selected base profile and approved modules.
+- **Change:** Export the standard-profile configuration after enabling the requested modules and Gin administrative theme; document clean database installation and the required follow-up import.
+- **Verification:** Build a PHP development image from the lockfile; install in an isolated database, export 229 YAML files and find no test secret values; reproduce on a second empty database. Eight Gin blocks changed during translation import; after `config:import`, `config:status` was clean. PHP development server returned HTTP 200 for `/` and `/user/login`; Drush cron exited successfully.
+- **Risks:** Two upstream Ukrainian translation strings were rejected as malformed HTML. Nginx routing, Compose cron health and CMS recipe or Canvas behavior remain unverified; the standard profile differs from the originally specified CMS recipe.
+- **Rollback:** Remove the exported configuration and revert the associated documentation changes; preserve existing local databases and secrets.
+
 ## 2026-12-02 — Approve additional portal modules
 
 - **Context:** Select the base installation path and requested editorial modules for task 1.6.

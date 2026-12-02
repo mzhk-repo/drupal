@@ -1,0 +1,12 @@
+uuid: aa2ef869-7f3b-4292-8dfd-92239db143d7
+langcode: uk
+status: true
+dependencies:
+  module:
+    - path_alias
+    - trash
+id: path_alias_restore_action
+label: 'Restore URL-синонім from trash'
+type: path_alias
+plugin: 'entity:restore_action:path_alias'
+configuration: {  }

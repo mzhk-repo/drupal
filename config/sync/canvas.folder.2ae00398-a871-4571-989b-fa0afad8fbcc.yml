@@ -1,0 +1,11 @@
+uuid: 2ae00398-a871-4571-989b-fa0afad8fbcc
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.block.navigation_dashboard
+name: Dashboard
+configEntityTypeId: component
+weight: 0
+items:
+  - block.navigation_dashboard

@@ -1,0 +1,13 @@
+uuid: e52c9274-30b4-4bd9-b660-8af2a3e03dc8
+langcode: uk
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: KgGJDZFpMaz_8bTv6fN1bXS3Qi5LWmRJI9R53kEGsNQ
+id: node.teaser
+label: Анонс
+description: ''
+targetEntityType: node
+cache: true
