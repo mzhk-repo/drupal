@@ -194,7 +194,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     docker compose config -q && docker compose up -d --build
     timeout 180 sh -c 'until [ "$(docker compose ps --format json | grep -c "\"Health\":\"healthy\"")" -ge 3 ]; do sleep 5; done'
     curl -sf http://localhost:8080/healthz
-    docker compose exec mariadb sh -c 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR backup@\"%\""' | grep -E 'SELECT.*LOCK TABLES.*SHOW VIEW.*TRIGGER'
+    set -o pipefail
+    grants=$(docker compose exec -T mariadb sh -c 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR backup@\"%\""' | sed -E 's/ IDENTIFIED BY PASSWORD .*//')
+    expected=$(printf '%s\n' 'GRANT USAGE ON *.* TO `backup`@`%`' 'GRANT SELECT, LOCK TABLES, SHOW VIEW, TRIGGER ON `drupal`.* TO `backup`@`%`')
+    test "$grants" = "$expected"
     ```
 
 ### [ ] Задача 1.6: Інсталяція Drupal CMS, settings.php із секретами, перший config export і перевірка `--existing-config`

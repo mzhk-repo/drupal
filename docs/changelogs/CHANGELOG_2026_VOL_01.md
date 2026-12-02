@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-02 — Tighten local Compose validation (P1.5)
+
+- **Context:** Address gaps in local startup, identity and backup privilege verification.
+- **Change:** Validate effective UID/GID against the current user, document both variables, explicitly select InnoDB, update README and compare the full backup grant set.
+- **Verification:** In an isolated fresh Compose project, all three services became healthy within 22 seconds after startup; first successful health checks took 10.30 seconds for MariaDB, 10.20 for PHP and 10.23 for Nginx after each container started. Exact grants and InnoDB passed. ShellCheck, Yamllint, UID/GID negative cases and idempotency passed.
+- **Risks:** Timing excludes image build and does not prove staging or production readiness. Existing local `.env` files with missing or mismatched IDs must be corrected manually.
+- **Rollback:** Revert the P1.5 validation, configuration, documentation and test changes; preserve local data and secrets.
+
 ## 2026-12-02 — Prepare Drupal installation settings (P1.6, partial)
 
 - **Context:** Prepare file-based Drupal secrets and test installation in a disposable local Compose project.

@@ -5,7 +5,7 @@ Planned Drupal 11 university portal replacing the Drupal 7 site, including news 
 ## Repository structure
 
 - `config/sync/`: exported Drupal configuration.
-- `docker/`: PHP and Nginx image configuration; MariaDB configuration is planned.
+- `docker/`: PHP, Nginx and MariaDB configuration.
 - `web/modules/custom/`: project Drupal modules.
 - `scripts/`: operational scripts; `docs/poc/`: proof-of-concept reports.
 - `.github/workflows/`: planned CI/CD workflows; `.claude/skills/`: project agent skills.
