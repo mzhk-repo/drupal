@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-02 — Approve additional portal modules
+
+- **Context:** Select the base installation path and requested editorial modules for task 1.6.
+- **Change:** Add 17 requested packages to Composer and the specification, with their two resolved Drupal dependencies; defer the conditional packages and separate email stack.
+- **Verification:** Resolve dependencies in an isolated Composer workspace; Composer reports 19 installs, no updates or removals, and no known advisories during resolution.
+- **Risks:** Packages have not been installed or enabled and their security coverage and runtime behavior remain unverified; task 1.6 is incomplete.
+- **Rollback:** Revert the corresponding Composer, specification and context changes and this entry.
+
+## 2026-12-02 — Record pending CMS composition decision
+
+- **Context:** Preserve task 1.6 findings for a new agent session.
+- **Change:** Summarize the installer failure, dependency choices, partial settings and outstanding validation in `docs/AI_CONTEXT.md`.
+- **Verification:** Cross-check the summary against the P1.6 changelog, Composer resolution logs and current configuration; check whitespace and document length.
+- **Risks:** No CMS composition decision or installation acceptance has been made.
+- **Rollback:** Remove this entry and the corresponding context update.
+
 ## 2026-12-02 — Tighten local Compose validation (P1.5)
 
 - **Context:** Address gaps in local startup, identity and backup privilege verification.

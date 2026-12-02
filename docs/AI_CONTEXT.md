@@ -28,7 +28,7 @@ Local PHP 8.5-FPM images were built with the required extensions; production/sta
 
 ## Security Constraints
 
-The Nginx configuration is a task 1.4 skeleton and is not production-hardened; deny-list and security checks are scheduled for task 4.4. The build context excludes local `settings.php`; task 1.6 must provide a reviewed, secret-free application configuration path.
+The Nginx configuration is a task 1.4 skeleton and is not production-hardened; deny-list and security checks are scheduled for task 4.4. The image copies `docker/drupal/settings.php`, which reads secret files; task 1.6 has not yet validated it through a complete site installation.
 
 - Never expose or commit secrets; use the project secret-management contract. Do not change production without explicit authorization.
 - Entra SSO is single-tenant; isolate the local `uid=1` account. Validate identity and role changes against the specification.
@@ -57,6 +57,14 @@ The Nginx configuration is a task 1.4 skeleton and is not production-hardened; d
 ## Known Assumptions
 
 Targets in the specification are not runtime evidence. Capacity, TTFB, infrastructure and implementation details still need the roadmap's PoCs and acceptance checks; the OIDC module choice remains open. The proposed test-only tools in roadmap D6 require approval.
+
+## Task 1.6: CMS composition decision pending
+
+Task 1.6 remains open. A disposable local install of CMS 2.2.10 failed because the installer attempted to modify `composer.json`, which was not writable by the container's runtime UID. Do not make production code writable to bypass this. The partial setup adds `docker/drupal/settings.php` and mounts `config/sync` into PHP and cron; it has not been validated end to end.
+
+The user selected the base Drupal installation path and approved additional packages listed in `docs/SPEC.md` §3.2. Their versions are locked, but installation and module activation have not been verified. No separate email stack is requested. The conditional packages proposed by the user remain deferred until their conditions are met. The installation path still needs to be established and verified.
+
+The isolated test database was partially initialized and is not a baseline. Configuration export, clean-database `--existing-config` reproduction, site HTTP acceptance and cron remain unverified. Never run `drush sql:drop` against existing user data; use a disposable database for reproduction. See roadmap task 1.6 and the 2026-12-02 P1.6 changelog entry.
 
 ## Open Questions
 

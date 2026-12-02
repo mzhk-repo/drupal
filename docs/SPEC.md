@@ -238,6 +238,8 @@
 | `university_migrate` (тимчасовий кастомний модуль) | YAML-міграції D7, `MediaTokenReplace` process-плагін, експорт пасивного набору редиректів новин | Повністю видаляється після cut-over | 
 
 **Contrib-модулі (постійні):** обраний за PoC OIDC-модуль (`openid_connect` або `oidc`), `pathauto`, `metatag`, `schema_metatag`, `simple_sitemap`, модуль CSP (або заголовок на рівні Nginx), `media_entity_link` (лише за наявності стабільного релізу під D11 із SA).
+
+**Додатково затверджені пакети:** `gin`, `autosave_form`, `field_group`, `focal_point`, `media_library_bulk_upload`, `scheduler`, `trash`, `easy_breadcrumb`, `coffee`, `dashboard`, `tagify`, `linkit`, `sam`, `menu_link_attributes`, `navigation_extra_tools`, `scheduler_content_moderation_integration`, `media_file_delete` та їхні залежності `crop` і `gin_toolbar`. Функціональне налаштування й перевірка застосовності виконуються під час реалізації відповідних можливостей порталу.
 **Модуль `drupal/redirect`:** у рантаймі нового порталу **не активується** на обробку вхідних запитів, щоб уникнути перевірки таблиці `redirect` на кожному HTTP-запиті; може залишатися неактивним/вилученим до Фази 2 або окремого рішення.
 **Тимчасові модулі (лише на етап міграції):** `migrate_drupal*`, `migrate_plus`, `migrate_tools`, `migrate_upgrade`.
 
