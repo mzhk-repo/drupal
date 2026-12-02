@@ -38,6 +38,7 @@ WORKDIR /var/www/html
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-project.ini
 COPY docker/php/www.conf /usr/local/etc/php-fpm.d/zz-project.conf
 COPY --from=composer-deps --chown=www-data:www-data /app/ /var/www/html/
+COPY docker/drupal/settings.php /var/www/html/web/sites/default/settings.php
 USER www-data
 
 FROM php AS php-dev

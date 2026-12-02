@@ -30,6 +30,7 @@ services:
       - ./data/public:/var/www/html/web/sites/default/files
       - ./data/private:/var/www/html/private
       - ./data/run:/var/www/html/run
+      - ./config/sync:/var/www/html/config/sync
     healthcheck:
       test:
         - CMD-SHELL
@@ -73,6 +74,7 @@ services:
       - ./data/public:/var/www/html/web/sites/default/files
       - ./data/private:/var/www/html/private
       - ./data/run:/var/www/html/run
+      - ./config/sync:/var/www/html/config/sync
     command: [sh, -c, 'while :; do vendor/bin/drush core:cron && touch /tmp/cron_ok; sleep 900; done']
     healthcheck:
       test: [CMD-SHELL, 'test -f /tmp/cron_ok && test "$$(find /tmp/cron_ok -mmin -40 -print)"']

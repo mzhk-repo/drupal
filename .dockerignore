@@ -2,6 +2,8 @@
 !composer.json
 !composer.lock
 !docker/
+!docker/drupal/
+!docker/drupal/settings.php
 !docker/php/
 !docker/php/php.ini
 !docker/php/www.conf

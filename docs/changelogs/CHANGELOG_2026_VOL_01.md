@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-02 — Prepare Drupal installation settings (P1.6, partial)
+
+- **Context:** Prepare file-based Drupal secrets and test installation in a disposable local Compose project.
+- **Change:** Add container settings and configuration sync mount; exclude secrets from the image. Keep task 1.6 open pending a decision about the CMS template dependencies.
+- **Verification:** PHP syntax, Yamllint and Hadolint passed; an isolated CMS installer attempt failed when the installer tried to modify a read-only Composer project. Composer resolution showed 57 new packages for Starter and 56 for Blank, including modules outside the approved list.
+- **Risks:** Installation, configuration export, clean-database reproduction and cron remain unverified. The isolated test database is partially initialized; do not use it as a baseline. The existing local stack was not changed.
+- **Rollback:** Revert the P1.6 settings, Dockerfile, Compose and build-context changes; preserve unrelated files and databases.
+
 ## 2026-12-02 — Add local Compose environment (P1.5)
 
 - **Context:** Prepare isolated local development services before Drupal installation.
