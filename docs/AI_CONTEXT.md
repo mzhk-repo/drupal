@@ -66,6 +66,10 @@ The user selected the base Drupal installation path and approved additional pack
 
 Configuration including Canvas was exported with Drush and reproduced on a clean local database using `site:install --existing-config`; `config:status` was clean. On 2026-12-02 the current Compose file was verified in an isolated project: Nginx returned HTTP 200 for `/` and `/user/login`, cron became healthy in 61.4 seconds and retried successfully 12.8 seconds after MariaDB was restored. `automated_cron`, `announcements_feed` and user email notifications are disabled; Update Status (`update`) is enabled with an empty notification address list, and `layout_builder` is required by Dashboard and Navigation. Use `drush uli` for emergency administrator access. Gitleaks passes with a single fingerprint exception for a synthetic historical fixture. Interactive Canvas editing and multilingual behavior are deferred to task 2.5. Never run `drush sql:drop` against existing user data.
 
+## Task 1.7: Staging preparation
+
+On 2026-12-02 the current Swarm manager `pinokew` was labelled `drupal=primary`; another registered node was down. Local PHP and Nginx images were built from clean commit `67d1279`. `docker-stack.yml` and `docs/RUNBOOK.md` are drafts: hostname, registry publication, staging storage and secrets, and reverse-proxy trust remain unresolved. The live cloudflared task was on `proxy-net` at `10.0.1.11`, outside Traefik's configured `172.23.0.0/16` trusted range; task addresses can change. Do not deploy the draft until the runbook prerequisites are met. No staging deployment has been verified.
+
 ## Open Questions
 
 Q1–Q6 were confirmed on 2026-12-01. OpenCloud source structures, listing integration and scheduling details, and the exact load-test pacing and duration remain to be designed and verified. For other unresolved decisions see roadmap appendix B.

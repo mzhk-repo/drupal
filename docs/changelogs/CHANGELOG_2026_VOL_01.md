@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-02 — Prepare staging Swarm stack (P1.7, partial)
+
+- **Context:** Prepare staging on the existing shared Swarm node and identify ingress prerequisites.
+- **Change:** Label node `pinokew` with `drupal=primary`; add a draft four-service Swarm stack and staging runbook. Build local PHP and Nginx images from commit `67d1279`.
+- **Verification:** Inspect Swarm, network, service configuration and image builds; render the stack with placeholder values and run Yamllint and `git diff --check`.
+- **Risks:** No staging deployment or registry push was performed. Staging hostname, secret and storage preparation, registry destination, and shared Traefik forwarded-header trust remain unresolved. Nginx and Drupal proxy handling are not yet configured; Nginx security hardening remains pending. The shared host has limited available memory and swap is full.
+- **Rollback:** Remove the node label with `docker node update --label-rm drupal pinokew` after verifying no service depends on it; revert the draft stack, runbook, context and this entry. Preserve other services, networks, data and secrets.
+
 ## 2026-12-02 — Enable Update Status without email notifications
 
 - **Context:** Keep Drupal Core Update Status enabled in the project while email remains outside MVP.

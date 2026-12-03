@@ -1,0 +1,178 @@
+version: '3.8'
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: drupal
+      MARIADB_USER: drupal
+      MARIADB_PASSWORD_FILE: /run/secrets/drupal_db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/mariadb_root_password
+    secrets:
+      - source: mariadb_root_password
+        target: mariadb_root_password
+        uid: '999'
+        gid: '999'
+        mode: 0400
+      - source: drupal_db_password
+        target: drupal_db_password
+        uid: '999'
+        gid: '999'
+        mode: 0400
+      - source: drupal_db_backup_password
+        target: drupal_db_backup_password
+        uid: '999'
+        gid: '999'
+        mode: 0400
+    configs:
+      - source: mariadb_config
+        target: /etc/mysql/conf.d/drupal.cnf
+      - source: mariadb_backup_init
+        target: /docker-entrypoint-initdb.d/backup-user.sh
+        mode: 0555
+    volumes:
+      - /srv/drupal/data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [internal]
+    deploy:
+      placement:
+        constraints: [node.labels.drupal == primary]
+      resources:
+        limits:
+          memory: 2560M
+      update_config:
+        failure_action: pause
+
+  php:
+    image: ${DRUPAL_PHP_IMAGE:?Set DRUPAL_PHP_IMAGE}
+    secrets:
+      - source: drupal_db_password
+        target: drupal_db_password
+        uid: '82'
+        gid: '82'
+        mode: 0400
+      - source: drupal_hash_salt
+        target: drupal_hash_salt
+        uid: '82'
+        gid: '82'
+        mode: 0400
+    volumes:
+      - /srv/drupal/data/public:/var/www/html/web/sites/default/files
+      - /srv/drupal/data/private:/var/www/html/private
+      - /srv/drupal/data/run:/var/www/html/run
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET
+          cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -qx pong
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [internal]
+    deploy:
+      placement:
+        constraints: [node.labels.drupal == primary]
+      resources:
+        limits:
+          memory: 2560M
+      update_config:
+        failure_action: pause
+
+  nginx:
+    image: ${DRUPAL_NGINX_IMAGE:?Set DRUPAL_NGINX_IMAGE}
+    volumes:
+      - /srv/drupal/data/public:/var/www/html/web/sites/default/files:ro
+    healthcheck:
+      test: [CMD-SHELL, 'wget -qO- http://127.0.0.1:8080/healthz | grep -qx ok']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [internal, proxy]
+    deploy:
+      placement:
+        constraints: [node.labels.drupal == primary]
+      resources:
+        limits:
+          memory: 256M
+      update_config:
+        failure_action: pause
+      labels:
+        - traefik.enable=true
+        - traefik.swarm.network=proxy-net
+        - traefik.http.routers.drupal-stg.rule=Host(`${STAGING_HOST:?Set STAGING_HOST}`)
+        - traefik.http.routers.drupal-stg.entrypoints=web
+        - traefik.http.routers.drupal-stg.service=drupal-stg
+        - traefik.http.services.drupal-stg.loadbalancer.server.port=8080
+
+  cron:
+    image: ${DRUPAL_PHP_IMAGE:?Set DRUPAL_PHP_IMAGE}
+    secrets:
+      - source: drupal_db_password
+        target: drupal_db_password
+        uid: '82'
+        gid: '82'
+        mode: 0400
+      - source: drupal_hash_salt
+        target: drupal_hash_salt
+        uid: '82'
+        gid: '82'
+        mode: 0400
+    volumes:
+      - /srv/drupal/data/public:/var/www/html/web/sites/default/files
+      - /srv/drupal/data/private:/var/www/html/private
+      - /srv/drupal/data/run:/var/www/html/run
+    command:
+      - sh
+      - -c
+      - >-
+        while :; do
+          if vendor/bin/drush core:cron && touch /tmp/cron_ok; then sleep 900; else sleep 10; fi;
+        done
+    healthcheck:
+      test: [CMD-SHELL, 'test -f /tmp/cron_ok && test "$$(find /tmp/cron_ok -mmin -40 -print)"']
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    networks: [internal]
+    deploy:
+      replicas: 0
+      placement:
+        constraints: [node.labels.drupal == primary]
+      resources:
+        limits:
+          memory: 512M
+      update_config:
+        failure_action: pause
+
+networks:
+  internal:
+    driver: overlay
+  proxy:
+    external: true
+    name: proxy-net
+
+configs:
+  mariadb_config:
+    file: ./docker/mariadb/my.cnf
+  mariadb_backup_init:
+    file: ./docker/mariadb/initdb.d/10-backup-user.sh
+
+secrets:
+  mariadb_root_password:
+    external: true
+    name: ${STG_MARIADB_ROOT_SECRET:?Set STG_MARIADB_ROOT_SECRET}
+  drupal_db_password:
+    external: true
+    name: ${STG_DRUPAL_DB_SECRET:?Set STG_DRUPAL_DB_SECRET}
+  drupal_db_backup_password:
+    external: true
+    name: ${STG_DRUPAL_BACKUP_SECRET:?Set STG_DRUPAL_BACKUP_SECRET}
+  drupal_hash_salt:
+    external: true
+    name: ${STG_DRUPAL_SALT_SECRET:?Set STG_DRUPAL_SALT_SECRET}
