@@ -1,0 +1,7 @@
+name: University Site
+type: module
+description: University portal integrations.
+package: University
+core_version_requirement: ^11
+dependencies:
+  - oidc:oidc

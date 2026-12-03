@@ -2,10 +2,10 @@ FROM php:8.5-fpm-alpine AS php-build
 
 # Alpine package versions follow the selected base image's security repository.
 # hadolint ignore=DL3018,SC2086
-RUN apk add --no-cache freetype icu-libs libjpeg-turbo libpng libzip \
-    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS freetype-dev icu-dev libjpeg-turbo-dev libpng-dev libzip-dev
+RUN apk add --no-cache freetype gmp icu-libs libjpeg-turbo libpng libzip \
+    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS freetype-dev gmp-dev icu-dev libjpeg-turbo-dev libpng-dev libzip-dev
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j2 gd intl pdo_mysql zip
+    && docker-php-ext-install -j2 gd gmp intl pdo_mysql zip
 RUN pecl install apcu-5.1.28 \
     && docker-php-ext-enable apcu \
     && apk del .build-deps
@@ -15,7 +15,7 @@ FROM php:8.5-fpm-alpine AS php-base
 
 # Alpine runtime libraries follow the selected base image's security repository.
 # hadolint ignore=DL3018
-RUN apk add --no-cache fcgi freetype icu-libs libjpeg-turbo libpng libzip
+RUN apk add --no-cache fcgi freetype gmp icu-libs libjpeg-turbo libpng libzip
 COPY --from=php-build /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=php-build /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 

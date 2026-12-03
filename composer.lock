@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "93eafddbf327a129b0c1fbaa7e94d35d",
+    "content-hash": "ab7c6bebf24088c821f9955420a2aac6",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -2874,6 +2874,53 @@
             "published-time": "2026-10-06T17:56:45+00:00"
         },
         {
+            "name": "drupal/externalauth",
+            "version": "2.0.15",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/externalauth.git",
+                "reference": "2.0.15"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/externalauth-2.0.15.zip",
+                "reference": "2.0.15",
+                "shasum": "20fe35b605b4c137505d6f3c882690e53f31cd5d"
+            },
+            "require": {
+                "drupal/core": "^10.1 || ^11"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "2.0.15",
+                    "datestamp": "1790861291",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Sven Decabooter",
+                    "homepage": "https://www.drupal.org/u/svendecabooter",
+                    "role": "Maintainer"
+                }
+            ],
+            "description": "Helper module to authenticate users using an external site / service and storing identification details",
+            "homepage": "https://drupal.org/project/externalauth",
+            "support": {
+                "source": "https://git.drupalcode.org/project/externalauth",
+                "issues": "https://www.drupal.org/project/issues/externalauth"
+            },
+            "published-time": "2026-10-01T13:27:50+00:00"
+        },
+        {
             "name": "drupal/field_group",
             "version": "4.0.0",
             "source": {
@@ -3515,6 +3562,97 @@
                 "issues": "https://www.drupal.org/project/issues/navigation_extra_tools"
             },
             "published-time": "2026-11-22T11:04:07+00:00"
+        },
+        {
+            "name": "drupal/oidc",
+            "version": "2.3.3",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/oidc.git",
+                "reference": "2.3.3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/oidc-2.3.3.zip",
+                "reference": "2.3.3",
+                "shasum": "4bd1052c1355d38b4a7fe8c59eadadbcb2546d87"
+            },
+            "require": {
+                "drupal/core": "^10 || ^11",
+                "drupal/externalauth": "^2.0",
+                "sop/jwx": "^0.11.0"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+                "drupal/coder": "^9.0",
+                "drupal/core-composer-scaffold": "^11.0",
+                "drupal/core-recommended": "^11.1",
+                "drupal/og": "^1.0",
+                "drush/drush": "^13.0",
+                "ergebnis/composer-normalize": "^2.43",
+                "mnsami/composer-custom-directory-installer": "^2.2",
+                "phpcompatibility/php-compatibility": "^10.0@dev",
+                "phpro/grumphp-shim": "^2.20.1"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "2.3.3",
+                    "datestamp": "1796234524",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                },
+                "drupal-scaffold": {
+                    "file-mapping": {
+                        "[project-root]/.gitattributes": false,
+                        "[project-root]/recipes/README.txt": false
+                    },
+                    "gitignore": false,
+                    "locations": {
+                        "web-root": "./web"
+                    }
+                },
+                "installer-paths": {
+                    "web/core": [
+                        "type:drupal-core"
+                    ],
+                    "web/modules/contrib/{$name}": [
+                        "type:drupal-module"
+                    ]
+                },
+                "installer-types": [
+                    "drupal-core",
+                    "drupal-module"
+                ]
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0+"
+            ],
+            "authors": [
+                {
+                    "name": "Matthijs Van Assche",
+                    "homepage": "https://www.drupal.org/user/1012260",
+                    "email": "matthijs@fanatict.be"
+                },
+                {
+                    "name": "mpp",
+                    "homepage": "https://www.drupal.org/user/359881"
+                }
+            ],
+            "description": "A client for OpenID Connect authentication.",
+            "homepage": "https://www.drupal.org/project/oidc",
+            "keywords": [
+                "Access control",
+                "Drupal"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/oidc",
+                "issues": "https://www.drupal.org/project/issues/oidc"
+            },
+            "published-time": "2026-12-02T13:13:56+00:00"
         },
         {
             "name": "drupal/pathauto",
@@ -6762,6 +6900,349 @@
             },
             "time": "2023-09-03T09:24:00+00:00",
             "published-time": "2023-09-03T09:24:36+00:00"
+        },
+        {
+            "name": "sop/aes-kw",
+            "version": "3.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sop/aes-kw.git",
+                "reference": "1a7e6a19216a4ca58d01c0b0f36a543b4439e5c6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sop/aes-kw/zipball/1a7e6a19216a4ca58d01c0b0f36a543b4439e5c6",
+                "reference": "1a7e6a19216a4ca58d01c0b0f36a543b4439e5c6",
+                "shasum": ""
+            },
+            "require": {
+                "ext-hash": "*",
+                "ext-openssl": "*",
+                "php": ">=7.2"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^8.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Sop\\AESKW\\": "lib/AESKW/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Joni Eskelinen",
+                    "email": "jonieske@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A PHP library for AES Key Wrap algorithm with padding support.",
+            "homepage": "https://github.com/sop/aes-kw",
+            "keywords": [
+                "aes",
+                "aes key wrap",
+                "key wrap"
+            ],
+            "support": {
+                "issues": "https://github.com/sop/aes-kw/issues",
+                "source": "https://github.com/sop/aes-kw/tree/master"
+            },
+            "time": "2019-05-23T10:25:06+00:00",
+            "published-time": "2019-05-23T10:28:26+00:00"
+        },
+        {
+            "name": "sop/asn1",
+            "version": "4.1.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sop/asn1.git",
+                "reference": "a652a5c4db949e4e1d065820aeef68c297ce404d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sop/asn1/zipball/a652a5c4db949e4e1d065820aeef68c297ce404d",
+                "reference": "a652a5c4db949e4e1d065820aeef68c297ce404d",
+                "shasum": ""
+            },
+            "require": {
+                "ext-gmp": "*",
+                "ext-mbstring": "*",
+                "php": ">=7.2"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^8.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Sop\\ASN1\\": "lib/ASN1/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Joni Kollani",
+                    "email": "joni.kollani@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A PHP library for X.690 ASN.1 DER encoding and decoding.",
+            "homepage": "https://github.com/sop/asn1",
+            "keywords": [
+                "DER",
+                "asn.1",
+                "asn1",
+                "x.690",
+                "x690"
+            ],
+            "support": {
+                "issues": "https://github.com/sop/asn1/issues",
+                "source": "https://github.com/sop/asn1/tree/4.1.2"
+            },
+            "time": "2025-01-08T13:56:59+00:00",
+            "published-time": "2025-01-08T14:08:15+00:00"
+        },
+        {
+            "name": "sop/crypto-encoding",
+            "version": "0.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sop/crypto-encoding.git",
+                "reference": "07537353e1b0e76c382a58a9c6e041b7c7dc9052"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sop/crypto-encoding/zipball/07537353e1b0e76c382a58a9c6e041b7c7dc9052",
+                "reference": "07537353e1b0e76c382a58a9c6e041b7c7dc9052",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^8.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Sop\\CryptoEncoding\\": "lib/CryptoEncoding/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Joni Eskelinen",
+                    "email": "jonieske@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A PHP implementation of textual encodings of cryptographic structures.",
+            "homepage": "https://github.com/sop/crypto-encoding",
+            "keywords": [
+                "Private Key",
+                "certificate",
+                "pem",
+                "public key"
+            ],
+            "support": {
+                "issues": "https://github.com/sop/crypto-encoding/issues",
+                "source": "https://github.com/sop/crypto-encoding/tree/master"
+            },
+            "time": "2019-05-22T11:46:12+00:00",
+            "published-time": "2019-05-22T11:56:16+00:00"
+        },
+        {
+            "name": "sop/crypto-types",
+            "version": "0.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sop/crypto-types.git",
+                "reference": "9da5b0a6e9e308ae0f75745dc41b6d24bd4136f8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sop/crypto-types/zipball/9da5b0a6e9e308ae0f75745dc41b6d24bd4136f8",
+                "reference": "9da5b0a6e9e308ae0f75745dc41b6d24bd4136f8",
+                "shasum": ""
+            },
+            "require": {
+                "ext-gmp": "*",
+                "php": ">=7.2",
+                "sop/asn1": "^4.0.0",
+                "sop/crypto-encoding": "^0.3.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^8.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Sop\\CryptoTypes\\": "lib/CryptoTypes/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Joni Eskelinen",
+                    "email": "jonieske@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A PHP library of various ASN.1 types for cryptographic applications.",
+            "homepage": "https://github.com/sop/crypto-types",
+            "keywords": [
+                "Private Key",
+                "algorithm identifier",
+                "asn1",
+                "cryptography",
+                "ec",
+                "public key",
+                "rsa",
+                "signature"
+            ],
+            "support": {
+                "issues": "https://github.com/sop/crypto-types/issues",
+                "source": "https://github.com/sop/crypto-types/tree/master"
+            },
+            "time": "2019-05-22T12:33:51+00:00",
+            "published-time": "2019-05-22T12:40:24+00:00"
+        },
+        {
+            "name": "sop/gcm",
+            "version": "3.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sop/gcm.git",
+                "reference": "dc42ca748431e7acc454657cbab14cbbd48bb10d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sop/gcm/zipball/dc42ca748431e7acc454657cbab14cbbd48bb10d",
+                "reference": "dc42ca748431e7acc454657cbab14cbbd48bb10d",
+                "shasum": ""
+            },
+            "require": {
+                "ext-gmp": "*",
+                "ext-hash": "*",
+                "ext-openssl": "*",
+                "php": ">=7.2"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^8.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Sop\\GCM\\": "lib/GCM/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Joni Eskelinen",
+                    "email": "jonieske@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A PHP library for Galois/Counter Mode encryption with AES.",
+            "homepage": "https://github.com/sop/gcm",
+            "keywords": [
+                "AES-GCM",
+                "Galois Counter Mode",
+                "aes",
+                "decrypt",
+                "encrypt",
+                "galois",
+                "gcm"
+            ],
+            "support": {
+                "issues": "https://github.com/sop/gcm/issues",
+                "source": "https://github.com/sop/gcm/tree/3.0.0"
+            },
+            "time": "2019-05-23T10:37:33+00:00",
+            "published-time": "2019-05-23T10:40:48+00:00"
+        },
+        {
+            "name": "sop/jwx",
+            "version": "0.11.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sop/jwx.git",
+                "reference": "6b69a8c479a50b925a2abbb6c6c063fd7eab22e7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sop/jwx/zipball/6b69a8c479a50b925a2abbb6c6c063fd7eab22e7",
+                "reference": "6b69a8c479a50b925a2abbb6c6c063fd7eab22e7",
+                "shasum": ""
+            },
+            "require": {
+                "ext-hash": "*",
+                "ext-openssl": "*",
+                "php": ">=7.2",
+                "sop/aes-kw": "^3.0.0",
+                "sop/crypto-encoding": "^0.3.0",
+                "sop/crypto-types": "^0.3.0",
+                "sop/gcm": "^3.0.0"
+            },
+            "require-dev": {
+                "ietf-jose/cookbook": "*",
+                "phpunit/phpunit": "^8.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Sop\\JWX\\": "lib/JWX/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Joni Eskelinen",
+                    "email": "jonieske@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A PHP library for JSON web tokens (JWT) with signature (JWS) and encryption (JWE) support.",
+            "homepage": "https://github.com/sop/jwx",
+            "keywords": [
+                "JOSE",
+                "JSON Web Encryption",
+                "JSON Web Signature",
+                "JSON Web Token",
+                "JWE",
+                "JWK",
+                "JWS",
+                "json",
+                "json web key",
+                "jwt",
+                "token"
+            ],
+            "support": {
+                "issues": "https://github.com/sop/jwx/issues",
+                "source": "https://github.com/sop/jwx/tree/0.11.1"
+            },
+            "time": "2021-09-27T06:57:39+00:00",
+            "published-time": "2021-09-27T06:59:50+00:00"
         },
         {
             "name": "symfony/cache",

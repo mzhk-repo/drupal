@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Start OIDC development PoC (P1.8 partial)
+
+- **Context:** The owner approved an isolated development PoC with the existing group-based specification and callback integration tests.
+- **Change:** Lock `oidc 2.3.3` and its dependencies, add PHP GMP to the image build, and add a fail-closed Realm stub and initial unit test. The stub rejects every callback and is not a working authentication provider.
+- **Verification:** Build the PHP development image, run Composer platform requirement and security advisory checks, and run the initial unit test. The initial red result was class-not-found, not an observed behavioral failure; the stub then passed that single rejection test.
+- **Risks:** Required nonce, PKCE, token validation, groups provenance, externalauth/authmap integration, local account safeguards and secret handling are not implemented or verified. No staging deployment or production selection has occurred.
+- **Rollback:** Revert the PoC dependency, Dockerfile, module, test and documentation changes; preserve staging and user data.
+
 ## 2026-12-03 — Record role assignment direction
 
 - **Context:** The owner chose to retain the approved role assignment specification while evaluating OIDC implementation complexity.

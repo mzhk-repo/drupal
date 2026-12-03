@@ -1,5 +1,11 @@
 # OIDC module PoC — 2026-12-03
 
+## Development PoC: initial TDD slice (incomplete)
+
+The owner approved a development PoC using `oidc 2.3.3` and its dependencies, with callback integration through externalauth and authmap tested. No staging deployment or production module decision is approved. PHP GMP was added to the image build and the Composer lock was updated. The PHP development image built successfully, `composer check-platform-reqs` succeeded, and `composer audit --locked` reported no known advisories. These checks are not a security assessment of the packages.
+
+The first unit test checks that a callback without a matching login cannot reach the token endpoint. Before creating the realm class it failed with class-not-found; after adding a fail-closed stub it passed. This establishes only a basic test harness, not a behavioral red test of an existing implementation and not a working login. The stub currently rejects **every** callback. Nonce, PKCE, token and groups validation, externalauth/authmap integration, local account and reset protection, secret reading, negative and positive synthetic-token tests, and staging PoC are all outstanding. Task 1.8 remains open. Do not enable this stub as an authentication provider.
+
 ## Reassessment: proposed manual role administration (2026-12-03)
 
 **Scope:** This is an assessment of the proposed change, not an approved specification or roadmap revision. All assignable Drupal roles, including `administrator`, would be granted and revoked manually; JIT users still receive Drupal's built-in `authenticated` status. Entra is used only for authentication. Existing R1, AC-03 and task 4.2 remain authoritative until the owner explicitly adopts and aligns the design.
