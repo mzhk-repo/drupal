@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Research OIDC realm and fallback candidates
+
+- **Context:** Investigate the task 1.8 OIDC blocker without changing live staging.
+- **Change:** Extend the PoC report with upstream issue and merge request search, the `oidc` realm extension seam, `sop/jwx` claim validation, emergency login and reset-route analysis, and the third candidate `oauth_login_oauth2 3.1.1`.
+- **Verification:** Inspect exact release source, local Drush and Drupal user routes, dependency source and public upstream metadata. Compare design options and record unverified runtime behavior.
+- **Risks:** The proposed realm and independent access guards are not implemented or tested; nonce, PKCE, uid-1 isolation and reset behavior remain unverified on a running site. No module is selected; task 1.8 remains open.
+- **Rollback:** Revert the report additions, this entry and the related context update.
+
 ## 2026-12-03 — Audit OIDC candidates and plan network bootstrap (P1.8 partial)
 
 - **Context:** The owner provided a test Entra application and confirmed both requested callback URLs were registered; security advisories supersede older candidate versions.
