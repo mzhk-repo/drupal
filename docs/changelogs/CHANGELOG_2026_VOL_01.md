@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Guard OIDC subject and Realm secret (P1.8 partial)
+
+- **Context:** Continue the local PoC while the callback remains fail-closed.
+- **Change:** Reject a configured identity claim other than `sub` and require the token identity to match the verified subject. Remove the Realm form's secret input and clear its secret on submission and in configuration returned for storage.
+- **Verification:** Synthetic tests first exposed acceptance of an alternative identity claim and storage of a submitted secret. PHPUnit reports 32 cases and 159 assertions with the existing `sop/jwx` deprecation; PHPCS and targeted PHPStan pass. On disposable MariaDB, save a Realm containing a synthetic secret through the Realm manager and run `drush config:export`; the Realm YAML exists and the synthetic secret is absent from the export.
+- **Risks:** Existing active configuration is not cleaned by merely loading this Realm. Other secret sources, client-secret permissions, account integration, MariaDB concurrency and login/reset safeguards remain unverified. Do not enable the Realm.
+- **Rollback:** Revert the subject and configuration changes, their tests and associated documentation.
+
 ## 2026-12-03 — Restrict OIDC discovery and endpoints (P1.8 partial)
 
 - **Context:** Continue the local security PoC before enabling any callback.

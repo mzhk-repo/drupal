@@ -6,6 +6,7 @@ namespace Drupal\university_site\Plugin\OpenidConnectRealm;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreExpirableInterface;
 use Drupal\Core\Lock\LockBackendInterface;
@@ -70,6 +71,51 @@ final class EntraRealm extends GenericOpenidConnectRealm {
       throw new \RuntimeException('Expirable transaction storage is required.');
     }
     return new static($configuration, $plugin_id, $plugin_definition, $container->get('keyvalue'), $container->get('oidc.json_http_client'), $container->get('datetime.time'), $container->get('logger.channel.oidc'), $container->get('entity_type.manager'), $container->get('request_stack'), $container->get('lock'), $used);
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @return array<string, mixed>
+   *   Configuration without the client secret.
+   */
+  public function getConfiguration() {
+    $configuration = parent::getConfiguration();
+    $configuration['client_secret'] = NULL;
+    return $configuration;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @param array<string, mixed> $form
+   *   Realm configuration form.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Form state.
+   *
+   * @return array<string, mixed>
+   *   Realm configuration form.
+   */
+  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
+    $form = parent::buildConfigurationForm($form, $form_state);
+    $form['general']['client_secret'] = ['#type' => 'value', '#value' => NULL];
+    return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * @param array<string, mixed> $form
+   *   Realm configuration form.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Form state.
+   *
+   * @param-out array<mixed> $form
+   *   Submitted form.
+   */
+  public function submitConfigurationForm(array &$form, FormStateInterface $form_state): void {
+    parent::submitConfigurationForm($form, $form_state);
+    $this->configuration['client_secret'] = NULL;
   }
 
   /**
@@ -220,6 +266,9 @@ final class EntraRealm extends GenericOpenidConnectRealm {
     $subject = $tokens->getClaim('sub');
     if (!is_string($subject) || $subject === '') {
       throw new \RuntimeException('Invalid ID-token subject.');
+    }
+    if (($this->configuration['id_claim'] ?? NULL) !== 'sub' || $tokens->getId() !== $subject) {
+      throw new \RuntimeException('ID-token identity must use sub.');
     }
     $audience = $tokens->getClaim('aud');
     $authorized_party = $tokens->getClaim('azp');

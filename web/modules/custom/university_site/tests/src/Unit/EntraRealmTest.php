@@ -8,6 +8,7 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\GeneratedUrl;
+use Drupal\Core\Form\FormState;
 use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreExpirableInterface;
@@ -32,6 +33,23 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  */
 #[Group('university_site')]
 final class EntraRealmTest extends UnitTestCase {
+
+  /**
+   * Submitted credentials must not be returned for configuration storage.
+   */
+  public function testSubmittedSecretIsNotStored(): void {
+    $factory = $this->createMock(KeyValueFactoryInterface::class);
+    $factory->method('get')->willReturn($this->createMock(KeyValueStoreInterface::class));
+    $entities = $this->createMock(EntityTypeManagerInterface::class);
+    $entities->method('getStorage')->willReturn($this->createMock(EntityStorageInterface::class));
+    $realm = new EntraRealm(['client_secret' => 'synthetic-existing-secret'], 'university_entra', [], $factory, $this->createMock(JsonHttpClientInterface::class), $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, new RequestStack(), $this->makeLock(), $this->makeUsed());
+    self::assertEmpty($realm->getConfiguration()['client_secret']);
+    $form = [];
+    $state = new FormState();
+    $state->setValue('client_secret', 'synthetic-secret-must-not-be-stored');
+    $realm->submitConfigurationForm($form, $state);
+    self::assertEmpty($realm->getConfiguration()['client_secret']);
+  }
 
   /**
    * An untrusted discovery URL must not receive an HTTP request.
@@ -261,6 +279,7 @@ final class EntraRealmTest extends UnitTestCase {
       'tenant_id' => '00000000-0000-4000-8000-000000000001',
       'config_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
       'request_userinfo' => TRUE,
+      'id_claim' => $failure === 'wrong-id-claim' ? 'email' : 'sub',
     ], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $redirect = $this->createMock(Url::class);
     $redirect->method('setAbsolute')->willReturnSelf();
@@ -274,6 +293,7 @@ final class EntraRealmTest extends UnitTestCase {
       'aud' => $failure === 'audience' ? 'wrong-client' : $audience,
       'tid' => $failure === 'tenant' ? 'wrong-tenant' : $tenant,
       'sub' => $failure === 'sub' ? '' : 'synthetic-sub',
+      'email' => $failure === 'wrong-id-claim' ? 'synthetic-sub' : 'user@example.test',
       'nonce' => $failure === 'nonce' ? 'wrong-nonce' : $query['nonce'],
       'exp' => time() + ($failure === 'expired' ? -120 : 300),
       'iat' => time() + ($failure === 'future-iat' ? 120 : -10),
@@ -331,6 +351,7 @@ final class EntraRealmTest extends UnitTestCase {
       'future-iat' => 'Invalid ID-token issued-at time.',
       'missing-iat' => 'Invalid ID-token issued-at time.',
       'future-nbf' => "Validation of claim 'nbf' failed.",
+      'wrong-id-claim' => 'ID-token identity must use sub.',
     ];
     self::assertSame($expected[$failure], $failure_exception->getMessage());
     if (in_array($failure, ['signature', 'issuer', 'audience', 'expired', 'future-nbf'], TRUE)) {
@@ -365,6 +386,7 @@ final class EntraRealmTest extends UnitTestCase {
       'future-iat' => ['future-iat'],
       'missing-iat' => ['missing-iat'],
       'future-nbf' => ['future-nbf'],
+      'wrong-id-claim' => ['wrong-id-claim'],
     ];
   }
 
