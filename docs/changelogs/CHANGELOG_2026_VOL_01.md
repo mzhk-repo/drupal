@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Record role assignment direction
+
+- **Context:** The owner chose to retain the approved role assignment specification while evaluating OIDC implementation complexity.
+- **Change:** Record manual role management as a fallback for separate consideration if group-based assignment proves excessively complex.
+- **Verification:** Check the PoC handoff against the owner's direction; the specification and roadmap remain authoritative.
+- **Risks:** The OIDC authentication and group assignment implementation is still unverified; no fallback decision has been made.
+- **Rollback:** Remove the owner direction from the PoC report and this entry.
+
+## 2026-12-03 — Reassess OIDC with proposed manual roles
+
+- **Context:** Evaluate a proposed switch from Entra group synchronization to manual Drupal role administration while retaining secure single-tenant authentication.
+- **Change:** Record which group features would be removed and which identity and local access controls remain in the OIDC PoC report; leave the authoritative specification and roadmap unchanged pending adoption.
+- **Verification:** Review the `oidc 2.3.3` registration, UserInfo, local-login and reset-route source and published module status. No code or running service was changed.
+- **Risks:** The ready modules assessed still do not establish all identity checks. Runtime authentication, emergency access and account lifecycle behavior remain unverified.
+- **Rollback:** Remove the reassessment and this entry.
+
 ## 2026-12-03 — Research OIDC realm and fallback candidates
 
 - **Context:** Investigate the task 1.8 OIDC blocker without changing live staging.
