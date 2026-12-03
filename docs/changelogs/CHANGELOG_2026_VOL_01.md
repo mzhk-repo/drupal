@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Check OIDC token issue time (P1.8 partial)
+
+- **Context:** Continue the development-only OIDC PoC with signed synthetic tokens.
+- **Change:** Require an integer `iat` no later than the current time; add cases for missing and future `iat` and future `nbf`.
+- **Verification:** Observe the future `iat` reaching the fail-closed gate before the change; afterward PHPUnit reports 26 cases and 144 assertions, with the existing `sop/jwx` deprecation. PHPCS passes. The inherited validator rejects future `nbf`.
+- **Risks:** Clock skew and real Entra tokens are unverified. Endpoint trust, MariaDB concurrency, identity integration, secret-free export, and login/reset safeguards remain incomplete; do not enable the Realm.
+- **Rollback:** Revert this issue-time validation, its tests, and the associated documentation.
+
 ## 2026-12-03 — Extend OIDC token and replay checks (P1.8 partial)
 
 - **Context:** Continue the development-only PoC with synthetic signed tokens and investigation of simultaneous callbacks.

@@ -163,6 +163,10 @@ final class EntraRealm extends GenericOpenidConnectRealm {
     if (!is_int($expiration) || $expiration <= $this->time->getCurrentTime()) {
       throw new \RuntimeException('Invalid ID-token expiration.');
     }
+    $issued_at = $tokens->getClaim('iat');
+    if (!is_int($issued_at) || $issued_at > $this->time->getCurrentTime()) {
+      throw new \RuntimeException('Invalid ID-token issued-at time.');
+    }
     $tenant = $this->configuration['tenant_id'] ?? NULL;
     $token_tenant = $tokens->getClaim('tid');
     $issuer = $tokens->getClaim('iss');

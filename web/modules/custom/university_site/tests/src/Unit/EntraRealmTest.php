@@ -174,10 +174,15 @@ final class EntraRealmTest extends UnitTestCase {
       'sub' => $failure === 'sub' ? '' : 'synthetic-sub',
       'nonce' => $failure === 'nonce' ? 'wrong-nonce' : $query['nonce'],
       'exp' => time() + ($failure === 'expired' ? -120 : 300),
+      'iat' => time() + ($failure === 'future-iat' ? 120 : -10),
+      'nbf' => time() + ($failure === 'future-nbf' ? 120 : -10),
       'groups' => $failure === 'groups' ? ['synthetic-group', 42] : ['synthetic-group'],
     ];
     if ($failure === 'missing-exp') {
       unset($claim_values['exp']);
+    }
+    if ($failure === 'missing-iat') {
+      unset($claim_values['iat']);
     }
     if ($failure === 'azp-wrong') {
       $claim_values['azp'] = 'wrong-client';
@@ -221,9 +226,12 @@ final class EntraRealmTest extends UnitTestCase {
       'azp-missing' => 'Invalid ID-token authorized party.',
       'azp-wrong' => 'Invalid ID-token authorized party.',
       'groups' => 'Invalid ID-token groups.',
+      'future-iat' => 'Invalid ID-token issued-at time.',
+      'missing-iat' => 'Invalid ID-token issued-at time.',
+      'future-nbf' => "Validation of claim 'nbf' failed.",
     ];
     self::assertSame($expected[$failure], $failure_exception->getMessage());
-    if (in_array($failure, ['signature', 'issuer', 'audience', 'expired'], TRUE)) {
+    if (in_array($failure, ['signature', 'issuer', 'audience', 'expired', 'future-nbf'], TRUE)) {
       self::assertInstanceOf(ValidationException::class, $failure_exception);
     }
   }
@@ -252,6 +260,9 @@ final class EntraRealmTest extends UnitTestCase {
       'azp-missing' => ['azp-missing'],
       'azp-wrong' => ['azp-wrong'],
       'groups' => ['groups'],
+      'future-iat' => ['future-iat'],
+      'missing-iat' => ['missing-iat'],
+      'future-nbf' => ['future-nbf'],
     ];
   }
 
