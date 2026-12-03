@@ -236,7 +236,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Drupal Core зі стандартним профілем і вибірковими компонентами CMS доступний за реальним HTTPS-доменом staging через повний ланцюжок Cloudflare Tunnel → Traefik → Swarm → Nginx → PHP; це майданчик для PoC (1.8), міграційної репетиції (3.11) і всіх наступних перевірок.
 - **Залежності:** 1.6
 - **Кроки реалізації:**
-    1. Підготувати ноду: Docker Swarm (single node), мітка `drupal=primary`, мережа `proxy-net`, каталоги `/srv/drupal/{data/{mariadb,public,private,run},migration/{source,reports},backups/{db,borg},releases}` (вручну на цьому етапі), вільний диск ≥ 2× розміру дампу D7 (Q2) + запас.
+    1. Підготувати ноду: Docker Swarm, мітка `drupal=primary`, окремі overlay для cloudflared → Traefik і Traefik → staging Nginx, каталоги `/srv/drupal/{data/{mariadb,public,private,run},migration/{source,reports},backups/{db,borg},releases}`, вільний диск ≥ 2× розміру дампу D7 (Q2) + запас.
     2. Зібрати й запушити пару образів `drupal-php:<sha>` і `drupal-nginx:<sha>` у реєстр `[ASSUMPTION: реєстр shared workflow]` вручну.
     3. Створити перший `docker-stack.yml` — чернетку контракту spec §6.3: 4 сервіси, мережі, bind mounts, healthchecks, ліміти пам'яті, `update_config.failure_action: pause`, `cron` з `replicas: 0` на старті. Traefik-мітки **без** `tls` і `certresolver` (entrypoint `web`; TLS — на Cloudflare). Секрети тимчасово створюються вручну `docker secret create` зі згенерованих значень (замінюються версійованими в 5.9).
     4. Вимоги до зовнішніх систем (власник центрального Traefik / Cloudflare): `forwardedHeaders.trustedIPs` для мережі `cloudflared`; для staging-хоста в Cloudflare — без «Cache Everything», Rocket Loader вимкнено, Always Online вимкнено, Bypass Cache для cookie `SESS*`/`SSESS*`.
@@ -246,14 +246,14 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Файли / Директорії:** `docker-stack.yml`, `docs/RUNBOOK.md`, `docs/AI_CONTEXT.md`
 - **Критерії прийняття (Acceptance Criteria):**
     - Усі 4 сервіси `healthy` ≤ 3 хв від `docker stack deploy` (чорновий AC-01; `cron` — після кроку 5).
-    - `https://stg.site.edu.ua/` → `200`; `mariadb` і `php` не публікують портів.
+    - `https://site.pinokew.buzz/` → `200`; `mariadb` і `php` не публікують портів.
     - Згенеровані Drupal абсолютні URL — `https://`; вимога `trustedIPs` задокументована.
 - **Перевірка (Validation):**
 
     ```bash
     docker stack ps drupal-stg --no-trunc --filter desired-state=running
-    test "$(curl -s -o /dev/null -w '%{http_code}' https://stg.site.edu.ua/)" = 200
-    curl -s https://stg.site.edu.ua/user/login | grep -q 'https://stg.site.edu.ua'
+    test "$(curl -s -o /dev/null -w '%{http_code}' https://site.pinokew.buzz/)" = 200
+    curl -s https://site.pinokew.buzz/ | grep -q 'https://site.pinokew.buzz'
     docker service inspect drupal-stg_mariadb --format '{{json .Endpoint.Ports}}' | jq -e '. == null or . == []'
     docker service inspect drupal-stg_php --format '{{json .Endpoint.Ports}}' | jq -e '. == null or . == []'
     ```

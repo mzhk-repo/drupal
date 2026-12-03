@@ -16,7 +16,7 @@ A university portal is planned to replace Drupal 7 with Drupal 11, preserving th
 
 ## Architecture Snapshot
 
-Planned single-node Swarm: Cloudflare Tunnel → Traefik → Nginx → PHP-FPM, with MariaDB and a separate cron service. Drupal uses MariaDB for data, cache and sessions. `proxy-net` connects ingress to Nginx; `internal-drupal` connects application services and permits outbound HTTPS. Planned bind mounts under `/srv/drupal/data/` hold MariaDB, public and private data; migration source is read-only. See `docs/SPEC.md` §§3–4 and `docs/ROADMAP.md` decisions D5 and D10 for details.
+Swarm staging: Cloudflare Tunnel → Traefik → Nginx → PHP-FPM, with MariaDB and a separate cron service. `tunnel-net` connects cloudflared to Traefik; a dedicated staging ingress overlay connects Traefik to Nginx; the application overlay connects Drupal services and permits outbound HTTPS. Bind mounts under `/srv/drupal/data/` hold MariaDB, public and private data. Production infrastructure remains planned. See `docs/SPEC.md` §§3–4 and `docs/ROADMAP.md` decisions D5 and D10 for details.
 
 ## Tech Stack
 
@@ -68,7 +68,7 @@ Configuration including Canvas was exported with Drush and reproduced on a clean
 
 ## Task 1.7: Staging preparation
 
-On 2026-12-02 the current Swarm manager `pinokew` was labelled `drupal=primary`; another registered node was down. Local PHP and Nginx images were built from clean commit `67d1279`. `docker-stack.yml` and `docs/RUNBOOK.md` are drafts: hostname, registry publication, staging storage and secrets, and reverse-proxy trust remain unresolved. The live cloudflared task was on `proxy-net` at `10.0.1.11`, outside Traefik's configured `172.23.0.0/16` trusted range; task addresses can change. Do not deploy the draft until the runbook prerequisites are met. No staging deployment has been verified.
+The current Swarm manager `pinokew` is labelled `drupal=primary`; another registered node was down. On 2026-12-03 images from commit `67d1279` were published to private GHCR packages. With explicit approval, Traefik and cloudflared moved to a dedicated `tunnel-net`; cloudflared also joined `monitoring_net`. Drupal staging uses a separate ingress overlay shared only by Traefik and its Nginx; proxy settings are mounted as versioned Swarm configs over the immutable images. The site was installed on a new staging database, `drush deploy` succeeded, config status was clean, and HTTPS home and login returned 200 with client IP verified. All four services reached 1/1 healthy. `drush deploy` warned that PHP assertions are enabled. Cloudflare cache, Rocket Loader, Always Online and cookie bypass settings await user verification; task 1.7 remains open. User data and secrets must be preserved.
 
 ## Open Questions
 

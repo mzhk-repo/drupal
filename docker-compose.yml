@@ -51,6 +51,7 @@ services:
       NGINX_ENVSUBST_FILTER: ^NGX_
       NGX_OLD_SITE_DOMAIN: ${OLD_SITE_DOMAIN:-localhost}
       NGX_PROXY_CIDR: ${PROXY_NET_CIDR:-127.0.0.1/32}
+      NGX_TUNNEL_CIDR: ${TUNNEL_NET_CIDR:-127.0.0.1/32}
       NGX_OPENCLOUD_HOST: ${OPENCLOUD_HOST:-localhost}
     volumes:
       - ./data/public:/var/www/html/web/sites/default/files:ro

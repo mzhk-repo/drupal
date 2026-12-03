@@ -29,7 +29,7 @@ services:
         target: /etc/mysql/conf.d/drupal.cnf
       - source: mariadb_backup_init
         target: /docker-entrypoint-initdb.d/backup-user.sh
-        mode: 0555
+        mode: 0444
     volumes:
       - /srv/drupal/data/mariadb:/var/lib/mysql
     healthcheck:
@@ -50,6 +50,12 @@ services:
 
   php:
     image: ${DRUPAL_PHP_IMAGE:?Set DRUPAL_PHP_IMAGE}
+    environment:
+      DRUPAL_TRUSTED_HOST: ${STAGING_HOST:?Set STAGING_HOST}
+      DRUPAL_TRUSTED_PROXIES: ${STG_INGRESS_CIDR:?Set STG_INGRESS_CIDR},${TUNNEL_NET_CIDR:?Set TUNNEL_NET_CIDR}
+    configs:
+      - source: drupal_settings
+        target: /var/www/html/web/sites/default/settings.php
     secrets:
       - source: drupal_db_password
         target: drupal_db_password
@@ -86,6 +92,12 @@ services:
 
   nginx:
     image: ${DRUPAL_NGINX_IMAGE:?Set DRUPAL_NGINX_IMAGE}
+    environment:
+      NGX_PROXY_CIDR: ${STG_INGRESS_CIDR:?Set STG_INGRESS_CIDR}
+      NGX_TUNNEL_CIDR: ${TUNNEL_NET_CIDR:?Set TUNNEL_NET_CIDR}
+    configs:
+      - source: nginx_template
+        target: /etc/nginx/templates/default.conf.template
     volumes:
       - /srv/drupal/data/public:/var/www/html/web/sites/default/files:ro
     healthcheck:
@@ -93,8 +105,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
-    networks: [internal, proxy]
+    networks: [internal, ingress]
     deploy:
+      replicas: ${STG_NGINX_REPLICAS:?Set STG_NGINX_REPLICAS}
       placement:
         constraints: [node.labels.drupal == primary]
       resources:
@@ -104,7 +117,7 @@ services:
         failure_action: pause
       labels:
         - traefik.enable=true
-        - traefik.swarm.network=proxy-net
+        - traefik.swarm.network=${STG_INGRESS_NETWORK:-drupal-stg-ingress}
         - traefik.http.routers.drupal-stg.rule=Host(`${STAGING_HOST:?Set STAGING_HOST}`)
         - traefik.http.routers.drupal-stg.entrypoints=web
         - traefik.http.routers.drupal-stg.service=drupal-stg
@@ -112,6 +125,12 @@ services:
 
   cron:
     image: ${DRUPAL_PHP_IMAGE:?Set DRUPAL_PHP_IMAGE}
+    environment:
+      DRUPAL_TRUSTED_HOST: ${STAGING_HOST:?Set STAGING_HOST}
+      DRUPAL_TRUSTED_PROXIES: ${STG_INGRESS_CIDR:?Set STG_INGRESS_CIDR},${TUNNEL_NET_CIDR:?Set TUNNEL_NET_CIDR}
+    configs:
+      - source: drupal_settings
+        target: /var/www/html/web/sites/default/settings.php
     secrets:
       - source: drupal_db_password
         target: drupal_db_password
@@ -141,7 +160,7 @@ services:
       retries: 3
     networks: [internal]
     deploy:
-      replicas: 0
+      replicas: ${STG_CRON_REPLICAS:?Set STG_CRON_REPLICAS}
       placement:
         constraints: [node.labels.drupal == primary]
       resources:
@@ -153,11 +172,17 @@ services:
 networks:
   internal:
     driver: overlay
-  proxy:
+  ingress:
     external: true
-    name: proxy-net
+    name: ${STG_INGRESS_NETWORK:-drupal-stg-ingress}
 
 configs:
+  drupal_settings:
+    name: drupal-stg-settings-${STG_CONFIG_REV:?Set STG_CONFIG_REV}
+    file: ./docker/drupal/settings.php
+  nginx_template:
+    name: drupal-stg-nginx-${STG_CONFIG_REV:?Set STG_CONFIG_REV}
+    file: ./docker/nginx/templates/default.conf.template
   mariadb_config:
     file: ./docker/mariadb/my.cnf
   mariadb_backup_init:

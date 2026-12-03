@@ -1,5 +1,29 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Bring up Drupal staging (P1.7, partial)
+
+- **Context:** The user prepared staging storage and approved an isolated Traefik-to-Drupal overlay on the shared host.
+- **Change:** Create staging secrets and isolated ingress, install the site on a new staging database, run `drush deploy`, enable cron, and mount versioned Drupal and Nginx configs over the immutable images. Restrict trusted hosts and forwarded headers to the staging path; deny direct PHP scripts other than `index.php`, hidden files and selected configuration extensions. Keep the initial replica counts explicit on every stack deploy.
+- **Verification:** Initial database bootstrap failed with task exit 127 because the executable init config could not call the entrypoint's shell function. Mounting it as non-executable was verified against the MariaDB entrypoint and a fresh isolated installation; the partially initialized staging DB was preserved, the backup user was created and its read-only privileges and login were checked. A password hash appeared during diagnostics; the backup secret and password were rotated. Drupal installation and deploy succeeded, config status was clean, and all four services reached 1/1 healthy. For the final update, new cron task creation at 13:09:51 and running status at 13:11:05 Kyiv time were observed. HTTPS home and login returned 200; HTTPS URL generation and the client IP were checked, including a spoofed forwarding header. Isolated checks covered trusted and untrusted proxies, host rejection and denied config access. Existing DSpace, Grafana and OpenCloud responses remained at their baseline values after the Traefik update.
+- **Risks:** Cloudflare cache rules, Rocket Loader, Always Online and cookie bypass remain for user verification; task 1.7 remains open. Canvas reported PHP assertions enabled during `drush deploy`. The staging Nginx restrictions are not a substitute for task 4.4 security hardening. PHP and Nginx images precede the mounted proxy configs. Shared ingress source changes remain uncommitted.
+- **Rollback:** Review and remove only the staging stack if necessary; preserve its database and secrets. Revert the Drupal and Traefik ingress configuration separately after verifying no service depends on it.
+
+## 2026-12-03 — Isolate Tunnel-to-Traefik ingress (P1.7, partial)
+
+- **Context:** The user approved a dedicated transit overlay and cloudflared access to the monitoring network on the shared production host.
+- **Change:** Create `tunnel-net`, attach Traefik, add the transit subnet to its existing forwarded-header trust, and move cloudflared from `proxy-net` to `tunnel-net` and `monitoring_net`. Update the source configuration and orchestrator in the respective repositories.
+- **Verification:** Both services converged and their containers became healthy. DSpace and OpenCloud returned 200 and Grafana 302, matching baseline. VictoriaMetrics reached cloudflared metrics and reported `up=1`; transit network membership was inspected. Compose rendering, ShellCheck and syntax checks passed.
+- **Risks:** Cloudflared can reach services on `monitoring_net`; both ingress services have one replica. The pre-existing Traefik trusted range was retained. Drupal staging, its proxy settings, secrets and directory ownership remain pending.
+- **Rollback:** Coordinate cloudflared then Traefik service rollbacks and restore their source configuration before removing an unused transit network; preserve existing services and data.
+
+## 2026-12-03 — Publish staging images (P1.7, partial)
+
+- **Context:** The user confirmed the staging hostname and GHCR image names, and proposed a dedicated Tunnel-to-Traefik overlay network.
+- **Change:** Push the PHP and Nginx images from commit `67d1279` to their GHCR packages; record the hostname, package visibility and outstanding staging requirements.
+- **Verification:** Registry push returned PHP digest `sha256:6d1dce07caba4277b038eb3368f79a1fb51ad801d8c2cd6e2fa375eb66b2beb3` and Nginx digest `sha256:07ac748e7ae99cf390992cbb8614ebdcaabb56a9da8131e8a9623b6f03cbb96c`; both manifests were readable and GHCR reported both packages private. Nginx initially returned `unknown blob`, then succeeded when pushed as `linux/amd64`.
+- **Risks:** Staging is not deployed. Directory ownership changes failed with `Operation not permitted`; a host administrator must perform them. VictoriaMetrics currently scrapes cloudflared through `proxy-net`; the proposed network migration must preserve that connection. Shared Traefik/Tunnel network changes, Drupal proxy configuration, secrets and live acceptance remain pending.
+- **Rollback:** Leave the published packages intact unless explicitly instructed otherwise; revert the documentation entry and associated context changes if needed.
+
 ## 2026-12-02 — Prepare staging Swarm stack (P1.7, partial)
 
 - **Context:** Prepare staging on the existing shared Swarm node and identify ingress prerequisites.
