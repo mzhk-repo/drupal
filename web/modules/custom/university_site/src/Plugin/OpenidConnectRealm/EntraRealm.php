@@ -110,6 +110,50 @@ final class EntraRealm extends GenericOpenidConnectRealm {
   }
 
   /**
+   * {@inheritdoc}
+   */
+  protected function getOpenidConnectConfig($key = NULL) {
+    $tenant = $this->configuration['tenant_id'] ?? NULL;
+    if (!is_string($tenant) || !preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i', $tenant) || ($this->configuration['config_url'] ?? NULL) !== 'https://login.microsoftonline.com/' . strtolower($tenant) . '/v2.0/.well-known/openid-configuration') {
+      throw new \RuntimeException('Untrusted discovery URL.');
+    }
+    return parent::getOpenidConnectConfig($key);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function getTokenEndpoint() {
+    $endpoint = parent::getTokenEndpoint();
+    if ($endpoint !== 'https://login.microsoftonline.com/' . strtolower($this->configuration['tenant_id']) . '/oauth2/v2.0/token') {
+      throw new \RuntimeException('Untrusted token endpoint.');
+    }
+    return $endpoint;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function getAuthorizationEndpoint() {
+    $endpoint = parent::getAuthorizationEndpoint();
+    if ($endpoint !== 'https://login.microsoftonline.com/' . strtolower($this->configuration['tenant_id']) . '/oauth2/v2.0/authorize') {
+      throw new \RuntimeException('Untrusted authorization endpoint.');
+    }
+    return $endpoint;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function getJwksUrl() {
+    $endpoint = parent::getJwksUrl();
+    if ($endpoint !== 'https://login.microsoftonline.com/' . strtolower($this->configuration['tenant_id']) . '/discovery/v2.0/keys') {
+      throw new \RuntimeException('Untrusted JWKS endpoint.');
+    }
+    return $endpoint;
+  }
+
+  /**
    * A callback must be tied to an outstanding login transaction.
    */
   public function getJsonWebTokensForLogin($state, $code) {

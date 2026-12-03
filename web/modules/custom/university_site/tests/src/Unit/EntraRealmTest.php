@@ -34,6 +34,104 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 final class EntraRealmTest extends UnitTestCase {
 
   /**
+   * An untrusted discovery URL must not receive an HTTP request.
+   */
+  public function testUntrustedDiscoveryIsRejected(): void {
+    $factory = $this->createMock(KeyValueFactoryInterface::class);
+    $factory->method('get')->willReturn($this->createMock(KeyValueStoreInterface::class));
+    $entities = $this->createMock(EntityTypeManagerInterface::class);
+    $entities->method('getStorage')->willReturn($this->createMock(EntityStorageInterface::class));
+    $http = $this->createMock(JsonHttpClientInterface::class);
+    $http->expects($this->never())->method('get');
+    $request = Request::create('/oidc/login/university_entra');
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $requests = new RequestStack();
+    $requests->push($request);
+    $realm = new EntraRealm([
+      'tenant_id' => '00000000-0000-4000-8000-000000000001',
+      'config_url' => 'https://attacker.example.test/discovery',
+    ], 'university_entra', [], $factory, $http, $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
+    $this->expectExceptionMessage('Untrusted discovery URL.');
+    $realm->getLoginUrl('synthetic-state', $this->createMock(Url::class));
+  }
+
+  /**
+   * An untrusted authorization endpoint must not receive a login redirect.
+   */
+  public function testUntrustedAuthorizationEndpointIsRejected(): void {
+    $tenant = '00000000-0000-4000-8000-000000000001';
+    $discovery = 'https://login.microsoftonline.com/' . $tenant . '/v2.0/.well-known/openid-configuration';
+    $store = $this->createMock(KeyValueStoreInterface::class);
+    $store->method('get')->willReturn([
+      '_url' => $discovery,
+      'authorization_endpoint' => 'https://attacker.example.test/authorize',
+    ]);
+    $factory = $this->createMock(KeyValueFactoryInterface::class);
+    $factory->method('get')->willReturn($store);
+    $entities = $this->createMock(EntityTypeManagerInterface::class);
+    $entities->method('getStorage')->willReturn($this->createMock(EntityStorageInterface::class));
+    $request = Request::create('/oidc/login/university_entra');
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $requests = new RequestStack();
+    $requests->push($request);
+    $realm = new EntraRealm(['tenant_id' => $tenant, 'config_url' => $discovery], 'university_entra', [], $factory, $this->createMock(JsonHttpClientInterface::class), $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
+    $this->expectExceptionMessage('Untrusted authorization endpoint.');
+    $realm->getLoginUrl('synthetic-state', $this->createMock(Url::class));
+  }
+
+  /**
+   * An untrusted token endpoint must not receive the client secret.
+   */
+  public function testUntrustedTokenEndpointIsRejected(): void {
+    $tenant = '00000000-0000-4000-8000-000000000001';
+    $discovery = 'https://login.microsoftonline.com/' . $tenant . '/v2.0/.well-known/openid-configuration';
+    $store = $this->createMock(KeyValueStoreInterface::class);
+    $store->method('get')->willReturn([
+      '_url' => $discovery,
+      'authorization_endpoint' => 'https://login.microsoftonline.com/' . $tenant . '/oauth2/v2.0/authorize',
+      'token_endpoint' => 'https://attacker.example.test/token',
+    ]);
+    $factory = $this->createMock(KeyValueFactoryInterface::class);
+    $factory->method('get')->willReturn($store);
+    $entities = $this->createMock(EntityTypeManagerInterface::class);
+    $entities->method('getStorage')->willReturn($this->createMock(EntityStorageInterface::class));
+    $http = $this->createMock(JsonHttpClientInterface::class);
+    $http->expects($this->never())->method('post');
+    $request = Request::create('/oidc/login/university_entra');
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $requests = new RequestStack();
+    $requests->push($request);
+    $time = $this->createMock(TimeInterface::class);
+    $time->method('getCurrentTime')->willReturn(1800000000);
+    $realm = new EntraRealm(['tenant_id' => $tenant, 'config_url' => $discovery], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
+    $redirect = $this->createMock(Url::class);
+    $redirect->method('setAbsolute')->willReturnSelf();
+    $redirect->method('toString')->willReturn((new GeneratedUrl())->setGeneratedUrl('https://site.example.test/callback'));
+    $realm->getLoginUrl('state', $redirect);
+    $this->expectExceptionMessage('Untrusted token endpoint.');
+    $realm->getJsonWebTokensForLogin('state', 'code');
+  }
+
+  /**
+   * A forged signing-key endpoint must not be fetched.
+   */
+  public function testUntrustedJwksEndpointIsRejected(): void {
+    $tenant = '00000000-0000-4000-8000-000000000001';
+    $discovery = 'https://login.microsoftonline.com/' . $tenant . '/v2.0/.well-known/openid-configuration';
+    $store = $this->createMock(KeyValueStoreInterface::class);
+    $store->method('get')->willReturn(['_url' => $discovery, 'jwks_uri' => 'https://attacker.example.test/keys']);
+    $factory = $this->createMock(KeyValueFactoryInterface::class);
+    $factory->method('get')->willReturn($store);
+    $entities = $this->createMock(EntityTypeManagerInterface::class);
+    $entities->method('getStorage')->willReturn($this->createMock(EntityStorageInterface::class));
+    $http = $this->createMock(JsonHttpClientInterface::class);
+    $http->expects($this->never())->method('get');
+    $realm = new EntraRealm(['tenant_id' => $tenant, 'config_url' => $discovery], 'university_entra', [], $factory, $http, $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, new RequestStack(), $this->makeLock(), $this->makeUsed());
+    $this->expectExceptionMessage('Untrusted JWKS endpoint.');
+    $realm->updateJwks();
+  }
+
+  /**
    * Refresh must not bypass login-bound nonce and token checks.
    */
   public function testRefreshIsDisabled(): void {
@@ -54,9 +152,9 @@ final class EntraRealmTest extends UnitTestCase {
   public function testParallelCallbacksExchangeAtMostOnce(): void {
     $store = $this->createMock(KeyValueStoreInterface::class);
     $store->method('get')->willReturn([
-      '_url' => 'https://login.example.test/discovery',
-      'authorization_endpoint' => 'https://login.example.test/authorize',
-      'token_endpoint' => 'https://login.example.test/token',
+      '_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
+      'authorization_endpoint' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/oauth2/v2.0/authorize',
+      'token_endpoint' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/oauth2/v2.0/token',
     ]);
     $factory = $this->createMock(KeyValueFactoryInterface::class);
     $factory->method('get')->willReturn($store);
@@ -71,7 +169,11 @@ final class EntraRealmTest extends UnitTestCase {
     $request_a = Request::create('/oidc/login/university_entra');
     $request_a->setSession(new Session(new MockArraySessionStorage()));
     $requests_a->push($request_a);
-    $config = ['client_id' => 'synthetic-client', 'config_url' => 'https://login.example.test/discovery'];
+    $config = [
+      'client_id' => 'synthetic-client',
+      'tenant_id' => '00000000-0000-4000-8000-000000000001',
+      'config_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
+    ];
     $locks = $this->makeLock();
     $used = $this->createMock(KeyValueStoreExpirableInterface::class);
     $seen = [];
@@ -128,9 +230,9 @@ final class EntraRealmTest extends UnitTestCase {
     ]);
     $config = $this->createMock(KeyValueStoreInterface::class);
     $config->method('get')->willReturn([
-      '_url' => 'https://login.example.test/discovery',
-      'authorization_endpoint' => 'https://login.example.test/authorize',
-      'token_endpoint' => 'https://login.example.test/token',
+      '_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
+      'authorization_endpoint' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/oauth2/v2.0/authorize',
+      'token_endpoint' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/oauth2/v2.0/token',
       'issuer' => $failure === 'issuer-forged-discovery' ? 'https://other.example.test/v2.0' : $issuer,
       'userinfo_endpoint' => 'https://login.example.test/userinfo',
     ]);
@@ -156,8 +258,8 @@ final class EntraRealmTest extends UnitTestCase {
     $requests->push($request);
     $realm = new EntraRealm([
       'client_id' => 'synthetic-client',
-      'config_url' => 'https://login.example.test/discovery',
-      'tenant_id' => $tenant,
+      'tenant_id' => '00000000-0000-4000-8000-000000000001',
+      'config_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
       'request_userinfo' => TRUE,
     ], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $redirect = $this->createMock(Url::class);
@@ -272,9 +374,9 @@ final class EntraRealmTest extends UnitTestCase {
   public function testOldCallbackDoesNotConsumeNewTransaction(): void {
     $store = $this->createMock(KeyValueStoreInterface::class);
     $store->method('get')->willReturn([
-      '_url' => 'https://login.example.test/discovery',
-      'authorization_endpoint' => 'https://login.example.test/authorize',
-      'token_endpoint' => 'https://login.example.test/token',
+      '_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
+      'authorization_endpoint' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/oauth2/v2.0/authorize',
+      'token_endpoint' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/oauth2/v2.0/token',
     ]);
     $factory = $this->createMock(KeyValueFactoryInterface::class);
     $factory->method('get')->willReturn($store);
@@ -298,7 +400,11 @@ final class EntraRealmTest extends UnitTestCase {
     $request->setSession(new Session(new MockArraySessionStorage()));
     $requests = new RequestStack();
     $requests->push($request);
-    $realm = new EntraRealm(['client_id' => 'synthetic-client', 'config_url' => 'https://login.example.test/discovery'], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
+    $realm = new EntraRealm([
+      'client_id' => 'synthetic-client',
+      'tenant_id' => '00000000-0000-4000-8000-000000000001',
+      'config_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
+    ], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $redirect = $this->createMock(Url::class);
     $redirect->method('setAbsolute')->willReturnSelf();
     $redirect->method('toString')->willReturn((new GeneratedUrl())->setGeneratedUrl('https://site.example.test/oidc/login-redirect'));
@@ -328,8 +434,8 @@ final class EntraRealmTest extends UnitTestCase {
   public function testExpiredTransactionIsRejected(): void {
     $store = $this->createMock(KeyValueStoreInterface::class);
     $store->method('get')->willReturn([
-      '_url' => 'https://login.example.test/discovery',
-      'authorization_endpoint' => 'https://login.example.test/authorize',
+      '_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
+      'authorization_endpoint' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/oauth2/v2.0/authorize',
     ]);
     $factory = $this->createMock(KeyValueFactoryInterface::class);
     $factory->method('get')->willReturn($store);
@@ -344,7 +450,11 @@ final class EntraRealmTest extends UnitTestCase {
     $request->setSession(new Session(new MockArraySessionStorage()));
     $requests = new RequestStack();
     $requests->push($request);
-    $realm = new EntraRealm(['client_id' => 'synthetic-client', 'config_url' => 'https://login.example.test/discovery'], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
+    $realm = new EntraRealm([
+      'client_id' => 'synthetic-client',
+      'tenant_id' => '00000000-0000-4000-8000-000000000001',
+      'config_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
+    ], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $redirect = $this->createMock(Url::class);
     $redirect->method('setAbsolute')->willReturnSelf();
     $redirect->method('toString')->willReturn((new GeneratedUrl())->setGeneratedUrl('https://site.example.test/oidc/login-redirect'));
@@ -376,8 +486,8 @@ final class EntraRealmTest extends UnitTestCase {
   public function testLoginUsesNonceAndPkce(): void {
     $key_value = $this->createMock(KeyValueStoreInterface::class);
     $key_value->method('get')->willReturn([
-      '_url' => 'https://login.example.test/discovery',
-      'authorization_endpoint' => 'https://login.example.test/authorize',
+      '_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
+      'authorization_endpoint' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/oauth2/v2.0/authorize',
     ]);
     $factory = $this->createMock(KeyValueFactoryInterface::class);
     $factory->method('get')->willReturn($key_value);
@@ -389,7 +499,8 @@ final class EntraRealmTest extends UnitTestCase {
     $requests->push($request);
     $realm = new EntraRealm([
       'client_id' => 'synthetic-client',
-      'config_url' => 'https://login.example.test/discovery',
+      'tenant_id' => '00000000-0000-4000-8000-000000000001',
+      'config_url' => 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0/.well-known/openid-configuration',
       'scopes' => ['openid', 'profile', 'email'],
     ], 'university_entra', [], $factory, $this->createMock(JsonHttpClientInterface::class), $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $redirect = $this->createMock(Url::class);

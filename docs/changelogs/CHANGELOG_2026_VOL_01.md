@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Restrict OIDC discovery and endpoints (P1.8 partial)
+
+- **Context:** Continue the local security PoC before enabling any callback.
+- **Change:** Restrict Discovery, authorization, token and JWKS URLs to tenant-specific Microsoft public-cloud paths.
+- **Verification:** Synthetic negative tests cover untrusted URLs; before the checks, Discovery, token and JWKS requests reached the HTTP client. The contrib JSON client disables redirects. PHPUnit reports 30 cases with the existing `sop/jwx` deprecation; PHPCS and targeted PHPStan pass.
+- **Risks:** Real Entra metadata and custom signing key configurations remain unverified. MariaDB concurrency, subject enforcement, config export, account integration and guards remain incomplete. Do not enable the Realm.
+- **Rollback:** Revert the endpoint restrictions, their tests and this documentation.
+
 ## 2026-12-03 — Check OIDC token issue time (P1.8 partial)
 
 - **Context:** Continue the development-only OIDC PoC with signed synthetic tokens.
