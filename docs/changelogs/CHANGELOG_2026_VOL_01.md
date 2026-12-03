@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Extend OIDC authorization request tests (P1.8 partial)
+
+- **Context:** Continue the approved development PoC with test-first checks of the Realm public interface.
+- **Change:** Generate session-bound nonce and PKCE S256 challenge for authorization requests, enforce the three requested scopes, and reject a missing session. Keep the callback fail-closed.
+- **Verification:** Record failing tests for a missing nonce, missing-session error and duplicated `openid` scope before addressing them; three unit tests with 12 assertions, PHP syntax, PHPCS and targeted PHPStan pass in the development image. PHPStan identified a Drupal dependency-serialization issue, which was corrected before the successful rerun.
+- **Risks:** The callback rejects all requests; nonce and verifier exchange, replay protection, ID-token validation, groups, authmap integration, account guards and secret handling remain unimplemented and unverified. Do not deploy or enable this as a login provider.
+- **Rollback:** Revert the Realm and unit-test changes and associated documentation; preserve data and staging.
+
 ## 2026-12-03 — Start OIDC development PoC (P1.8 partial)
 
 - **Context:** The owner approved an isolated development PoC with the existing group-based specification and callback integration tests.
