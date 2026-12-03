@@ -230,7 +230,7 @@ final class EntraRealm extends GenericOpenidConnectRealm {
       $this->locks->release($lock);
     }
     $secret = @file_get_contents('/run/secrets/entra_client_secret');
-    if ($secret === FALSE || $secret === '') {
+    if ($secret === FALSE || trim($secret) === '') {
       throw new \RuntimeException('Client secret is unavailable.');
     }
     $tokens = $this->getJsonWebTokens(

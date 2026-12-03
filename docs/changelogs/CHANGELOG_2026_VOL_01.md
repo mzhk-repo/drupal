@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Exercise OIDC callback concurrency on MariaDB (P1.8 partial)
+
+- **Context:** Continue the local PoC with an isolated Drupal installation, MariaDB and synthetic credentials.
+- **Change:** Reject a client-secret file containing only whitespace; preserve nonempty secret bytes.
+- **Verification:** Two HTTP workers read the same real Drupal session and invoked the Realm concurrently with MariaDB lock and key-value services: one synthetic token exchange occurred and the other callback was rejected. A deliberately expired lock was reclaimed. Stopping disposable MariaDB after a session read rejected the callback before exchange; an earlier attempt timed out at the test barrier. Missing, empty and whitespace-only secret files were rejected before exchange after the fix; whitespace had reached the synthetic endpoint before it.
+- **Risks:** This temporary experiment uses a synthetic token endpoint and is not a retained automated regression test. It does not prove controller/authmap behavior, all backend failure cases, or production file permissions. Keep the callback fail-closed.
+- **Rollback:** Revert the whitespace check and this documentation.
+
 ## 2026-12-03 — Guard OIDC subject and Realm secret (P1.8 partial)
 
 - **Context:** Continue the local PoC while the callback remains fail-closed.
