@@ -4,7 +4,7 @@
 
 The `drupal-stg` stack is running on the labelled node with a separate database and secrets. The site has been installed from exported configuration. Never repeat installation against that database; use a new empty database for reproduction.
 
-- The user selected `site.pinokew.buzz` and its Cloudflare Tunnel route points to `http://traefik:80`; external HTTP 200 has been observed. Cloudflare Cache Everything, Rocket Loader, Always Online and bypass rules for `SESS*` and `SSESS*` cookies remain to be verified by the user.
+- The user selected `site.pinokew.buzz` and its Cloudflare Tunnel route points to `http://traefik:80`; external HTTP 200 has been observed. On 2026-12-03 the user confirmed the Cloudflare cache, Rocket Loader, Always Online and cookie bypass settings were configured and verified.
 - Traefik and cloudflared now communicate through the dedicated external `tunnel-net`; Traefik trusts its subnet in addition to its pre-existing range. Cloudflared uses `monitoring_net` for VictoriaMetrics scraping and is no longer on `proxy-net`. Shared ingress changes require explicit production authorization.
 - Staging Nginx and Traefik use a dedicated `drupal-stg-ingress` overlay. The Nginx and Drupal settings trust the staging ingress and transit subnets; the hostname is restricted. HTTPS and client IP forwarding were verified. The Nginx rules block direct PHP scripts other than `index.php`, hidden paths and selected configuration extensions; full security hardening remains task 4.4.
 - Prepare `/srv/drupal/data/{mariadb,public,private,run}`, `/srv/drupal/migration/{source,reports}`, `/srv/drupal/backups/{db,borg}` and `/srv/drupal/releases` on the labelled node. The PHP image runs as UID/GID 82, MariaDB uses UID/GID 999; set ownership and access deliberately before deployment. Protect private data and secrets from other users. Do not reuse live data.
@@ -15,7 +15,10 @@ The `drupal-stg` stack is running on the labelled node with a separate database 
 
 Rollback a first staging bring-up by removing the `drupal-stg` stack only after reviewing its state. Preserve the data directories and secrets; do not remove shared Traefik, Tunnel or `proxy-net`.
 
-For emergency administrator access, run `docker exec <running-php-container> vendor/bin/drush user:login --uri=https://site.pinokew.buzz` locally. Treat the generated one-time login URL as a secret and do not paste it into logs or chat.
+For emergency administrator access, run locally. Treat the generated one-time login URL as a secret and do not paste it into logs or chat.
+```sh
+docker exec $(docker ps -q -f label=com.docker.swarm.service.name=drupal-stg_php) vendor/bin/drush uli --uid=1 --uri=https://site.pinokew.buzz 
+```
 
 Before rendering or deploying, derive the non-secret configuration values from the actual networks and tracked files:
 

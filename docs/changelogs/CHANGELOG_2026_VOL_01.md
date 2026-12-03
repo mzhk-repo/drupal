@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Deploy Coffee security update and PHP assertions
+
+- **Context:** Coffee 2.0.1 is affected by SA-CONTRIB-2026-357; staging enabled PHP assertions.
+- **Change:** Update the lockfile to Coffee 2.0.2, build and publish matching images, and update staging PHP and cron to `ghcr.io/mzhk-repo/drupal-php@sha256:6d99cea0fde6bac416be2d7ad375d99899576102d6b3f55ff742d1f1731be6a6` and Nginx to `ghcr.io/mzhk-repo/drupal-nginx@sha256:72c87e17abee911f8f7b63da5cafb36704b9b4cd37514d28b20f7d4f2f2a7094`.
+- **Verification:** Composer resolved one package update and reported no advisories. Both images built; staging reports Coffee 2.0.2 enabled and `zend.assertions=-1` in CLI, FPM configuration and cron. `drush deploy` succeeded without the Canvas assertion warning, with no pending database updates or config imports; config status was clean. All four services reached 1/1 healthy and HTTPS returned 200.
+- **Risks:** This does not establish full security or functional acceptance. Image rollback does not reverse database changes; this deployment reported no pending updates.
+- **Rollback:** Restore PHP and cron image digest `sha256:6d1dce07caba4277b038eb3368f79a1fb51ad801d8c2cd6e2fa375eb66b2beb3` and Nginx digest `sha256:07ac748e7ae99cf390992cbb8614ebdcaabb56a9da8131e8a9623b6f03cbb96c`; the old Coffee version is vulnerable.
+
+## 2026-12-03 — Disable PHP assertions in image configuration
+
+- **Context:** Canvas warned about assertions during staging deployment. The user confirmed Cloudflare settings were configured and verified.
+- **Change:** Set `zend.assertions = -1` in the shared PHP configuration inherited by production and development images.
+- **Verification:** Existing staging CLI, FPM configuration and cron CLI report `1`; all four services report 1/1 replicas. Production and development images built locally and report `-1` in CLI and FPM configuration; production FPM configuration validation succeeded. Live acceptance remains pending.
+- **Risks:** Running staging containers retain the old configuration until a new image is deployed; health and configuration cleanliness were not rechecked in this change.
+- **Rollback:** Revert the PHP configuration change; for a staging deployment restore the prior PHP and cron image and preserve data and secrets.
+
 ## 2026-12-03 — Bring up Drupal staging (P1.7, partial)
 
 - **Context:** The user prepared staging storage and approved an isolated Traefik-to-Drupal overlay on the shared host.
