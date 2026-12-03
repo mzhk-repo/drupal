@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Audit OIDC candidates and plan network bootstrap (P1.8 partial)
+
+- **Context:** The owner provided a test Entra application and confirmed both requested callback URLs were registered; security advisories supersede older candidate versions.
+- **Change:** Document the inspected release behavior, security blockers and pending runtime tests in `docs/poc/oidc.md`; update R2 and candidate versions, and specify automatic ingress overlay bootstrap in phase 5.
+- **Verification:** Inspect exact `oidc 2.3.3` and `openid_connect 1.7` release source and advisory notes. Composer resolution for 1.7 succeeded; 2.3.3 requires missing GMP, with an ignore-GMP diagnostic resolving eight packages. Both resolutions and a separate audit of the current lockfile reported no advisories. The live staging overlay remains `drupal-stg-ingress`, while the edited stack default is `drupal-net`.
+- **Risks:** Neither generic flow meets the nonce requirement; 1.7 also decodes the ID token without signature validation. OIDC runtime, emergency login, config export and full phase 1 quality gate remain unverified. No candidate was selected or installed. Switching ingress names requires coordinated Traefik connectivity.
+- **Rollback:** Revert the report and associated specification, roadmap and context changes; preserve user edits and staging state.
+
 ## 2026-12-03 — Close staging bring-up with deferred timing evidence
 
 - **Context:** The owner accepted responsibility for disk capacity and requested closure of task 1.7.

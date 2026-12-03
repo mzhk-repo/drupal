@@ -117,7 +117,7 @@ services:
         failure_action: pause
       labels:
         - traefik.enable=true
-        - traefik.swarm.network=${STG_INGRESS_NETWORK:-drupal-stg-ingress}
+        - traefik.swarm.network=${STG_INGRESS_NETWORK:-drupal-net}
         - traefik.http.routers.drupal-stg.rule=Host(`${STAGING_HOST:?Set STAGING_HOST}`)
         - traefik.http.routers.drupal-stg.entrypoints=web
         - traefik.http.routers.drupal-stg.service=drupal-stg
@@ -174,7 +174,7 @@ networks:
     driver: overlay
   ingress:
     external: true
-    name: ${STG_INGRESS_NETWORK:-drupal-stg-ingress}
+    name: ${STG_INGRESS_NETWORK:-drupal-net}
 
 configs:
   drupal_settings:

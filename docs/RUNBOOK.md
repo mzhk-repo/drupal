@@ -6,7 +6,7 @@ The `drupal-stg` stack is running on the labelled node with a separate database 
 
 - The user selected `site.pinokew.buzz` and its Cloudflare Tunnel route points to `http://traefik:80`; external HTTP 200 has been observed. On 2026-12-03 the user confirmed the Cloudflare cache, Rocket Loader, Always Online and cookie bypass settings were configured and verified.
 - Traefik and cloudflared now communicate through the dedicated external `tunnel-net`; Traefik trusts its subnet in addition to its pre-existing range. Cloudflared uses `monitoring_net` for VictoriaMetrics scraping and is no longer on `proxy-net`. Shared ingress changes require explicit production authorization.
-- Staging Nginx and Traefik use a dedicated `drupal-stg-ingress` overlay. The Nginx and Drupal settings trust the staging ingress and transit subnets; the hostname is restricted. HTTPS and client IP forwarding were verified. The Nginx rules block direct PHP scripts other than `index.php`, hidden paths and selected configuration extensions; full security hardening remains task 4.4.
+- Staging Nginx and Traefik use a dedicated `drupal-net` overlay. The Nginx and Drupal settings trust the staging ingress and transit subnets; the hostname is restricted. HTTPS and client IP forwarding were verified. The Nginx rules block direct PHP scripts other than `index.php`, hidden paths and selected configuration extensions; full security hardening remains task 4.4.
 - Prepare `/srv/drupal/data/{mariadb,public,private,run}`, `/srv/drupal/migration/{source,reports}`, `/srv/drupal/backups/{db,borg}` and `/srv/drupal/releases` on the labelled node. The PHP image runs as UID/GID 82, MariaDB uses UID/GID 999; set ownership and access deliberately before deployment. Protect private data and secrets from other users. Do not reuse live data.
 - The PHP and Nginx images from commit `67d1279` were pushed to `ghcr.io/mzhk-repo/drupal-php:67d1279` and `ghcr.io/mzhk-repo/drupal-nginx:67d1279`. Both packages were observed private; provide the Swarm deployment with appropriate registry authentication. Versioned Swarm configs mount the reviewed settings and Nginx template over the image files.
 - Create four separate external staging Swarm secrets containing fresh values. The backup password must contain only lowercase hexadecimal characters, as required by `docker/mariadb/initdb.d/10-backup-user.sh`. Record secret names, never values. The stack grants secret access to the service UID.
@@ -23,7 +23,7 @@ docker exec $(docker ps -q -f label=com.docker.swarm.service.name=drupal-stg_php
 Before rendering or deploying, derive the non-secret configuration values from the actual networks and tracked files:
 
 ```sh
-export STG_INGRESS_CIDR="$(docker network inspect "${STG_INGRESS_NETWORK:-drupal-stg-ingress}" --format '{{(index .IPAM.Config 0).Subnet}}')"
+export STG_INGRESS_CIDR="$(docker network inspect "${STG_INGRESS_NETWORK:-drupal-net}" --format '{{(index .IPAM.Config 0).Subnet}}')"
 export TUNNEL_NET_CIDR="$(docker network inspect "${TUNNEL_NET_NAME:-tunnel-net}" --format '{{(index .IPAM.Config 0).Subnet}}')"
 export STG_CONFIG_REV="$(cat docker/drupal/settings.php docker/nginx/templates/default.conf.template | sha256sum | cut -c1-16)"
 ```

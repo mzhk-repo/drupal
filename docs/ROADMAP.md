@@ -265,8 +265,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Залежності:** 1.7
 - **Кроки реалізації:**
     1. Підготувати тестовий single-tenant застосунок Entra ID (Free Tier, `groupMembershipClaims: "SecurityGroup"`, scopes `openid profile email`, без `offline_access`, redirect URI на `https://stg.site.edu.ua/...`) і тестову адмін-групу.
-    2. Порівняти `openid_connect 1.6` і `oidc` за чекліст: Authorization Code Flow, `state`, `nonce`, валідація підпису/`iss`/`aud`/tenant, PKCE S256, доступ до клейму `groups` з ID token (`user_data`), прив'язка за `sub` в `authmap`, наявність Security Advisory, сумісність із D11.
-    3. Ухвалити рішення за правилом R2 (за відсутності стабільного D11-модуля з SA та PKCE — `openid_connect 1.6` із Code Flow + `client_secret` + `state` + `nonce` + single-tenant).
+    2. Порівняти `oidc 2.3.3` і `openid_connect 1.7` за чекліст: Authorization Code Flow, `state`, `nonce`, валідація підпису/`iss`/`aud`/tenant, PKCE S256, доступ до клейму `groups` з ID token (`user_data`), прив'язка за `sub` в `authmap`, наявність Security Advisory, сумісність із D11.
+    3. Ухвалити рішення за правилом R2: можливий виняток для PKCE не скасовує обов’язкової перевірки підпису, issuer, audience, tenant, expiration і nonce. За невідповідності обох кандидатів зафіксувати блокер і погодити мінімальне виправлення.
     4. Зафіксувати рішення, версію й відомі обмеження в `docs/poc/oidc.md` та `docs/AI_CONTEXT.md`; додати обраний модуль у `composer.json`.
 - **Файли / Директорії:** `docs/poc/oidc.md`, `composer.json`, `composer.lock`, `docs/AI_CONTEXT.md`
 - **Критерії прийняття (Acceptance Criteria):**
@@ -919,6 +919,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 **Архітектурні рішення.**
 - Образи імутабельні: код — в образі, `validate_timestamps=0`; пара `drupal-php:<release>` + `drupal-nginx:<release>` збирається з одного коміту. Конфіг Nginx — шаблон образу з `environment:` (без хостового рендера); `legacy_paths.php` — у томі (D14), не в образі.
 - Порядок `deploy_swarm` (суворий): **flock** (єдиний власник — оркестратор, на весь прогін) → Категорія 1а (`preflight-checks.sh`) → Категорія 1б (`init-volumes.sh`) → Secrets Reconciliation (`reconcile-sops-secrets.sh … --apply` → `--mapping-file`) → фінальна верифікація політик (`verify-policies.sh`) → `docker compose --env-file … config` → `scripts/release-drupal.sh` (усередині — `docker stack deploy`, D4).
+- Мережі, потрібні стеку, готуються автоматично під час деплою: Swarm створює внутрішню мережу стеку, а bootstrap ідемпотентно створює відсутню виділену ingress overlay (`drupal-net` для staging), перевіряє параметри наявної мережі та завершується з помилкою при несумісності. Спільні мережі Traefik і Cloudflare мають власника; не змінювати їх і не підключати Traefik автоматично без узгодженого механізму. Перехід на нову ingress-мережу потребує узгодженого підключення Traefik і перевірки маршруту.
 - `release-drupal.sh` і `rollback-drupal.sh` самі не беруть блокування, якщо його вже тримає оркестратор (`DEPLOY_LOCK_HELD=1`); при ручному запуску беруть той самий lock — конкуренції двох незалежних блокувань немає.
 - Стан релізу (D11): `/srv/drupal/releases/<stack>/<release>.stack.yml` (образи за digest, імена версійованих секретів, без значень) + `<release>.state` (`STATUS=started|deployed|failed|rolled_back`, `PREV_RELEASE`, `DB_DUMP`, `UPDATEDB_RAN`, `STACK_SHA256`) + файл `CURRENT`; усе пишеться через `.tmp` + `mv`. Окремої БД для керування релізами немає.
 - Єдиний механізм відкату — скриптовий: у стеку `update_config.failure_action: pause` (Swarm не відкочує сервіси сам), відкат пари `nginx` + `php` + БД веде лише `rollback-drupal.sh`.
@@ -958,7 +959,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Залежності:** 5.1, 1.7
 - **Кроки реалізації:**
     1. Уточнити чернетку з 1.7: `nginx`, `php`, `mariadb`, `cron` по 1 репліці; placement `node.labels.drupal == primary`; ліміти пам'яті (`mariadb` 2,5G, `php` 2,5G, `cron` 512M, `nginx` 256M); логи `json-file` `10m × 5`; `restart_policy: condition any, delay 5s`; `update_config: parallelism 1, order stop-first, failure_action: pause, delay 10s, monitor 30s` (**не** `rollback`, D11).
-    2. Healthchecks за spec; мережі `proxy-net` (`external: true`, лише `nginx`) і `internal-drupal` (без `internal: true`); `mariadb` без опублікованих портів і поза `proxy-net`; `php`/`cron` поза `proxy-net`.
+    2. Healthchecks за spec; виділена ingress overlay (`drupal-net` для staging, `external: true`, лише `nginx` і Traefik) та внутрішня мережа застосунку (без `internal: true`); `mariadb`, `php` і `cron` поза ingress і без опублікованих портів MariaDB/PHP.
     3. Bind mounts: `/srv/drupal/data/{mariadb,public,private}`, `/srv/drupal/run` → `/etc/nginx/flags` (**read-only**, лише для `nginx`), `/srv/drupal/migration/{source,reports}`, `/srv/drupal/backups/{db,borg}`.
     4. Secrets `external: true` з іменами зі змінних `DRUPAL_DB_PASSWORD_SECRET_NAME`, `MARIADB_ROOT_PASSWORD_SECRET_NAME`, `DRUPAL_DB_BACKUP_PASSWORD_SECRET_NAME`, `DRUPAL_HASH_SALT_SECRET_NAME`, `ENTRA_CLIENT_SECRET_SECRET_NAME` і `target` = логічне ім'я (`/run/secrets/<logical_name>`).
     5. Traefik-мітки на `nginx`: `Host` із `SITE_DOMAIN`, entrypoint `web`, **без** `tls` і `certresolver` (TLS завершується на Cloudflare, D10); `NGX_*` — у `environment:` (`nginx`).
@@ -982,7 +983,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Перевірки до роботи із секретами та після reconcile блокують небезпечний деплой.
 - **Залежності:** 5.2
 - **Кроки реалізації:**
-    1. `scripts/preflight-checks.sh` (**1а**): лише **передумови** — мітка ноди `drupal=primary`; існування й можливість запису в `/srv/drupal` (самі підкаталоги створює `init-volumes.sh`); вільне місце на диску (поріг у змінній); наявність мережі `proxy-net`; `SERVER_ENV` = `ENVIRONMENT_NAME`; наявність обох тегів образів у реєстрі. **Не** читає секрети, **без** блоку SOPS.
+    1. `scripts/preflight-checks.sh` (**1а**): лише **передумови** — мітка ноди `drupal=primary`; існування й можливість запису в `/srv/drupal` (самі підкаталоги створює `init-volumes.sh`); вільне місце на диску (поріг у змінній); доступність Swarm і перевірка сумісності наявної ingress overlay; відсутність цієї мережі допускається до bootstrap; `SERVER_ENV` = `ENVIRONMENT_NAME`; наявність обох тегів образів у реєстрі. **Не** читає секрети, **без** блоку SOPS.
     2. `scripts/verify-policies.sh` (**1а**, post-reconcile): на відрендереному стеку — `mariadb`/`php` без `ports`, секрети лише `external` і лише імена з мапінгу, `internal-drupal` не `internal`, `failure_action: pause`, немає TLS-міток, ліміти пам'яті задані, образи мають однаковий тег/digest-пару; а також існування й права каталогів, створених `init-volumes.sh`. Значення секретів не читає.
     3. Негативні сценарії для обох; розділи в `docs/scripts_runbook.md`.
 - **Файли / Директорії:** `scripts/preflight-checks.sh`, `scripts/verify-policies.sh`, `docs/scripts_runbook.md`
@@ -1003,7 +1004,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Каталоги даних, прапорців і релізів готуються ідемпотентно перед деплоєм; рендера конфігів немає (Nginx-конфіг рендерить сам образ).
 - **Залежності:** 5.2
 - **Кроки реалізації:**
-    1. `scripts/init-volumes.sh` (**1б**): `mkdir -p` для `/srv/drupal/{data/{mariadb,public,private,run},migration/{source,reports},backups/{db,borg},releases}`, власник/права (`www-data`, `mariadb`-UID, `private/` поза webroot), `migration/source` — read-only; параметри читає з `$ORCHESTRATOR_ENV_FILE` через `grep`/`cut`, без `source`.
+    1. `scripts/init-volumes.sh` (**1б**): `mkdir -p` для `/srv/drupal/{data/{mariadb,public,private,run},migration/{source,reports},backups/{db,borg},releases}`, власник/права (`www-data`, `mariadb`-UID, `private/` поза webroot), `migration/source` — read-only; ідемпотентно створює відсутню виділену ingress overlay, перевіряє її driver/scope і не змінює несумісну наявну мережу; параметри читає з `$ORCHESTRATOR_ENV_FILE` через `grep`/`cut`, без `source`.
     2. Негативні сценарії: відсутній env-файл, відсутня змінна → `exit != 0`.
     3. Розділ у `docs/scripts_runbook.md`.
 - **Файли / Директорії:** `scripts/init-volumes.sh`, `docs/scripts_runbook.md`
@@ -1074,7 +1075,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Кроки реалізації:**
     1. Отримує `ORCHESTRATOR_ENV_FILE`, `ENVIRONMENT_NAME` (`development` | `production`), `ORCHESTRATOR_MODE=swarm`, `STACK_NAME`; відмовляється працювати за іншого `ORCHESTRATOR_MODE`.
     2. Бере `flock` на `/var/lock/drupal-deploy-<stack>.lock` на весь прогін (охоплює reconcile секретів, `init-volumes`, release і rollback), виставляє `DEPLOY_LOCK_HELD=1` для дочірніх скриптів.
-    3. Порядок `deploy_swarm`: 1а (`preflight-checks.sh`) → 1б (`init-volumes.sh`) → `reconcile-sops-secrets.sh … --apply --mapping-file …` → `verify-policies.sh` → `docker compose --env-file … config` → `release-drupal.sh`.
+    3. Порядок `deploy_swarm`: 1а (`preflight-checks.sh`) → 1б (`init-volumes.sh`, з bootstrap ingress-мережі) → `reconcile-sops-secrets.sh … --apply --mapping-file …` → `verify-policies.sh` → `docker compose --env-file … config` → `release-drupal.sh`; до релізу перевірити доступність Traefik у цій мережі.
     4. Зупинка на першому ненульовому коді; для `production` передає `--approval-context` у reconcile. Сам не читає значень секретів і не використовує `source` на env-файлі.
 - **Файли / Директорії:** `scripts/deploy-orchestrator-swarm.sh`, `docs/scripts_runbook.md`
 - **Критерії прийняття (Acceptance Criteria):**
