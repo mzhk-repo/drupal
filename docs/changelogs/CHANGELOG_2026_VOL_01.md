@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Exercise OIDC transaction lifecycle (P1.8 partial)
+
+- **Context:** Continue the approved development PoC without deploying to staging.
+- **Change:** Bind one login transaction to session state, expire and consume it, send the stored PKCE verifier, read the client secret from its file, disable UserInfo, and compare a validated token's nonce. Continue to reject all callbacks after nonce verification.
+- **Verification:** Ten plugin-interface unit cases with 53 assertions cover older versus newer state, verifier/challenge matching, transaction expiry, replay after failed token exchange, and synthetic RSA tokens with invalid signature, nonce, issuer, audience or expiration. PHPCS and targeted PHPStan pass. PHPUnit reports one PHP 8.5 deprecation from `sop/jwx` 0.11.1.
+- **Risks:** Full token validation, required claims, tenant, groups, callback/authmap integration and account guards remain incomplete. The passing unit tests do not establish staging behavior or production readiness; do not enable the Realm.
+- **Rollback:** Revert the transaction, tests and associated documentation; preserve the existing staging environment and secrets.
+
 ## 2026-12-03 — Extend OIDC authorization request tests (P1.8 partial)
 
 - **Context:** Continue the approved development PoC with test-first checks of the Realm public interface.

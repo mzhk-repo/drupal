@@ -9,6 +9,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\Url;
 use Drupal\oidc\JsonHttp\JsonHttpClientInterface;
+use Drupal\oidc\JsonHttp\JsonHttpPostRequest;
 use Drupal\oidc\Plugin\OpenidConnectRealm\GenericOpenidConnectRealm;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -71,9 +72,15 @@ final class EntraRealm extends GenericOpenidConnectRealm {
     $session = $request->getSession();
     $nonce = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
     $verifier = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-    $session->set('university_entra_transaction', ['state' => $state, 'nonce' => $nonce, 'verifier' => $verifier]);
     $url = parent::getLoginUrl($state, $redirect_url);
     $query = $url->getOption('query');
+    $session->set('university_entra_transaction', [
+      'state' => $state,
+      'nonce' => $nonce,
+      'verifier' => $verifier,
+      'redirect_uri' => $query['redirect_uri'],
+      'created' => $this->time->getRequestTime(),
+    ]);
     $query['nonce'] = $nonce;
     $query['code_challenge_method'] = 'S256';
     $query['code_challenge'] = rtrim(strtr(base64_encode(hash('sha256', $verifier, TRUE)), '+/', '-_'), '=');
@@ -94,7 +101,43 @@ final class EntraRealm extends GenericOpenidConnectRealm {
    * A callback must be tied to an outstanding login transaction.
    */
   public function getJsonWebTokensForLogin($state, $code) {
-    throw new \RuntimeException('No matching login transaction.');
+    $request = $this->requests->getCurrentRequest();
+    $session = $request && $request->hasSession() ? $request->getSession() : NULL;
+    $transaction = $session?->get('university_entra_transaction');
+    /** @var mixed $state */
+    if (!is_string($state) || $state === '' || !is_array($transaction) || !isset($transaction['state']) || !is_string($transaction['state']) || !hash_equals($transaction['state'], $state)) {
+      throw new \RuntimeException('No matching login transaction.');
+    }
+    $session->remove('university_entra_transaction');
+    $now = $this->time->getRequestTime();
+    /** @var mixed $code */
+    if (!isset($transaction['created'], $transaction['nonce'], $transaction['verifier'], $transaction['redirect_uri']) || !is_int($transaction['created']) || !is_string($transaction['nonce']) || $transaction['nonce'] === '' || !is_string($transaction['verifier']) || $transaction['verifier'] === '' || !is_string($transaction['redirect_uri']) || $transaction['redirect_uri'] === '' || $transaction['created'] > $now || $now - $transaction['created'] > 300 || !is_string($code) || $code === '') {
+      throw new \RuntimeException('Invalid or expired login transaction.');
+    }
+    $secret = @file_get_contents('/run/secrets/entra_client_secret');
+    if ($secret === FALSE || $secret === '') {
+      throw new \RuntimeException('Client secret is unavailable.');
+    }
+    $tokens = $this->getJsonWebTokens(
+      JsonHttpPostRequest::create($this->getTokenEndpoint())
+        ->setBasicAuth($this->getClientId(), $secret)
+        ->addFormParameter('code', $code)
+        ->addFormParameter('grant_type', 'authorization_code')
+        ->addFormParameter('redirect_uri', $transaction['redirect_uri'])
+        ->addFormParameter('code_verifier', $transaction['verifier'])
+    );
+    $nonce = $tokens->getClaim('nonce');
+    if (!is_string($nonce) || !hash_equals($transaction['nonce'], $nonce)) {
+      throw new \RuntimeException('Invalid ID-token nonce.');
+    }
+    throw new \RuntimeException('ID-token validation is not yet implemented.');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function getUserinfoEndpoint() {
+    return NULL;
   }
 
 }
