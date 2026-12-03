@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Extend OIDC token and replay checks (P1.8 partial)
+
+- **Context:** Continue the development-only PoC with synthetic signed tokens and investigation of simultaneous callbacks.
+- **Change:** Add RS256, expiration, tenant, subject, authorized-party and groups validation, disable refresh, and guard transaction consumption with a Drupal lock and expiring marker. Keep the callback fail-closed.
+- **Verification:** Synthetic JWT tests check exact failure reasons and positive validation controls; a two-snapshot unit test reproduces the former duplicate exchange and passes with a mocked shared marker. PHPUnit reports 23 cases and 125 assertions with one PHP 8.5 `sop/jwx` deprecation; PHPCS and targeted PHPStan pass. Upstream 0.11.1, 0.12.0 and master still contain the deprecated parameter declaration.
+- **Risks:** The positive control ends at the deliberate rejection gate. Real MariaDB-backed parallel callbacks, verified-groups consumption, callback/authmap integration and account guards remain unverified. The PHP 8.5 deprecation remains unresolved. Do not deploy or enable the Realm.
+- **Rollback:** Revert the Realm and test changes and associated documentation; preserve existing staging and secrets.
+
 ## 2026-12-03 — Exercise OIDC transaction lifecycle (P1.8 partial)
 
 - **Context:** Continue the approved development PoC without deploying to staging.

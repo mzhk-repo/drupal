@@ -10,14 +10,18 @@ use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\GeneratedUrl;
 use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreInterface;
+use Drupal\Core\KeyValueStore\KeyValueStoreExpirableInterface;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Url;
 use Drupal\oidc\JsonHttp\JsonHttpClientInterface;
 use Drupal\oidc\JsonHttp\JsonHttpPostRequestInterface;
+use Drupal\oidc\Token;
 use Drupal\Tests\UnitTestCase;
 use Drupal\university_site\Plugin\OpenidConnectRealm\EntraRealm;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
+use Sop\JWX\JWT\Exception\ValidationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -30,20 +34,95 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 final class EntraRealmTest extends UnitTestCase {
 
   /**
-   * A valid signed token must not reach login until all safeguards exist.
+   * Refresh must not bypass login-bound nonce and token checks.
    */
-  #[DataProvider('invalidSignedTokenCases')]
-  public function testInvalidSignedTokenIsRejected(string $failure): void {
+  public function testRefreshIsDisabled(): void {
+    $factory = $this->createMock(KeyValueFactoryInterface::class);
+    $factory->method('get')->willReturn($this->createMock(KeyValueStoreInterface::class));
+    $entities = $this->createMock(EntityTypeManagerInterface::class);
+    $entities->method('getStorage')->willReturn($this->createMock(EntityStorageInterface::class));
+    $http = $this->createMock(JsonHttpClientInterface::class);
+    $http->expects($this->never())->method('post');
+    $realm = new EntraRealm([], 'university_entra', [], $factory, $http, $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, new RequestStack(), $this->makeLock(), $this->makeUsed());
+    $this->expectExceptionMessage('Token refresh is disabled.');
+    $realm->getJsonWebTokensForRefresh(new Token('synthetic-refresh', 0));
+  }
+
+  /**
+   * Two requests with the same pre-read session must not exchange twice.
+   */
+  public function testParallelCallbacksExchangeAtMostOnce(): void {
+    $store = $this->createMock(KeyValueStoreInterface::class);
+    $store->method('get')->willReturn([
+      '_url' => 'https://login.example.test/discovery',
+      'authorization_endpoint' => 'https://login.example.test/authorize',
+      'token_endpoint' => 'https://login.example.test/token',
+    ]);
+    $factory = $this->createMock(KeyValueFactoryInterface::class);
+    $factory->method('get')->willReturn($store);
+    $entities = $this->createMock(EntityTypeManagerInterface::class);
+    $entities->method('getStorage')->willReturn($this->createMock(EntityStorageInterface::class));
+    $http = $this->createMock(JsonHttpClientInterface::class);
+    $http->expects($this->once())->method('post')->willReturn([]);
+    $time = $this->createMock(TimeInterface::class);
+    $time->method('getRequestTime')->willReturn(1_800_000_000);
+    $time->method('getCurrentTime')->willReturn(1_800_000_000);
+    $requests_a = new RequestStack();
+    $request_a = Request::create('/oidc/login/university_entra');
+    $request_a->setSession(new Session(new MockArraySessionStorage()));
+    $requests_a->push($request_a);
+    $config = ['client_id' => 'synthetic-client', 'config_url' => 'https://login.example.test/discovery'];
+    $locks = $this->makeLock();
+    $used = $this->createMock(KeyValueStoreExpirableInterface::class);
+    $seen = [];
+    $used->method('setWithExpireIfNotExists')->willReturnCallback(static function (string $key) use (&$seen): bool {
+      if (isset($seen[$key])) {
+        return FALSE;
+      }
+      $seen[$key] = TRUE;
+      return TRUE;
+    });
+    $realm_a = new EntraRealm($config, 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests_a, $locks, $used);
+    $redirect = $this->createMock(Url::class);
+    $redirect->method('setAbsolute')->willReturnSelf();
+    $redirect->method('toString')->willReturn((new GeneratedUrl())->setGeneratedUrl('https://site.example.test/oidc/login-redirect'));
+    $realm_a->getLoginUrl('same-state', $redirect);
+    $requests_b = new RequestStack();
+    $request_b = Request::create('/oidc/login-redirect');
+    $request_b->setSession(new Session(new MockArraySessionStorage()));
+    $request_b->getSession()->replace($request_a->getSession()->all());
+    $requests_b->push($request_b);
+    $realm_b = new EntraRealm($config, 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests_b, $locks, $used);
+
+    foreach ([$realm_a, $realm_b] as $realm) {
+      try {
+        $realm->getJsonWebTokensForLogin('same-state', 'synthetic-code');
+        self::fail('The incomplete synthetic token response must fail.');
+      }
+      catch (\RuntimeException) {
+        // Expected: the second snapshot must be rejected before HTTP.
+      }
+    }
+  }
+
+  /**
+   * Signed token cases reach the expected validation gate.
+   */
+  #[DataProvider('signedTokenCases')]
+  public function testSignedTokenValidation(string $failure): void {
     $encode = static fn(string $bytes): string => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
     $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
     self::assertNotFalse($key);
     $details = openssl_pkey_get_details($key);
     self::assertIsArray($details);
     $jwks = $this->createMock(KeyValueStoreInterface::class);
+    $algorithm = $failure === 'algorithm' ? 'RS512' : 'RS256';
+    $tenant = '00000000-0000-4000-8000-000000000001';
+    $issuer = 'https://login.microsoftonline.com/' . $tenant . '/v2.0';
     $jwks->method('get')->willReturn([
       'kid' => 'test-key',
       'kty' => 'RSA',
-      'alg' => 'RS256',
+      'alg' => $algorithm,
       'n' => $encode($details['rsa']['n']),
       'e' => $encode($details['rsa']['e']),
     ]);
@@ -52,7 +131,8 @@ final class EntraRealmTest extends UnitTestCase {
       '_url' => 'https://login.example.test/discovery',
       'authorization_endpoint' => 'https://login.example.test/authorize',
       'token_endpoint' => 'https://login.example.test/token',
-      'issuer' => 'https://login.example.test/tenant/v2.0',
+      'issuer' => $failure === 'issuer-forged-discovery' ? 'https://other.example.test/v2.0' : $issuer,
+      'userinfo_endpoint' => 'https://login.example.test/userinfo',
     ]);
     $factory = $this->createMock(KeyValueFactoryInterface::class);
     $factory->method('get')->willReturnMap([
@@ -63,32 +143,54 @@ final class EntraRealmTest extends UnitTestCase {
     $entities->method('getStorage')->willReturn($this->createMock(EntityStorageInterface::class));
     $token = '';
     $http = $this->createMock(JsonHttpClientInterface::class);
+    $http->expects($this->never())->method('get');
     $http->expects($this->once())->method('post')->willReturnCallback(static function () use (&$token): array {
       return ['id_token' => $token, 'access_token' => 'synthetic-access', 'token_type' => 'Bearer', 'expires_in' => 300];
     });
     $time = $this->createMock(TimeInterface::class);
     $time->method('getRequestTime')->willReturn(time());
+    $time->method('getCurrentTime')->willReturn(time());
     $request = Request::create('/oidc/login/university_entra');
     $request->setSession(new Session(new MockArraySessionStorage()));
     $requests = new RequestStack();
     $requests->push($request);
-    $realm = new EntraRealm(['client_id' => 'synthetic-client', 'config_url' => 'https://login.example.test/discovery'], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests);
+    $realm = new EntraRealm([
+      'client_id' => 'synthetic-client',
+      'config_url' => 'https://login.example.test/discovery',
+      'tenant_id' => $tenant,
+      'request_userinfo' => TRUE,
+    ], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $redirect = $this->createMock(Url::class);
     $redirect->method('setAbsolute')->willReturnSelf();
     $redirect->method('toString')->willReturn((new GeneratedUrl())->setGeneratedUrl('https://site.example.test/oidc/login-redirect'));
     $query = $realm->getLoginUrl('signed-state', $redirect)->getOption('query');
-    $header = $encode((string) json_encode(['alg' => 'RS256', 'kid' => 'test-key', 'typ' => 'JWT']));
-    $claims = $encode((string) json_encode([
-      'iss' => $failure === 'issuer' ? 'https://other.example.test/tenant/v2.0' : 'https://login.example.test/tenant/v2.0',
-      'aud' => $failure === 'audience' ? 'wrong-client' : 'synthetic-client',
-      'tid' => 'synthetic-tenant',
-      'sub' => 'synthetic-sub',
+    $header = $encode((string) json_encode(['alg' => $algorithm, 'kid' => 'test-key', 'typ' => 'JWT']));
+    $audience = in_array($failure, ['azp-missing', 'azp-wrong', 'azp-valid'], TRUE)
+      ? ['synthetic-client', 'other-client'] : 'synthetic-client';
+    $claim_values = [
+      'iss' => $failure === 'issuer-forged-discovery' ? 'https://other.example.test/v2.0' : ($failure === 'issuer' ? 'https://other.example.test/tenant/v2.0' : $issuer),
+      'aud' => $failure === 'audience' ? 'wrong-client' : $audience,
+      'tid' => $failure === 'tenant' ? 'wrong-tenant' : $tenant,
+      'sub' => $failure === 'sub' ? '' : 'synthetic-sub',
       'nonce' => $failure === 'nonce' ? 'wrong-nonce' : $query['nonce'],
       'exp' => time() + ($failure === 'expired' ? -120 : 300),
-      'groups' => ['synthetic-group'],
-    ]));
+      'groups' => $failure === 'groups' ? ['synthetic-group', 42] : ['synthetic-group'],
+    ];
+    if ($failure === 'missing-exp') {
+      unset($claim_values['exp']);
+    }
+    if ($failure === 'azp-wrong') {
+      $claim_values['azp'] = 'wrong-client';
+    }
+    if ($failure === 'azp-valid') {
+      $claim_values['azp'] = 'synthetic-client';
+    }
+    if ($failure === 'no-groups') {
+      unset($claim_values['groups']);
+    }
+    $claims = $encode((string) json_encode($claim_values));
     $payload = $header . '.' . $claims;
-    self::assertTrue(openssl_sign($payload, $signature, $key, OPENSSL_ALGO_SHA256));
+    self::assertTrue(openssl_sign($payload, $signature, $key, $algorithm === 'RS512' ? OPENSSL_ALGO_SHA512 : OPENSSL_ALGO_SHA256));
     if ($failure === 'signature') {
       $signature[0] = chr(ord($signature[0]) ^ 1);
     }
@@ -102,25 +204,54 @@ final class EntraRealmTest extends UnitTestCase {
       $failure_exception = $e;
     }
     self::assertInstanceOf(\RuntimeException::class, $failure_exception);
-    self::assertNotSame('ID-token validation is not yet implemented.', $failure_exception->getMessage());
-    if ($failure === 'nonce') {
-      self::assertSame('Invalid ID-token nonce.', $failure_exception->getMessage());
+    $expected = [
+      'nonce' => 'Invalid ID-token nonce.',
+      'signature' => 'JWS signature is invalid.',
+      'issuer' => "Validation of claim 'iss' failed.",
+      'audience' => "Validation of claim 'aud' failed.",
+      'expired' => "Validation of claim 'exp' failed.",
+      'valid' => 'ID-token validation is not yet implemented.',
+      'azp-valid' => 'ID-token validation is not yet implemented.',
+      'no-groups' => 'ID-token validation is not yet implemented.',
+      'algorithm' => 'Invalid ID-token algorithm.',
+      'missing-exp' => 'Invalid ID-token expiration.',
+      'tenant' => 'Invalid ID-token tenant.',
+      'issuer-forged-discovery' => 'Invalid ID-token tenant.',
+      'sub' => 'Invalid ID-token subject.',
+      'azp-missing' => 'Invalid ID-token authorized party.',
+      'azp-wrong' => 'Invalid ID-token authorized party.',
+      'groups' => 'Invalid ID-token groups.',
+    ];
+    self::assertSame($expected[$failure], $failure_exception->getMessage());
+    if (in_array($failure, ['signature', 'issuer', 'audience', 'expired'], TRUE)) {
+      self::assertInstanceOf(ValidationException::class, $failure_exception);
     }
   }
 
   /**
-   * Provides independent nonce and signature failures.
+   * Provides signed-token validation and control cases.
    *
    * @return array<string, array{string}>
    *   Failure cases.
    */
-  public static function invalidSignedTokenCases(): array {
+  public static function signedTokenCases(): array {
     return [
       'nonce' => ['nonce'],
       'signature' => ['signature'],
       'issuer' => ['issuer'],
       'audience' => ['audience'],
       'expired' => ['expired'],
+      'valid' => ['valid'],
+      'azp-valid' => ['azp-valid'],
+      'no-groups' => ['no-groups'],
+      'algorithm' => ['algorithm'],
+      'missing-exp' => ['missing-exp'],
+      'tenant' => ['tenant'],
+      'issuer-forged-discovery' => ['issuer-forged-discovery'],
+      'sub' => ['sub'],
+      'azp-missing' => ['azp-missing'],
+      'azp-wrong' => ['azp-wrong'],
+      'groups' => ['groups'],
     ];
   }
 
@@ -151,11 +282,12 @@ final class EntraRealmTest extends UnitTestCase {
     });
     $time = $this->createMock(TimeInterface::class);
     $time->method('getRequestTime')->willReturn(1_800_000_000);
+    $time->method('getCurrentTime')->willReturn(1_800_000_000);
     $request = Request::create('/oidc/login/university_entra');
     $request->setSession(new Session(new MockArraySessionStorage()));
     $requests = new RequestStack();
     $requests->push($request);
-    $realm = new EntraRealm(['client_id' => 'synthetic-client', 'config_url' => 'https://login.example.test/discovery'], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests);
+    $realm = new EntraRealm(['client_id' => 'synthetic-client', 'config_url' => 'https://login.example.test/discovery'], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $redirect = $this->createMock(Url::class);
     $redirect->method('setAbsolute')->willReturnSelf();
     $redirect->method('toString')->willReturn((new GeneratedUrl())->setGeneratedUrl('https://site.example.test/oidc/login-redirect'));
@@ -195,12 +327,13 @@ final class EntraRealmTest extends UnitTestCase {
     $http = $this->createMock(JsonHttpClientInterface::class);
     $http->expects($this->never())->method('post');
     $time = $this->createMock(TimeInterface::class);
-    $time->method('getRequestTime')->willReturnOnConsecutiveCalls(1000, 1301);
+    $time->method('getRequestTime')->willReturn(1000);
+    $time->method('getCurrentTime')->willReturnOnConsecutiveCalls(1000, 1301);
     $request = Request::create('/oidc/login/university_entra');
     $request->setSession(new Session(new MockArraySessionStorage()));
     $requests = new RequestStack();
     $requests->push($request);
-    $realm = new EntraRealm(['client_id' => 'synthetic-client', 'config_url' => 'https://login.example.test/discovery'], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests);
+    $realm = new EntraRealm(['client_id' => 'synthetic-client', 'config_url' => 'https://login.example.test/discovery'], 'university_entra', [], $factory, $http, $time, $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $redirect = $this->createMock(Url::class);
     $redirect->method('setAbsolute')->willReturnSelf();
     $redirect->method('toString')->willReturn((new GeneratedUrl())->setGeneratedUrl('https://site.example.test/oidc/login-redirect'));
@@ -221,7 +354,7 @@ final class EntraRealmTest extends UnitTestCase {
     $http->expects($this->never())->method('get');
     $requests = new RequestStack();
     $requests->push(Request::create('/oidc/login/university_entra'));
-    $realm = new EntraRealm([], 'university_entra', [], $factory, $http, $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, $requests);
+    $realm = new EntraRealm([], 'university_entra', [], $factory, $http, $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $this->expectException(\RuntimeException::class);
     $realm->getLoginUrl('synthetic-state', $this->createMock(Url::class));
   }
@@ -247,7 +380,7 @@ final class EntraRealmTest extends UnitTestCase {
       'client_id' => 'synthetic-client',
       'config_url' => 'https://login.example.test/discovery',
       'scopes' => ['openid', 'profile', 'email'],
-    ], 'university_entra', [], $factory, $this->createMock(JsonHttpClientInterface::class), $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, $requests);
+    ], 'university_entra', [], $factory, $this->createMock(JsonHttpClientInterface::class), $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
     $redirect = $this->createMock(Url::class);
     $redirect->method('setAbsolute')->willReturnSelf();
     $redirect->method('toString')->willReturn((new GeneratedUrl())->setGeneratedUrl('https://site.example.test/oidc/login-redirect'));
@@ -281,10 +414,28 @@ final class EntraRealmTest extends UnitTestCase {
     $request->setSession(new Session(new MockArraySessionStorage()));
     $requests = new RequestStack();
     $requests->push($request);
-    $realm = new EntraRealm([], 'university_entra', [], $factory, $http, $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, $requests);
+    $realm = new EntraRealm([], 'university_entra', [], $factory, $http, $this->createMock(TimeInterface::class), $this->createMock(LoggerInterface::class), $entities, $requests, $this->makeLock(), $this->makeUsed());
 
     $this->expectException(\RuntimeException::class);
     $realm->getJsonWebTokensForLogin('unmatched-state', 'synthetic-code');
+  }
+
+  /**
+   * Creates a cooperative test lock.
+   */
+  private function makeLock(): LockBackendInterface {
+    $lock = $this->createMock(LockBackendInterface::class);
+    $lock->method('acquire')->willReturn(TRUE);
+    return $lock;
+  }
+
+  /**
+   * Creates a test store that accepts a consumed marker.
+   */
+  private function makeUsed(): KeyValueStoreExpirableInterface {
+    $store = $this->createMock(KeyValueStoreExpirableInterface::class);
+    $store->method('setWithExpireIfNotExists')->willReturn(TRUE);
+    return $store;
   }
 
 }
