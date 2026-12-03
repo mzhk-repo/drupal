@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Close staging bring-up with deferred timing evidence
+
+- **Context:** The owner accepted responsibility for disk capacity and requested closure of task 1.7.
+- **Change:** Close 1.7 and require per-service deployment timing and recorded AC-01 evidence during the staging drill in 5.9.
+- **Verification:** Cross-check the decision against the staging audit and the existing 5.9 acceptance criterion; no services or data were changed.
+- **Risks:** The initial full-stack deployment timing was not recorded, and disk sufficiency was not measured against an actual D7 dump. The later drill cannot establish the initial deployment time.
+- **Rollback:** Reopen 1.7 and revert the associated roadmap and context updates and this entry.
+
+## 2026-12-03 — Audit staging acceptance (P1.7, partial)
+
+- **Context:** Audit the staging acceptance criteria and global DoD without restarting services or changing data.
+- **Change:** Document staging stack variable names in `.env.example` and record the outstanding acceptance evidence.
+- **Verification:** All four current tasks were 1/1 healthy with successful recent healthchecks; HTTPS returned 200 with an absolute HTTPS URL, config status was clean, and MariaDB and PHP exposed no published ports. `/srv/drupal` had 363435380736 bytes available. Yamllint on the stack, Hadolint on the Dockerfile and Gitleaks on Git history passed. Cloudflare settings were confirmed by the owner. Earlier evidence records cron task creation to running in 74 seconds, not the initial full-stack deployment timing. The user expects the initial D7 sample to contain only a few news items.
+- **Risks:** The initial deployment-to-healthy time for all services is not established; the D7 sample dump size and required margin are unknown, so disk sufficiency cannot yet be established. The full working-tree Gitleaks scan was interrupted; task 1.7 remains open.
+- **Rollback:** Revert this entry, the associated context update and variable names in `.env.example`.
+
 ## 2026-12-03 — Deploy Coffee security update and PHP assertions
 
 - **Context:** Coffee 2.0.1 is affected by SA-CONTRIB-2026-357; staging enabled PHP assertions.

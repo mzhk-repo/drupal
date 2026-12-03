@@ -231,7 +231,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     gitleaks detect --source .
     ```
 
-### [ ] Задача 1.7: Ручний staging bring-up `drupal-stg` за Cloudflare Tunnel → Traefik (Walking Skeleton)
+### [x] Задача 1.7: Ручний staging bring-up `drupal-stg` за Cloudflare Tunnel → Traefik (Walking Skeleton)
 
 - **Ціль:** Drupal Core зі стандартним профілем і вибірковими компонентами CMS доступний за реальним HTTPS-доменом staging через повний ланцюжок Cloudflare Tunnel → Traefik → Swarm → Nginx → PHP; це майданчик для PoC (1.8), міграційної репетиції (3.11) і всіх наступних перевірок.
 - **Залежності:** 1.6
@@ -248,6 +248,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     - Усі 4 сервіси `healthy` ≤ 3 хв від `docker stack deploy` (чорновий AC-01; `cron` — після кроку 5).
     - `https://site.pinokew.buzz/` → `200`; `mariadb` і `php` не публікують портів.
     - Згенеровані Drupal абсолютні URL — `https://`; вимога `trustedIPs` задокументована.
+- **Рішення власника:** задачу закрито з перенесенням підтвердження часу готовності до 5.9: час першого запуску всіх сервісів не зафіксовано. За достатність дискового простору для дампу і запасу відповідає адміністратор; розмір початкової вибірки ще не виміряно.
 - **Перевірка (Validation):**
 
     ```bash
@@ -1112,7 +1113,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Ручний staging із 1.7 переведено на оркестратор і версійовані секрети; деплой, відкат, блокування й Cloudflare-налаштування відпрацьовані на реальному Swarm.
 - **Залежності:** 5.7, 5.8
 - **Кроки реалізації:**
-    1. Підготувати host: `SERVER_ENV=development` у `/etc/environment`, age-ключ хоста; запустити оркестратор вручну (без CI) із plaintext-env у `/dev/shm` (права `600`); тимчасові ручні секрети з 1.7 замінити версійованими `_v<hash16>` і видалити; виміряти час до `healthy` усіх 4 сервісів.
+    1. Підготувати host: `SERVER_ENV=development` у `/etc/environment`, age-ключ хоста; запустити оркестратор вручну (без CI) із plaintext-env у `/dev/shm` (права `600`); тимчасові ручні секрети з 1.7 замінити версійованими `_v<hash16>` і видалити; зафіксувати час початку деплою, час переходу кожного з 4 сервісів у `healthy` і тривалість до готовності всіх сервісів; для `cron` окремо зафіксувати час його ввімкнення після `drush deploy`. Зіставити виміри з AC-01 і зберегти докази: це відкладена перевірка з 1.7, а не доказ часу первинного запуску.
     2. Drill: другий реліз зі зміною схеми (`updatedb`); паралельний запуск (відхилення lock); штучні збої на кроках 7, 9, 10 → автовідкат; ручний `rollback-drupal.sh`; ротація секрету (новий `_v<hash16>` → реліз виконується навіть за тим самим тегом образу); повторний реліз без змін → `exit 0`.
     3. Перевірити зовнішні вимоги: `forwardedHeaders.trustedIPs` для `cloudflared` (Entra-колбек працює, `https` в абсолютних URL), у Cloudflare для хоста — без «Cache Everything», Rocket Loader і Always Online вимкнені, Bypass Cache для `SESS*`/`SSESS*`; `503` у режимі `maintenance` перевіряється напряму на Nginx.
     4. Ручний сценарій SSO (AC-03): адмін-група → `administrator`, вилучення → відкликання; чужий tenant → відмова.
