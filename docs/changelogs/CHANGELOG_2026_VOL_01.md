@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-04 — Reconcile Phase 1 gate checks
+
+- **Context:** The owner identified the staging configuration differences as administrator changes and requested a minimal completion of the Phase 1 checks without rebuilding production images.
+- **Change:** Export staging configuration with Drush, copy the two changed exports into sync, exempt only exported YAML from Yamllint line length, and run Hadolint and PHPCS pre-commit hooks in existing Docker images. Document the development image and the remaining staging gate.
+- **Verification:** All five pre-commit hooks passed; Yamllint checks confirmed long exported lines are allowed while trailing whitespace and long lines elsewhere are rejected. All 292 repository sync YAML files matched the Drush export byte-for-byte; Drupal StorageComparer reported no differences between that export and the active database. Gitleaks found no leaks in sync, and the two exported files did not contain the local environment values or mounted PHP secret values checked.
+- **Risks:** The running immutable staging PHP image still contains the previous sync directory, so its ordinary `drush config:status` remains different. The Phase 1 gate remains pending until a separately approved image update and a clean live status. The owner retains the existing OIDC risk acceptance; no staging service was restarted.
+- **Rollback:** Revert the hook and documentation changes; restore the previous exported files only after reviewing the operator's Drupal changes. Preserve live configuration and secrets.
+
 ## 2026-12-04 — Audit Phase 1 gate and staging configs
 
 - **Context:** The owner accepted task 1.8 and requested a final Phase 1 audit before Phase 2.

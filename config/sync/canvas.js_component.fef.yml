@@ -1,0 +1,30 @@
+uuid: 9d931be9-55d6-4127-8086-b8f9c936b9b6
+langcode: uk
+status: false
+dependencies: {  }
+machineName: fef
+name: fef
+required: {  }
+props: {  }
+slots: {  }
+js:
+  original: |
+    // See https://project.pages.drupalcode.org/canvas/ for documentation on how to build a code component
+
+    const Component = ({
+      text = "fef",
+    }) => {
+      return (
+        <div className="text-3xl">
+          {text}
+        </div>
+      );
+    };
+
+    export default Component;
+  compiled: ''
+css:
+  original: ''
+  compiled: ''
+translatableStrings: {  }
+dataDependencies: {  }

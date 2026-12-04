@@ -9,7 +9,9 @@ repos:
         always_run: true
       - id: hadolint
         name: Hadolint
-        entry: hadolint
+        entry: >-
+          sh -c 'exec docker run --rm --network none -v "$PWD:/work:ro" -w /work
+          --entrypoint /bin/hadolint hadolint/hadolint:v2.12.0-alpine "$@"' --
         language: system
         types: [dockerfile]
       - id: shellcheck
@@ -25,6 +27,10 @@ repos:
         exclude: ^web/sites/(default/default\.services\.yml|development\.services\.yml)$
       - id: phpcs
         name: PHPCS
-        entry: vendor/bin/phpcs
+        entry: >-
+          sh -c 'exec docker run --rm --network none -v "$PWD:/work:ro" -w /work
+          --entrypoint sh drupal-php-dev:quality -c '\''cmp -s /work/composer.lock /var/www/html/composer.lock ||
+          { echo "php-dev image composer.lock is stale" >&2; exit 1; };
+          exec /var/www/html/vendor/bin/phpcs "$@"'\'' -- "$@"' --
         language: system
         files: ^web/modules/custom/.*\.(php|module|inc|install|test|profile|theme)$
