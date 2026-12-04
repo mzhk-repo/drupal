@@ -27,7 +27,6 @@ services:
     environment:
       ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
       ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
-      DRUPAL_ENV: local
       DRUPAL_OIDC_POC: ${DRUPAL_OIDC_POC:-}
     user: "${LOCAL_UID:?Run scripts/dev-init.sh}:${LOCAL_GID:?Run scripts/dev-init.sh}"
     secrets: [drupal_db_password, drupal_hash_salt]

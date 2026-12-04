@@ -51,8 +51,11 @@ services:
   php:
     image: ${DRUPAL_PHP_IMAGE:?Set DRUPAL_PHP_IMAGE}
     environment:
-      DRUPAL_TRUSTED_HOST: ${STAGING_HOST:?Set STAGING_HOST}
-      DRUPAL_TRUSTED_PROXIES: ${STG_INGRESS_CIDR:?Set STG_INGRESS_CIDR},${TUNNEL_NET_CIDR:?Set TUNNEL_NET_CIDR}
+      DRUPAL_TRUSTED_HOST: ${SITE_DOMAIN:?Set SITE_DOMAIN}
+      DRUPAL_TRUSTED_PROXIES: ${DRUPAL_INGRESS_CIDR:?Set DRUPAL_INGRESS_CIDR},${TUNNEL_NET_CIDR:?Set TUNNEL_NET_CIDR}
+      DRUPAL_OIDC_POC: ${DRUPAL_OIDC_POC:-}
+      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
     configs:
       - source: drupal_settings
         target: /var/www/html/web/sites/default/settings.php
@@ -64,6 +67,11 @@ services:
         mode: 0400
       - source: drupal_hash_salt
         target: drupal_hash_salt
+        uid: '82'
+        gid: '82'
+        mode: 0400
+      - source: entra_client_secret
+        target: entra_client_secret
         uid: '82'
         gid: '82'
         mode: 0400
@@ -93,7 +101,7 @@ services:
   nginx:
     image: ${DRUPAL_NGINX_IMAGE:?Set DRUPAL_NGINX_IMAGE}
     environment:
-      NGX_PROXY_CIDR: ${STG_INGRESS_CIDR:?Set STG_INGRESS_CIDR}
+      NGX_PROXY_CIDR: ${DRUPAL_INGRESS_CIDR:?Set DRUPAL_INGRESS_CIDR}
       NGX_TUNNEL_CIDR: ${TUNNEL_NET_CIDR:?Set TUNNEL_NET_CIDR}
     configs:
       - source: nginx_template
@@ -107,7 +115,7 @@ services:
       retries: 12
     networks: [internal, ingress]
     deploy:
-      replicas: ${STG_NGINX_REPLICAS:?Set STG_NGINX_REPLICAS}
+      replicas: ${DRUPAL_NGINX_REPLICAS:?Set DRUPAL_NGINX_REPLICAS}
       placement:
         constraints: [node.labels.drupal == primary]
       resources:
@@ -117,17 +125,19 @@ services:
         failure_action: pause
       labels:
         - traefik.enable=true
-        - traefik.swarm.network=${STG_INGRESS_NETWORK:-drupal-net}
-        - traefik.http.routers.drupal-stg.rule=Host(`${STAGING_HOST:?Set STAGING_HOST}`)
-        - traefik.http.routers.drupal-stg.entrypoints=web
-        - traefik.http.routers.drupal-stg.service=drupal-stg
-        - traefik.http.services.drupal-stg.loadbalancer.server.port=8080
+        - traefik.swarm.network=${DRUPAL_INGRESS_NETWORK:-drupal-net}
+        - traefik.http.routers.drupal.rule=Host(`${SITE_DOMAIN:?Set SITE_DOMAIN}`)
+        - traefik.http.routers.drupal.entrypoints=web
+        - traefik.http.routers.drupal.service=drupal
+        - traefik.http.services.drupal.loadbalancer.server.port=8080
 
   cron:
     image: ${DRUPAL_PHP_IMAGE:?Set DRUPAL_PHP_IMAGE}
     environment:
-      DRUPAL_TRUSTED_HOST: ${STAGING_HOST:?Set STAGING_HOST}
-      DRUPAL_TRUSTED_PROXIES: ${STG_INGRESS_CIDR:?Set STG_INGRESS_CIDR},${TUNNEL_NET_CIDR:?Set TUNNEL_NET_CIDR}
+      DRUPAL_TRUSTED_HOST: ${SITE_DOMAIN:?Set SITE_DOMAIN}
+      DRUPAL_TRUSTED_PROXIES: ${DRUPAL_INGRESS_CIDR:?Set DRUPAL_INGRESS_CIDR},${TUNNEL_NET_CIDR:?Set TUNNEL_NET_CIDR}
+      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
     configs:
       - source: drupal_settings
         target: /var/www/html/web/sites/default/settings.php
@@ -160,7 +170,7 @@ services:
       retries: 3
     networks: [internal]
     deploy:
-      replicas: ${STG_CRON_REPLICAS:?Set STG_CRON_REPLICAS}
+      replicas: ${DRUPAL_CRON_REPLICAS:?Set DRUPAL_CRON_REPLICAS}
       placement:
         constraints: [node.labels.drupal == primary]
       resources:
@@ -174,14 +184,14 @@ networks:
     driver: overlay
   ingress:
     external: true
-    name: ${STG_INGRESS_NETWORK:-drupal-net}
+    name: ${DRUPAL_INGRESS_NETWORK:-drupal-net}
 
 configs:
   drupal_settings:
-    name: drupal-stg-settings-${STG_CONFIG_REV:?Set STG_CONFIG_REV}
+    name: drupal-settings-${DRUPAL_CONFIG_REV:?Set DRUPAL_CONFIG_REV}
     file: ./docker/drupal/settings.php
   nginx_template:
-    name: drupal-stg-nginx-${STG_CONFIG_REV:?Set STG_CONFIG_REV}
+    name: drupal-nginx-${DRUPAL_CONFIG_REV:?Set DRUPAL_CONFIG_REV}
     file: ./docker/nginx/templates/default.conf.template
   mariadb_config:
     file: ./docker/mariadb/my.cnf
@@ -191,13 +201,16 @@ configs:
 secrets:
   mariadb_root_password:
     external: true
-    name: ${STG_MARIADB_ROOT_SECRET:?Set STG_MARIADB_ROOT_SECRET}
+    name: ${MARIADB_ROOT_SECRET_NAME:?Set MARIADB_ROOT_SECRET_NAME}
   drupal_db_password:
     external: true
-    name: ${STG_DRUPAL_DB_SECRET:?Set STG_DRUPAL_DB_SECRET}
+    name: ${DRUPAL_DB_SECRET_NAME:?Set DRUPAL_DB_SECRET_NAME}
   drupal_db_backup_password:
     external: true
-    name: ${STG_DRUPAL_BACKUP_SECRET:?Set STG_DRUPAL_BACKUP_SECRET}
+    name: ${DRUPAL_BACKUP_SECRET_NAME:?Set DRUPAL_BACKUP_SECRET_NAME}
   drupal_hash_salt:
     external: true
-    name: ${STG_DRUPAL_SALT_SECRET:?Set STG_DRUPAL_SALT_SECRET}
+    name: ${DRUPAL_SALT_SECRET_NAME:?Set DRUPAL_SALT_SECRET_NAME}
+  entra_client_secret:
+    external: true
+    name: ${ENTRA_CLIENT_SECRET_NAME:?Set ENTRA_CLIENT_SECRET_NAME}

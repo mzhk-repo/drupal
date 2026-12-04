@@ -14,7 +14,7 @@
 | ----- | ----- | ----- | 
 | Q1 | Які мови підтримуються для нових сторінок порталу? | `uk` (основна) + `en` для нових статичних сторінок і меню |
 | Q2 | Обсяг архіву D7 (кількість новин, ГБ файлів) і як ETL отримує доступ до БД D7? PRD описує файли (`rsync`), але не джерело БД | ≤ 10 000 новин (майже 7 000), ≤ 20 ГБ файлів; дамп БД D7 імпортується в тимчасову схему `d7_source` тієї ж MariaDB на час міграції й видаляється після cut-over |
-| Q3 | Чи є staging-середовище? PRD згадує dev/staging, але не описує їх | dev/stage — один окремий Swarm-стек `drupal-stg`, дзеркальний до production за топологією, образами та способом деплою, з окремими доменами, секретами й даними |
+| Q3 | Чи є staging-середовище? PRD згадує dev/staging, але не описує їх | dev/stage і production використовують однакові назви `drupal`, мереж, змінних, секретів, маніфестів та конфігурацій; відрізняються значення змінних і дані. Однакові назви потребують окремих Swarm-кластерів. Наявний staging `drupal-stg` потребує окремої міграції. |
 | Q4 | Очікуване навантаження та SLA? | ≤ 50 000 переглядів/добу, ≤ 200 одночасних відвідувачів у пік, \~95% анонімного трафіку; доступність 99,5%/міс., RPO 24 год, RTO 4 год |
 | Q5 | Чи потрібні SMTP і форми зворотного зв'язку на запуску? | ні: форми з email-розсилкою та системні листи Drupal поза MVP; контакти — статичні сторінки; аварійне відновлення `uid=1` — через `drush uli`; email-сповіщення Update Manager вимкнені (замінені `composer audit` у CI) |
 | Q6 | Як саме реалізується парсинг ресурсів OpenCloud на сторінках сайту — клієнтським JS у браузері чи PHP-бекендом Drupal? | PHP-бекенд Drupal формує з багаторівневої структури публічного посилання OpenCloud без пароля збережений HTML; розробник визначає типи, поля, правила зіставлення та за потреби розклад, редактор обирає тип і джерело та запускає ручне оновлення; файли відкриваються безпосередньо з OpenCloud; при збої зберігається останній успішний результат і редактор бачить помилку |
@@ -29,7 +29,7 @@
 | R4 | Бюджет пам'яті: верхні межі лімітів (3G + 3G + 1G + 256M ≈ 7,3 ГБ) залишають <1 ГБ під ОС на ноді 8 ГБ; `max_children = 12` × `memory_limit = 384M` теоретично перевищує ліміт `php` | OOM-killer на піку навантаження | Базовий профіль — нижні межі: `mariadb` 2,5G (`innodb_buffer_pool_size = 1.5G`), `php` 2,5G, `cron` 512M, `nginx` 256M (разом ≈ 5,75 ГБ). Виміряти середній RSS процесу FPM на навантажувальному тесті (AC-13): при >150 МБ знизити `max_children` до 8–10 | 
 | R5 | Якість міграції: медіа-токени D7, файли поза `file_managed` (IMCE), невідоме джерело БД, ризик петель редиректів між `site.edu.ua` і `old.site.edu.ua` | Биті картинки й посилання в архіві; нескінченні редиректи для мігрованих новин | PoC на вибірці з 100 новин до повного запуску; збереження `public://` 1:1; аудит некерованих файлів і звіти в `/srv/drupal/migration/reports/`; автоматична перевірка відсутності redirect loops між новим і старим сайтом (AC-04, AC-05) | 
 | R6 | Canvas + багатомовність/`hreflang` не перевірені; `LegacyFallbackSubscriber` легко зламати пріоритетом або кешуванням | Некоректні мовні версії; нова сторінка перекрита старим сайтом | PoC перекладу сторінки в Canvas до масового наповнення `[PRD §7.1]`; fallback — звичайні сторінки Drupal. Для підписника — PHPUnit Kernel-тести на пріоритет вище HTML-підписників ядра та `Cache-Control: no-store, max-age=0` (AC-06) | 
-| R7 | Некоректна конфігурація `reverse_proxy` за ланцюжком Traefik → Nginx → PHP-FPM | Drupal бачить `http://` замість `https://`, що ламає OIDC (`redirect_uri_mismatch`) та генерацію `canonical` | На staging довіряти лише CIDR окремих ingress і tunnel overlay у Nginx і Drupal; Nginx передає Drupal початкову адресу Traefik (AC-02) |
+| R7 | Некоректна конфігурація `reverse_proxy` за ланцюжком Traefik → Nginx → PHP-FPM | Drupal бачить `http://` замість `https://`, що ламає OIDC (`redirect_uri_mismatch`) та генерацію `canonical` | У кожному середовищі довіряти лише CIDR окремих ingress і tunnel overlay у Nginx і Drupal; Nginx передає Drupal початкову адресу Traefik (AC-02) |
 
 ### 0.3 Затверджений тулчейн розробки та контролю якості
 
@@ -118,7 +118,7 @@
 
 **F1. Читання новини (анонім).** 1) `GET /news/...` → Traefik (TLS) → Nginx → PHP. 2) Nginx не виконує microcache; Drupal не звертається до таблиці `redirect`. 3) При cache hit Internal Page Cache віддає HTML; при miss — рендер із записом у кеш (cache tags/contexts). 4) Статику й зображення віддає Nginx без PHP (`expires max`, `sendfile on`).
 
-**F2. Вхід співробітника (SSO).** 1) Клік «Увійти» → редирект на single-tenant endpoint Microsoft Entra ID (Authorization Code Flow, `state`, `nonce`, PKCE S256 за результатами PoC R2; scopes `openid profile email`, без `offline_access`). 2) Drupal обмінює code на токени (через `internal-drupal` HTTPS, із `client_secret` зі Swarm Secret), валідує підпис, `iss`/`aud`/tenant, `nonce`. 3) Пошук у `authmap` за незмінним `sub`; якщо немає — JIT-створення користувача з роллю `authenticated user` без ризику email account takeover (заборона автоматичного прив'язування до локального `uid=1` чи чужого акаунта лише за непідтвердженим email). 4) Хук читає клейм `groups` (`SecurityGroup`) з **ID token (`user_data`)**: якщо є GUID адмін-групи — видається роль `administrator`; якщо користувача вилучено з групи — роль `administrator` автоматично відкликається. 5) `uid=1` входить виключно локально.
+**F2. Вхід співробітника (SSO).** 1) Клік «Увійти» → редирект на single-tenant endpoint Microsoft Entra ID (Authorization Code Flow, `state`, `nonce`, PKCE S256 за результатами PoC R2; scopes `openid profile email`, без `offline_access`). 2) Drupal обмінює code на токени (через `drupal_internal` HTTPS, із `client_secret` зі Swarm Secret), валідує підпис, `iss`/`aud`/tenant, `nonce`. 3) Пошук у `authmap` за незмінним `sub`; якщо немає — JIT-створення користувача з роллю `authenticated user` без ризику email account takeover (заборона автоматичного прив'язування до локального `uid=1` чи чужого акаунта лише за непідтвердженим email). 4) Хук читає клейм `groups` (`SecurityGroup`) з **ID token (`user_data`)**: якщо є GUID адмін-групи — видається роль `administrator`; якщо користувача вилучено з групи — роль `administrator` автоматично відкликається. 5) `uid=1` входить виключно локально.
 
 **F3. Публікація новини.** 1) Редактор створює новину (поля — §4.1). 2) Додає зображення/документи через Media Library (ліміт завантаження до 25 МБ). 3) Pathauto формує `/news/YYYY-MM-DD/slug`. 4) Публікація інвалідує cache tags; новина одразу видима анонімам.
 
@@ -257,8 +257,8 @@ flowchart LR
     P -->|"3306"| D[("MariaDB 11.4")]
     C["cron: drush core:cron"] -->|"3306"| D
   end
-  T -->|"proxy-net"| N
-  P -->|"OIDC, HTTPS (internal-drupal)"| E["Microsoft Entra ID (single-tenant)"]
+  T -->|"drupal-net"| N
+  P -->|"OIDC, HTTPS (drupal_internal)"| E["Microsoft Entra ID (single-tenant)"]
   U -->|"302 з /doc/mid (no-store)"| O["OpenCloud PosixFS"]
   N -.->|"302 старі файли"| OLD["old.site.edu.ua, D7 read-only + 301 новин"]
   P -.->|"302 старі сторінки (404-fallback)"| OLD
@@ -368,7 +368,7 @@ erDiagram
 | ----- | ----- | 
 | **Microsoft Entra ID (OIDC)** | **Single-tenant** endpoint (`https://login.microsoftonline.com/<tenant-id>/v2.0`, не `/common`). Функціональний контракт перевіряється в PoC (Фаза 1, R2): Authorization Code Flow, `state`, `nonce`, валідація підпису/issuer/audience/tenant, PKCE S256 (якщо підтримується стабільним модулем із SA), JIT-провізіонінг за `sub`, `client_secret` із `/run/secrets/entra_client_secret`, аварійний локальний `uid=1`. Scopes: `openid profile email` (без `offline_access`). Token Configuration: **`Security groups`** (`groupMembershipClaims: "SecurityGroup"`). Клейм `groups` читається з **ID token (`user_data`)**, а не з `/userinfo` | 
 | **OpenCloud** | Публічне посилання `https://<opencloud-host>/s/<token>`; Drupal зберігає лише URL. На порталі — CSP allowlist (`connect-src`, `frame-src`, `img-src`, `object-src`) для точного домену OpenCloud без wildcard; на OpenCloud — `Access-Control-Allow-Origin` і `frame-ancestors` лише для домену порталу `[PRD §6.2]`. Застереження: публічне посилання OpenCloud не захищає конфіденційні документи після поширення токена | 
-| **Traefik → Nginx → PHP** | На staging Traefik маршрутизує за `Host` на порт 8080 Nginx через окрему ingress overlay; TLS завершується на Cloudflare. Nginx довіряє CIDR ingress і tunnel overlay, відновлює IP для логів і передає Drupal початкову адресу Traefik через FastCGI. `settings.php` довіряє тим самим CIDR для `X-Forwarded-For`, `X-Forwarded-Proto` і `X-Forwarded-Port`; CIDR визначаються з фактичних мереж при деплої. Production-топологію потрібно окремо підтвердити. |
+| **Traefik → Nginx → PHP** | В обох середовищах Traefik маршрутизує за `Host` на порт 8080 Nginx через окрему ingress overlay; TLS завершується на Cloudflare. Nginx довіряє CIDR ingress і tunnel overlay, відновлює IP для логів і передає Drupal початкову адресу Traefik через FastCGI. `settings.php` довіряє тим самим CIDR для `X-Forwarded-For`, `X-Forwarded-Proto` і `X-Forwarded-Port`; CIDR визначаються з фактичних мереж кожного середовища при деплої. |
 | **`old.site.edu.ua`** | Лише HTTP-методи `GET` і `HEAD`; маршрути логіну й адміністрування заблоковані; **заборонено ставити `Disallow: /` у `robots.txt`**; примусовий заголовок `X-Robots-Tag: noindex, follow`; налаштовані `301`-редиректи для мігрованих новин на нові канонічні URL `/news/YYYY-MM-DD/slug` на `site.edu.ua` `[PRD §7.3]` | 
 | **Зовнішній бекап** | Зовнішні скрипти університету виконують pull `/srv/drupal/backups/borg/`; запису в стек не мають | 
 
@@ -395,9 +395,9 @@ erDiagram
 
 * **Авторизація:** RBAC Drupal. `administrator` ← група Entra (`SecurityGroup` з ID token, двостороння синхронізація: видача і відкликання); редактори, модератори, автори — вручну; матриця прав — у `config/sync`, без прав `administer *` для редакторів.
 
-* **Сесії й cookies:** сесії в MariaDB, cookies `Secure`, `HttpOnly`, `SameSite=Lax`; обов'язково налаштовані `trusted_host_patterns` і `reverse_proxy_addresses` (CIDR `internal-drupal`).
+* **Сесії й cookies:** сесії в MariaDB, cookies `Secure`, `HttpOnly`, `SameSite=Lax`; обов'язково налаштовані `trusted_host_patterns` і `reverse_proxy_addresses` (CIDR ingress і tunnel overlay).
 
-* **Мережа:** `mariadb` без опублікованих портів і поза `proxy-net`; `php` і `cron` не підключені до `proxy-net`; `internal-drupal` без `internal: true` (вихідний HTTPS для Entra ID та OpenCloud) `[PRD §2.5]`.
+* **Мережа:** `mariadb` без опублікованих портів і поза `drupal-net`; `php` і `cron` не підключені до `drupal-net`; `drupal_internal` без `internal: true` (вихідний HTTPS для Entra ID та OpenCloud) `[PRD §2.5]`.
 
 * **Nginx (збалансований deny-list на базі перевіреного шаблону Drupal):**
 
@@ -431,7 +431,7 @@ erDiagram
 
 * Зашифровані env-файли зберігаються в Git через **SOPS + age** (ключ `age` у Git не потрапляє); під час деплою через `shared-ci-cd.yml` виконується розшифрування та авторотація версійних Swarm Secrets (`<secret_name>_vN`).
 
-* Нечутливі параметри (домени, хост OpenCloud, Tenant ID, GUID адмін-групи, CIDR `internal-drupal`) — змінні середовища стеку.
+* Нечутливі параметри (домени, хост OpenCloud, Tenant ID, GUID адмін-групи, CIDR `drupal_internal`) — змінні середовища стеку.
 
 * Секрети не експортуються в `config/sync`.
 
@@ -457,7 +457,7 @@ erDiagram
 | Перезапуск | `condition: any`, `delay: 5s` (без `max_attempts`) | 
 | Оновлення | `parallelism: 1`, `order: stop-first`, `failure_action: rollback`, `delay: 10s` | 
 | Healthchecks | `mariadb`: `healthcheck.sh --connect --innodb_initialized`; `php`: FastCGI `/ping` на порту 9000; `nginx`: `GET /healthz` (`200 OK` без PHP); `cron`: перевірка, що `/tmp/cron_ok` оновлено не пізніше 40 хв тому | 
-| Мережі | `proxy-net` (`external: true`, лише `nginx`) та `internal-drupal` (без `internal: true`); staging використовує окрему ingress overlay між Traefik і Nginx, а `tunnel-net` — лише між cloudflared і Traefik |
+| Мережі | В обох середовищах однакові назви: зовнішня `drupal-net` для Nginx і Traefik, внутрішня мережа стеку `drupal_internal` без `internal: true`, `tunnel-net` між cloudflared і Traefik; кластери та значення CIDR окремі. Наявний staging ingress `drupal-stg-ingress` ще не мігровано. |
 | Томи (bind mounts) | `/srv/drupal/data/{mariadb,public,private}`, `/srv/drupal/migration/{source,reports}`, `/srv/drupal/backups/{db,borg}`; `php` і `cron` працюють під одним непривілейованим UID/GID (`www-data`) | 
 
 **Пайплайн CI/CD (`shared-ci-cd.yml`) та послідовна 10-крокова процедура деплою (R3)**
@@ -494,7 +494,7 @@ erDiagram
 
 3. **Узгоджений відкат (Rollback):** при збої на кроках 5–8 скрипт (або оператор за `RUNBOOK.md`) повертає попередню пару образів `nginx` + `php`, відновлює передрелізний дамп БД (якщо встигли запуститися міграції схеми `updatedb`) і постійні файли (якщо реліз їх модифікував), після чого відновлює `cron` і знімає `503`.
 
-**Середовища:** dev/stage (`development`, окремий Swarm-стек `drupal-stg`) → production. Локальний `docker compose` — інструмент розробки, не окреме серверне середовище. Конфігурація рухається через `drush config:export → Git → production`.
+**Середовища:** dev/stage (`development`) → production: спільний маніфест і назва стеку `drupal` у різних Swarm-кластерах, з різними значеннями змінних, секретів і даними. Існуючий staging `drupal-stg` ще не мігровано. Локальний `docker compose` — інструмент розробки. Конфігурація рухається через `drush config:export → Git → production`.
 
 ### 6.4 Надійність
 

@@ -2,33 +2,33 @@
 
 ## Staging bring-up (P1.7)
 
-The `drupal-stg` stack is running on the labelled node with a separate database and secrets. The site has been installed from exported configuration. Never repeat installation against that database; use a new empty database for reproduction.
+The target stack is named `drupal` in each isolated environment. The existing staging stack is still named `drupal-stg`; its ingress overlay is `drupal-stg-ingress`. It has not been migrated. **Do not deploy a second `drupal` stack beside it:** both stacks would use the same MariaDB bind source. Prepare a separately approved migration and rollback before changing live names. Never repeat site installation against the existing database.
 
 - The user selected `site.pinokew.buzz` and its Cloudflare Tunnel route points to `http://traefik:80`; external HTTP 200 has been observed. On 2026-12-03 the user confirmed the Cloudflare cache, Rocket Loader, Always Online and cookie bypass settings were configured and verified.
 - Traefik and cloudflared now communicate through the dedicated external `tunnel-net`; Traefik trusts its subnet in addition to its pre-existing range. Cloudflared uses `monitoring_net` for VictoriaMetrics scraping and is no longer on `proxy-net`. Shared ingress changes require explicit production authorization.
-- Staging Nginx and Traefik use a dedicated `drupal-net` overlay. The Nginx and Drupal settings trust the staging ingress and transit subnets; the hostname is restricted. HTTPS and client IP forwarding were verified. The Nginx rules block direct PHP scripts other than `index.php`, hidden paths and selected configuration extensions; full security hardening remains task 4.4.
+- The target Nginx and Traefik ingress overlay is `drupal-net`; the current staging overlay remains `drupal-stg-ingress` until migration. HTTPS and client IP forwarding were verified on the current staging topology. Full Nginx hardening remains task 4.4.
 - Prepare `/srv/drupal/data/{mariadb,public,private,run}`, `/srv/drupal/migration/{source,reports}`, `/srv/drupal/backups/{db,borg}` and `/srv/drupal/releases` on the labelled node. The PHP image runs as UID/GID 82, MariaDB uses UID/GID 999; set ownership and access deliberately before deployment. Protect private data and secrets from other users. Do not reuse live data.
 - The PHP and Nginx images from commit `67d1279` were pushed to `ghcr.io/mzhk-repo/drupal-php:67d1279` and `ghcr.io/mzhk-repo/drupal-nginx:67d1279`. Both packages were observed private; provide the Swarm deployment with appropriate registry authentication. Versioned Swarm configs mount the reviewed settings and Nginx template over the image files.
-- Create four separate external staging Swarm secrets containing fresh values. The backup password must contain only lowercase hexadecimal characters, as required by `docker/mariadb/initdb.d/10-backup-user.sh`. Record secret names, never values. The stack grants secret access to the service UID.
-- Set `DRUPAL_PHP_IMAGE`, `DRUPAL_NGINX_IMAGE`, `STAGING_HOST`, `STG_MARIADB_ROOT_SECRET`, `STG_DRUPAL_DB_SECRET`, `STG_DRUPAL_BACKUP_SECRET`, `STG_DRUPAL_SALT_SECRET`, `STG_INGRESS_CIDR`, `TUNNEL_NET_CIDR`, `STG_CONFIG_REV`, `STG_NGINX_REPLICAS` and `STG_CRON_REPLICAS` for rendering and deployment. Derive the CIDRs from `docker network inspect` and derive the config revision from the settings and Nginx template content. Explicitly set both replica variables to `1` for the installed site; `0` is appropriate during a fresh installation. Review `docker stack config -c docker-stack.yml` first. Use `docker stack deploy --with-registry-auth -c docker-stack.yml drupal-stg` for the private registry. No host ports are published by the stack.
+- Provide five external Swarm secrets, including the Entra client secret, using the same resource naming convention in each isolated environment and distinct secret values. The backup password must contain only lowercase hexadecimal characters, as required by `docker/mariadb/initdb.d/10-backup-user.sh`. Record secret names, never values.
+- Set `DRUPAL_PHP_IMAGE`, `DRUPAL_NGINX_IMAGE`, `SITE_DOMAIN`, `MARIADB_ROOT_SECRET_NAME`, `DRUPAL_DB_SECRET_NAME`, `DRUPAL_BACKUP_SECRET_NAME`, `DRUPAL_SALT_SECRET_NAME`, `ENTRA_CLIENT_SECRET_NAME`, `DRUPAL_INGRESS_CIDR`, `TUNNEL_NET_CIDR`, `DRUPAL_CONFIG_REV`, `DRUPAL_NGINX_REPLICAS` and `DRUPAL_CRON_REPLICAS`. For OIDC also set `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID` and the explicitly approved `DRUPAL_OIDC_POC` value. Render with `docker stack config -c docker-stack.yml`; deploy only after the migration and environment-specific approval. No host ports are published.
 - Start with cron at zero replicas. After MariaDB and PHP are healthy, install from `config/sync` on a new empty staging database with `drush site:install --existing-config`, check `drush config:status`, run `drush deploy`, and then enable cron. Verify task errors with `docker service ps --no-trunc`, all expected replicas and health, external HTTPS, absolute URLs and client IP forwarding.
 
-Rollback a first staging bring-up by removing the `drupal-stg` stack only after reviewing its state. Preserve the data directories and secrets; do not remove shared Traefik, Tunnel or `proxy-net`.
+Rollback a first staging bring-up by removing the `drupal` stack only after reviewing its state. Preserve the data directories and secrets; do not remove shared Traefik, Tunnel or `proxy-net`.
 
 For emergency administrator access, run locally. Treat the generated one-time login URL as a secret and do not paste it into logs or chat.
 ```sh
-docker exec $(docker ps -q -f label=com.docker.swarm.service.name=drupal-stg_php) vendor/bin/drush uli --uid=1 --uri=https://site.pinokew.buzz 
+docker exec $(docker ps -q -f label=com.docker.swarm.service.name=drupal_php) vendor/bin/drush uli --uid=1 --uri="https://${SITE_DOMAIN}"
 ```
 
 Before rendering or deploying, derive the non-secret configuration values from the actual networks and tracked files:
 
 ```sh
-export STG_INGRESS_CIDR="$(docker network inspect "${STG_INGRESS_NETWORK:-drupal-net}" --format '{{(index .IPAM.Config 0).Subnet}}')"
+export DRUPAL_INGRESS_CIDR="$(docker network inspect "${DRUPAL_INGRESS_NETWORK:-drupal-net}" --format '{{(index .IPAM.Config 0).Subnet}}')"
 export TUNNEL_NET_CIDR="$(docker network inspect "${TUNNEL_NET_NAME:-tunnel-net}" --format '{{(index .IPAM.Config 0).Subnet}}')"
-export STG_CONFIG_REV="$(cat docker/drupal/settings.php docker/nginx/templates/default.conf.template | sha256sum | cut -c1-16)"
+export DRUPAL_CONFIG_REV="$(cat docker/drupal/settings.php docker/nginx/templates/default.conf.template | sha256sum | cut -c1-16)"
 ```
 
-Select the image digests, hostname, current staging secret names and replica counts explicitly. To identify the names currently used without reading their values, inspect each service's secret references, for example `docker service inspect drupal-stg_mariadb --format '{{range .Spec.TaskTemplate.ContainerSpec.Secrets}}{{.File.Name}}={{.SecretName}}{{println}}{{end}}'`. Preserve existing secrets and data; do not replace an initialized database or reuse a stale backup secret.
+Select the image digests, hostname, current staging secret names and replica counts explicitly. To identify the names currently used without reading their values, inspect each service's secret references, for example `docker service inspect drupal_mariadb --format '{{range .Spec.TaskTemplate.ContainerSpec.Secrets}}{{.File.Name}}={{.SecretName}}{{println}}{{end}}'`. Preserve existing secrets and data; do not replace an initialized database or reuse a stale backup secret.
 
 ### Dedicated tunnel network
 

@@ -14,7 +14,7 @@
 | D2 | Специфікація згадує `shared-ci-cd.yml`, стандарт — `shared-ci-cd-swarm.yml@main` | Використовується `mzhk-repo/shared-workflows/.github/workflows/shared-ci-cd-swarm.yml@main` |
 | D3 | Специфікація: Swarm Secrets `<name>_vN`; стандарт: `<project>_<logical_name>_v<hash16>` | Діє стандарт (SHA-256, 16 символів) — ротація атомарна й ідемпотентна |
 | D4 | 10-кроковий деплой (spec §6.3) не збігається з порядком `deploy_swarm` оркестратора | Оркестратор зберігає суворий порядок стандарту; його крок 5 (`docker stack deploy`) виконує `scripts/release-drupal.sh`, який реалізує кроки 1–10 зі специфікації (maintenance → зупинка cron → дамп БД → деплой пари образів → `drush deploy` → smoke → cron → відкриття трафіку) |
-| D5 | Staging зі специфікації vs середовища `development`/`production` shared workflow | `development` = спільне dev/stage: окремий Swarm-стек `drupal-stg`, дзеркальний до production за топологією, образами й способом деплою, з власними доменами, секретами та даними; `production` = `drupal-prod`; локальний `docker compose` — інструмент розробки |
+| D5 | Staging зі специфікації vs середовища `development`/`production` shared workflow | Обидва середовища використовують однакові назви стеку `drupal`, мереж, змінних і секретів та однакові маніфести; різняться значення і дані. Потрібні окремі Swarm-кластери. Наявний staging `drupal-stg` ще не мігровано; локальний `docker compose` — інструмент розробки. |
 | D6 | Тулчейн §0.3 — закритий перелік, але AC-13 (навантаження) і AC-15 (Lighthouse/axe) потребують інструментів поза ним | Дозволяються лише як тестові інструменти поза збіркою образів: `k6`, `lighthouse` і `axe-core` (через `npx`, без Lighthouse CI) `[ASSUMPTION — потрібне затвердження]` |
 | D7 | CI/CD — «остання фаза», але специфікація активує його на cut-over | Workflow створюється в кінці P5 (задача P5.10) і деплоїть `development`; прод-деплой вмикається наповненням секретів GitHub Environment `production` у P6.10 |
 | D8 | `Borg passphrase` — «хост, поза стеком» | Зберігається в `env.<env>.enc`, але **не** є Docker Secret (виключений із каталогу reconcile); читається лише скриптами Категорії 2 через `/dev/shm` `[ASSUMPTION]` |
@@ -30,7 +30,7 @@
 
 ### 1.1 Стратегія
 
-Спершу піднімається Drupal Core 11.4 через профіль `standard` із вибірковими компонентами Drupal CMS 2.2 та Canvas локально на двох образах (`drupal-php`, `drupal-nginx`) із healthchecks; далі — ручний bring-up `drupal-stg` за Cloudflare Tunnel → Traefik і PoC OIDC та Canvas із багатомовністю. Starter, Blank і повний набір CMS recipes не встановлюються. Після цього додаються модель даних і функціонал MVP, SSO, hardening, секрети, автоматизація, бекапи та приймання.
+Спершу піднімається Drupal Core 11.4 через профіль `standard` із вибірковими компонентами Drupal CMS 2.2 та Canvas локально на двох образах (`drupal-php`, `drupal-nginx`) із healthchecks; далі — ручний bring-up `drupal` за Cloudflare Tunnel → Traefik і PoC OIDC та Canvas із багатомовністю. Starter, Blank і повний набір CMS recipes не встановлюються. Після цього додаються модель даних і функціонал MVP, SSO, hardening, секрети, автоматизація, бекапи та приймання.
 
 ### 1.2 Глобальний Definition of Done
 
@@ -64,7 +64,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 ## Фаза 1: Ініціалізація та локальне середовище (Walking Skeleton)
 
-**Скоуп.** Drupal Core 11.4 зі стандартним профілем і вибірковими компонентами CMS 2.2 локально на двох образах, сервіси з healthchecks, лінтери, правила для агента, **ручний staging `drupal-stg` за Cloudflare Tunnel → Traefik**, PoC вибору OIDC-модуля на реальному HTTPS-домені. *Поза скоупом:* SOPS, оркестратор, CI/CD, будь-яка кастомна логіка.
+**Скоуп.** Drupal Core 11.4 зі стандартним профілем і вибірковими компонентами CMS 2.2 локально на двох образах, сервіси з healthchecks, лінтери, правила для агента, **ручний staging `drupal` за Cloudflare Tunnel → Traefik**, PoC вибору OIDC-модуля на реальному HTTPS-домені. *Поза скоупом:* SOPS, оркестратор, CI/CD, будь-яка кастомна логіка.
 
 **Архітектурні рішення.**
 - Версії (CMS 2.2 ↔ core 11.4 ↔ PHP 8.5 ↔ OIDC-модуль) фіксуються в `composer.lock` і записуються в `docs/AI_CONTEXT.md` до будь-якої подальшої роботи (spec §3.1).
@@ -231,7 +231,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     gitleaks detect --source .
     ```
 
-### [x] Задача 1.7: Ручний staging bring-up `drupal-stg` за Cloudflare Tunnel → Traefik (Walking Skeleton)
+### [x] Задача 1.7: Ручний staging bring-up `drupal` за Cloudflare Tunnel → Traefik (Walking Skeleton)
+
+**Історичний стан:** фактично запущений стек має назву `drupal-stg`; наведені нижче команди з назвою `drupal` застосовні лише після погодженої міграції.
 
 - **Ціль:** Drupal Core зі стандартним профілем і вибірковими компонентами CMS доступний за реальним HTTPS-доменом staging через повний ланцюжок Cloudflare Tunnel → Traefik → Swarm → Nginx → PHP; це майданчик для PoC (1.8), міграційної репетиції (3.11) і всіх наступних перевірок.
 - **Залежності:** 1.6
@@ -246,17 +248,17 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Файли / Директорії:** `docker-stack.yml`, `docs/RUNBOOK.md`, `docs/AI_CONTEXT.md`
 - **Критерії прийняття (Acceptance Criteria):**
     - Усі 4 сервіси `healthy` ≤ 3 хв від `docker stack deploy` (чорновий AC-01; `cron` — після кроку 5).
-    - `https://site.pinokew.buzz/` → `200`; `mariadb` і `php` не публікують портів.
+    - `https://${SITE_DOMAIN}/` → `200`; `mariadb` і `php` не публікують портів.
     - Згенеровані Drupal абсолютні URL — `https://`; вимога `trustedIPs` задокументована.
 - **Рішення власника:** задачу закрито з перенесенням підтвердження часу готовності до 5.9: час першого запуску всіх сервісів не зафіксовано. За достатність дискового простору для дампу і запасу відповідає адміністратор; розмір початкової вибірки ще не виміряно.
 - **Перевірка (Validation):**
 
     ```bash
-    docker stack ps drupal-stg --no-trunc --filter desired-state=running
-    test "$(curl -s -o /dev/null -w '%{http_code}' https://site.pinokew.buzz/)" = 200
-    curl -s https://site.pinokew.buzz/ | grep -q 'https://site.pinokew.buzz'
-    docker service inspect drupal-stg_mariadb --format '{{json .Endpoint.Ports}}' | jq -e '. == null or . == []'
-    docker service inspect drupal-stg_php --format '{{json .Endpoint.Ports}}' | jq -e '. == null or . == []'
+    docker stack ps drupal --no-trunc --filter desired-state=running
+    test "$(curl -s -o /dev/null -w '%{http_code}' "https://${SITE_DOMAIN}/")" = 200
+    curl -s "https://${SITE_DOMAIN}/" | grep -qF "https://${SITE_DOMAIN}"
+    docker service inspect drupal_mariadb --format '{{json .Endpoint.Ports}}' | jq -e '. == null or . == []'
+    docker service inspect drupal_php --format '{{json .Endpoint.Ports}}' | jq -e '. == null or . == []'
     ```
 
 ### [ ] Задача 1.8: PoC вибору OIDC-модуля (R2) — звіт
@@ -282,7 +284,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     ```
 
 **Quality Gate Фази 1.**
-1. `docker compose up` → сервіси `healthy` ≤ 3 хв, `curl /` → `200`, `pre-commit run --all-files` чистий; `drupal-stg` доступний за HTTPS через Cloudflare Tunnel → Traefik.
+1. `docker compose up` → сервіси `healthy` ≤ 3 хв, `curl /` → `200`, `pre-commit run --all-files` чистий; `drupal` доступний за HTTPS через Cloudflare Tunnel → Traefik.
 2. Версії зафіксовані в `docs/AI_CONTEXT.md`; перевірено `site:install --existing-config` із чистої БД; OIDC-модуль обрано на staging і задокументовано в `docs/poc/oidc.md`.
 3. Жодних секретів у Git (`gitleaks detect` чистий); `config:status` чистий.
 
@@ -560,9 +562,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    D="docker exec $(docker ps -qf name=drupal-stg_php) vendor/bin/drush"
+    D="docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush"
     $D migrate:status
-    M="docker exec $(docker ps -qf name=drupal-stg_mariadb) sh -c"
+    M="docker exec $(docker ps -qf name=drupal_mariadb) sh -c"
     $M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"d7_source\""' | awk '$1>0{ok=1} END{exit !ok}'
     $M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR drupal@\"%\""' | grep -q 'SELECT.*d7_source'
     ! $M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR drupal@\"%\""' | grep -E 'd7_source.*(INSERT|UPDATE|DELETE)'
@@ -693,7 +695,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    D="docker exec $(docker ps -qf name=drupal-stg_php) vendor/bin/drush"
+    D="docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush"
     $D migrate:import --all --update
     $D migrate:status
     $D sql:query "SELECT status, COUNT(*) FROM node_field_data WHERE type='news' GROUP BY status"
@@ -797,7 +799,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     2. Cookies `Secure`, `HttpOnly`, `SameSite=Lax`; `error_level = hide`; `update_free_access = FALSE`; вимкнено email-сповіщення Update Manager (Q5).
     3. `dblog.settings:row_limit = 10000`; Update Manager — лише відображення.
     4. Усі значення — зі змінних середовища та `/run/secrets`, ніяких IP/доменів у коді.
-    5. Ланцюжок довіри Cloudflare Tunnel → Traefik → Nginx → Drupal: у Nginx `set_real_ip_from` для CIDR `proxy-net` і `real_ip_header X-Forwarded-For`; у Drupal `reverse_proxy_addresses` = CIDR `internal-drupal`. У `docs/RUNBOOK.md` зафіксувати вимогу до власника центрального Traefik: `forwardedHeaders.trustedIPs` для мережі `cloudflared` (без цього `X-Forwarded-Proto: https` скидається на `http` і ламає колбек Entra ID).
+    5. Ланцюжок довіри Cloudflare Tunnel → Traefik → Nginx → Drupal: у Nginx `set_real_ip_from` і в Drupal `reverse_proxy_addresses` використовують CIDR ingress і tunnel overlay; Nginx застосовує `real_ip_header X-Forwarded-For`. У `docs/RUNBOOK.md` зафіксувати вимогу до власника центрального Traefik: `forwardedHeaders.trustedIPs` для мережі `cloudflared` (без цього `X-Forwarded-Proto: https` скидається на `http` і ламає колбек Entra ID).
 - **Файли / Директорії:** `web/sites/default/settings.php`, `config/sync/{dblog.settings,update.settings,system.logging}.yml`
 - **Критерії прийняття (Acceptance Criteria):**
     - Запит із чужим `Host` → `400`; із `X-Forwarded-Proto: https` від довіреної адреси Drupal генерує `https://` URL.
@@ -819,7 +821,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     1. Явно дозволити `location = /robots.txt`, `/.well-known/`, `/core/assets/`, `/core/misc/`, `/core/themes/`.
     2. Заборонити (`403`/`404`): виконання `.php` скрізь, крім `index.php` (`update.php` — закритий); виконання PHP у `/sites/default/files/`; `/sites/default/files/php/`, `/vendor/`; приховані файли `/\.(?!well-known)`; `composer.json`, `composer.lock`, `web.config`, `*.yml`, `*.twig`, `*.md`, кореневі `CHANGELOG/INSTALL/README/COPYRIGHT.txt` — без блокування решти `*.txt`.
     3. Порядок `location` гарантує, що заборонені шляхи **ніколи** не доходять до fallback з 3.3 (BR-11).
-    4. Заголовки: `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors 'self'`; `set_real_ip_from` для CIDR `proxy-net` (значення — зі змінної).
+    4. Заголовки: `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors 'self'`; `set_real_ip_from` для CIDR `drupal-net` (значення — зі змінної).
     5. Режим `security` у `scripts/smoke.sh` (**Категорія 1а**) — негативні `curl`-тести (AC-07, AC-11); ненульовий код при першому порушенні.
 - **Файли / Директорії:** `docker/nginx/templates/default.conf.template`, `scripts/smoke.sh`, `docs/scripts_runbook.md`
 - **Критерії прийняття (Acceptance Criteria):**
@@ -919,7 +921,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 **Архітектурні рішення.**
 - Образи імутабельні: код — в образі, `validate_timestamps=0`; пара `drupal-php:<release>` + `drupal-nginx:<release>` збирається з одного коміту. Конфіг Nginx — шаблон образу з `environment:` (без хостового рендера); `legacy_paths.php` — у томі (D14), не в образі.
 - Порядок `deploy_swarm` (суворий): **flock** (єдиний власник — оркестратор, на весь прогін) → Категорія 1а (`preflight-checks.sh`) → Категорія 1б (`init-volumes.sh`) → Secrets Reconciliation (`reconcile-sops-secrets.sh … --apply` → `--mapping-file`) → фінальна верифікація політик (`verify-policies.sh`) → `docker compose --env-file … config` → `scripts/release-drupal.sh` (усередині — `docker stack deploy`, D4).
-- Мережі, потрібні стеку, готуються автоматично під час деплою: Swarm створює внутрішню мережу стеку, а bootstrap ідемпотентно створює відсутню виділену ingress overlay (`drupal-net` для staging), перевіряє параметри наявної мережі та завершується з помилкою при несумісності. Спільні мережі Traefik і Cloudflare мають власника; не змінювати їх і не підключати Traefik автоматично без узгодженого механізму. Перехід на нову ingress-мережу потребує узгодженого підключення Traefik і перевірки маршруту.
+- Мережі, потрібні стеку, готуються автоматично під час деплою: Swarm створює внутрішню мережу стеку, а bootstrap ідемпотентно створює відсутню виділену ingress overlay (`drupal-net` в обох середовищах), перевіряє параметри наявної мережі та завершується з помилкою при несумісності. Спільні мережі Traefik і Cloudflare мають власника; не змінювати їх і не підключати Traefik автоматично без узгодженого механізму. Перехід на нову ingress-мережу потребує узгодженого підключення Traefik і перевірки маршруту.
 - `release-drupal.sh` і `rollback-drupal.sh` самі не беруть блокування, якщо його вже тримає оркестратор (`DEPLOY_LOCK_HELD=1`); при ручному запуску беруть той самий lock — конкуренції двох незалежних блокувань немає.
 - Стан релізу (D11): `/srv/drupal/releases/<stack>/<release>.stack.yml` (образи за digest, імена версійованих секретів, без значень) + `<release>.state` (`STATUS=started|deployed|failed|rolled_back`, `PREV_RELEASE`, `DB_DUMP`, `UPDATEDB_RAN`, `STACK_SHA256`) + файл `CURRENT`; усе пишеться через `.tmp` + `mv`. Окремої БД для керування релізами немає.
 - Єдиний механізм відкату — скриптовий: у стеку `update_config.failure_action: pause` (Swarm не відкочує сервіси сам), відкат пари `nginx` + `php` + БД веде лише `rollback-drupal.sh`.
@@ -959,7 +961,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Залежності:** 5.1, 1.7
 - **Кроки реалізації:**
     1. Уточнити чернетку з 1.7: `nginx`, `php`, `mariadb`, `cron` по 1 репліці; placement `node.labels.drupal == primary`; ліміти пам'яті (`mariadb` 2,5G, `php` 2,5G, `cron` 512M, `nginx` 256M); логи `json-file` `10m × 5`; `restart_policy: condition any, delay 5s`; `update_config: parallelism 1, order stop-first, failure_action: pause, delay 10s, monitor 30s` (**не** `rollback`, D11).
-    2. Healthchecks за spec; виділена ingress overlay (`drupal-net` для staging, `external: true`, лише `nginx` і Traefik) та внутрішня мережа застосунку (без `internal: true`); `mariadb`, `php` і `cron` поза ingress і без опублікованих портів MariaDB/PHP.
+    2. Healthchecks за spec; виділена ingress overlay (`drupal-net` в обох середовищах, `external: true`, лише `nginx` і Traefik) та внутрішня мережа застосунку (без `internal: true`); `mariadb`, `php` і `cron` поза ingress і без опублікованих портів MariaDB/PHP.
     3. Bind mounts: `/srv/drupal/data/{mariadb,public,private}`, `/srv/drupal/run` → `/etc/nginx/flags` (**read-only**, лише для `nginx`), `/srv/drupal/migration/{source,reports}`, `/srv/drupal/backups/{db,borg}`.
     4. Secrets `external: true` з іменами зі змінних `DRUPAL_DB_PASSWORD_SECRET_NAME`, `MARIADB_ROOT_PASSWORD_SECRET_NAME`, `DRUPAL_DB_BACKUP_PASSWORD_SECRET_NAME`, `DRUPAL_HASH_SALT_SECRET_NAME`, `ENTRA_CLIENT_SECRET_SECRET_NAME` і `target` = логічне ім'я (`/run/secrets/<logical_name>`).
     5. Traefik-мітки на `nginx`: `Host` із `SITE_DOMAIN`, entrypoint `web`, **без** `tls` і `certresolver` (TLS завершується на Cloudflare, D10); `NGX_*` — у `environment:` (`nginx`).
@@ -972,7 +974,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     ```bash
     yamllint docker-stack.yml
-    R=$(docker compose --env-file /dev/shm/stg.env -f docker-stack.yml config)
+    R=$(docker compose --env-file /dev/shm/drupal.env -f docker-stack.yml config)
     echo "$R" | grep -q 'failure_action: pause'
     ! echo "$R" | grep -Eqi 'certresolver|\.tls'
     ! echo "$R" | grep -E 'published' | grep -Ev '^\s*#'
@@ -984,7 +986,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Залежності:** 5.2
 - **Кроки реалізації:**
     1. `scripts/preflight-checks.sh` (**1а**): лише **передумови** — мітка ноди `drupal=primary`; існування й можливість запису в `/srv/drupal` (самі підкаталоги створює `init-volumes.sh`); вільне місце на диску (поріг у змінній); доступність Swarm і перевірка сумісності наявної ingress overlay; відсутність цієї мережі допускається до bootstrap; `SERVER_ENV` = `ENVIRONMENT_NAME`; наявність обох тегів образів у реєстрі. **Не** читає секрети, **без** блоку SOPS.
-    2. `scripts/verify-policies.sh` (**1а**, post-reconcile): на відрендереному стеку — `mariadb`/`php` без `ports`, секрети лише `external` і лише імена з мапінгу, `internal-drupal` не `internal`, `failure_action: pause`, немає TLS-міток, ліміти пам'яті задані, образи мають однаковий тег/digest-пару; а також існування й права каталогів, створених `init-volumes.sh`. Значення секретів не читає.
+    2. `scripts/verify-policies.sh` (**1а**, post-reconcile): на відрендереному стеку — `mariadb`/`php` без `ports`, секрети лише `external` і лише імена з мапінгу, `drupal_internal` не `internal`, `failure_action: pause`, немає TLS-міток, ліміти пам'яті задані, образи мають однаковий тег/digest-пару; а також існування й права каталогів, створених `init-volumes.sh`. Значення секретів не читає.
     3. Негативні сценарії для обох; розділи в `docs/scripts_runbook.md`.
 - **Файли / Директорії:** `scripts/preflight-checks.sh`, `scripts/verify-policies.sh`, `docs/scripts_runbook.md`
 - **Критерії прийняття (Acceptance Criteria):**
@@ -1016,7 +1018,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     ```bash
     shellcheck scripts/init-volumes.sh
     ! grep -nE '^\s*(source|\.)\s+.*(env|ENV)' scripts/init-volumes.sh
-    ORCHESTRATOR_ENV_FILE=/dev/shm/stg.env scripts/init-volumes.sh && ORCHESTRATOR_ENV_FILE=/dev/shm/stg.env scripts/init-volumes.sh
+    ORCHESTRATOR_ENV_FILE=/dev/shm/drupal.env scripts/init-volumes.sh && ORCHESTRATOR_ENV_FILE=/dev/shm/drupal.env scripts/init-volumes.sh
     ORCHESTRATOR_ENV_FILE=/nonexistent scripts/init-volumes.sh; test $? -ne 0
     ```
 
@@ -1039,8 +1041,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     ```bash
     shellcheck scripts/rollback-drupal.sh
-    scripts/rollback-drupal.sh --stack drupal-stg --environment development --dry-run
-    mv /srv/drupal/releases/drupal-stg/CURRENT /tmp/CURRENT.bak; scripts/rollback-drupal.sh --stack drupal-stg --environment development; rc=$?; mv /tmp/CURRENT.bak /srv/drupal/releases/drupal-stg/CURRENT; test $rc -ne 0
+    scripts/rollback-drupal.sh --stack drupal --environment development --dry-run
+    mv /srv/drupal/releases/drupal/CURRENT /tmp/CURRENT.bak; scripts/rollback-drupal.sh --stack drupal --environment development; rc=$?; mv /tmp/CURRENT.bak /srv/drupal/releases/drupal/CURRENT; test $rc -ne 0
     ```
 
 ### [ ] Задача 5.6: `release-drupal.sh` — 10-кроковий деплой зі станом релізу (R3)
@@ -1063,9 +1065,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     ```bash
     shellcheck scripts/release-drupal.sh
     ! grep -nE 'sops|source |-p"' scripts/release-drupal.sh
-    scripts/release-drupal.sh --stack drupal-stg --release "$REL" --environment development --dry-run
-    (scripts/release-drupal.sh --stack drupal-stg --release "$REL" --environment development &) ; sleep 1; scripts/release-drupal.sh --stack drupal-stg --release "$REL" --environment development; test $? -ne 0
-    grep -q '^STATUS=deployed' "/srv/drupal/releases/drupal-stg/$REL.state"
+    scripts/release-drupal.sh --stack drupal --release "$REL" --environment development --dry-run
+    (scripts/release-drupal.sh --stack drupal --release "$REL" --environment development &) ; sleep 1; scripts/release-drupal.sh --stack drupal --release "$REL" --environment development; test $? -ne 0
+    grep -q '^STATUS=deployed' "/srv/drupal/releases/drupal/$REL.state"
     ```
 
 ### [ ] Задача 5.7: Оркестратор `deploy-orchestrator-swarm.sh` (єдиний власник блокування)
@@ -1086,7 +1088,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     ```bash
     shellcheck scripts/deploy-orchestrator-swarm.sh
     ORCHESTRATOR_MODE=compose scripts/deploy-orchestrator-swarm.sh; test $? -ne 0
-    ORCHESTRATOR_ENV_FILE=/dev/shm/stg.env ENVIRONMENT_NAME=development ORCHESTRATOR_MODE=swarm STACK_NAME=drupal-stg scripts/deploy-orchestrator-swarm.sh --dry-run
+    ORCHESTRATOR_ENV_FILE=/dev/shm/drupal.env ENVIRONMENT_NAME=development ORCHESTRATOR_MODE=swarm STACK_NAME=drupal scripts/deploy-orchestrator-swarm.sh --dry-run
     ```
 
 ### [ ] Задача 5.8: `smoke.sh` — режими `maintenance` і `public` (Категорія 1а)
@@ -1127,11 +1129,11 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker stack ps drupal-stg --no-trunc --filter desired-state=running
+    docker stack ps drupal --no-trunc --filter desired-state=running
     test "$(curl -s -o /dev/null -w '%{http_code}' https://stg.site.edu.ua/)" = 200
     ! nc -zv -w3 <staging-host> 3306 && ! nc -zv -w3 <staging-host> 9000
     scripts/smoke.sh public --base-url http://127.0.0.1:8080 --external-url https://stg.site.edu.ua
-    grep -q '^STATUS=deployed' "/srv/drupal/releases/drupal-stg/$(cat /srv/drupal/releases/drupal-stg/CURRENT).state"
+    grep -q '^STATUS=deployed' "/srv/drupal/releases/drupal/$(cat /srv/drupal/releases/drupal/CURRENT).state"
     ```
 
 ### [ ] Задача 5.10: Підключення до `shared-ci-cd-swarm.yml` (`.github/workflows/main.yml`)
@@ -1148,7 +1150,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     7. `concurrency` на середовище; секрети environment `development` наповнити, `production` — залишити порожніми до 6.10. Окремий `workflow_dispatch` не додається.
 - **Файли / Директорії:** `.github/workflows/main.yml`, `docs/AI_CONTEXT.md`
 - **Критерії прийняття (Acceptance Criteria):**
-    - Push у `dev` зі змінами `Dockerfile` → деплой на `drupal-stg`; зміна лише `README.md` → деплой не запускається.
+    - Push у `dev` зі змінами `Dockerfile` → деплой на `drupal`; зміна лише `README.md` → деплой не запускається.
     - PR/push у `main` → перевірки й збірка без деплою; без релізу `v*` прод-деплою немає.
     - `yamllint` чистий; у workflow немає значень секретів.
 - **Перевірка (Validation):**
@@ -1195,9 +1197,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker service logs drupal-stg_nginx --tail 20 --raw | jq -e . >/dev/null
-    for s in nginx php mariadb cron; do docker service inspect drupal-stg_$s --format '{{.Spec.TaskTemplate.LogDriver.Options}}'; done
-    docker exec $(docker ps -qf name=drupal-stg_php) vendor/bin/drush cget dblog.settings row_limit
+    docker service logs drupal_nginx --tail 20 --raw | jq -e . >/dev/null
+    for s in nginx php mariadb cron; do docker service inspect drupal_$s --format '{{.Spec.TaskTemplate.LogDriver.Options}}'; done
+    docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush cget dblog.settings row_limit
     ```
 
 ### [ ] Задача 6.2: Перевірка healthchecks і `cron` (AC-12)
@@ -1215,10 +1217,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker exec $(docker ps -qf name=drupal-stg_cron) id
-    docker exec $(docker ps -qf name=drupal-stg_cron) sh -c 'find /tmp/cron_ok -mmin -40 | grep -q .'
-    docker stack ps drupal-stg --format '{{.Name}} {{.CurrentState}}'
-    docker exec $(docker ps -qf name=drupal-stg_php) vendor/bin/drush sql:query "SELECT COUNT(*) FROM watchdog"
+    docker exec $(docker ps -qf name=drupal_cron) id
+    docker exec $(docker ps -qf name=drupal_cron) sh -c 'find /tmp/cron_ok -mmin -40 | grep -q .'
+    docker stack ps drupal --format '{{.Name}} {{.CurrentState}}'
+    docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush sql:query "SELECT COUNT(*) FROM watchdog"
     ```
 
 ### [ ] Задача 6.3: `backup.sh` (Категорія 2): дамп БД + BorgBackup
@@ -1255,7 +1257,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Залежності:** 6.3
 - **Кроки реалізації:**
     1. `scripts/restore.sh [env] --archive <name> [--apply]` (**Категорія 2**, ті самі правила `resolve_environment()` і `/dev/shm`): за замовчуванням dry-run (що буде відновлено); `--apply` — `borg extract` → відновлення БД у `mariadb` та файлів у `data/{public,private}`; захист від перезапису без явного підтвердження. БД і файли відновлюються окремою контрольованою операцією (`--db-only`, `--files-only`); якщо вибрано різні архіви або їхні часові мітки розходяться, скрипт відмовляє без `--force` (дамп БД і Borg-архів файлів мають бути з одного моменту часу).
-    2. Описати процедуру «чиста нода»: Swarm init, мітка, `proxy-net`, отримання Borg-репозиторію з віддаленого сховища (pull), запуск оркестратора з релізом, `restore.sh --apply`, `drush cache:rebuild`, smoke.
+    2. Описати процедуру «чиста нода»: Swarm init, мітка, `drupal-net`, отримання Borg-репозиторію з віддаленого сховища (pull), запуск оркестратора з релізом, `restore.sh --apply`, `drush cache:rebuild`, smoke.
     3. Провести drill на реально чистій ноді/VM із віддаленої копії; зафіксувати час (RTO) і кроки.
     4. Квартальний регламент повторення — у `docs/RUNBOOK.md`.
 - **Файли / Директорії:** `scripts/restore.sh`, `docs/RUNBOOK.md`, `docs/scripts_runbook.md`
@@ -1291,9 +1293,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     ```bash
     k6 run loadtest/profile.js --summary-export=/tmp/k6.json && jq '.metrics.http_req_failed, .metrics.http_req_waiting' /tmp/k6.json
-    docker stats --no-stream $(docker ps -qf name=drupal-stg)
+    docker stats --no-stream $(docker ps -qf name=drupal)
     dmesg | grep -i 'out of memory' | wc -l
-    docker exec $(docker ps -qf name=drupal-stg_php) sh -c 'ps -o rss= -C php-fpm | awk "{s+=\$1;n++} END{print s/n/1024\" MB avg\"}"'
+    docker exec $(docker ps -qf name=drupal_php) sh -c 'ps -o rss= -C php-fpm | awk "{s+=\$1;n++} END{print s/n/1024\" MB avg\"}"'
     ```
 
 ### [ ] Задача 6.6: Доступність, мобільність і SEO-приймання (AC-14 SEO, AC-15)
@@ -1341,7 +1343,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 ### [ ] Задача 6.8: Production bring-up
 
-- **Ціль:** Production-стек `drupal-prod` розгорнуто на порожньому контенті тим самим оркестратором; публічного трафіку ще немає.
+- **Ціль:** Production-стек `drupal` розгорнуто на порожньому контенті тим самим оркестратором; публічного трафіку ще немає.
 - **Залежності:** 6.4, 6.5
 - **Кроки реалізації:**
     1. Підготувати prod-ноду (як 5.9, `SERVER_ENV=production`), заповнити `env.prod.enc` реальними значеннями (жодних `REPLACE_WITH_*`), `verify-env.sh` чистий.
@@ -1358,7 +1360,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     ```bash
     scripts/verify-env.sh --env-file env.prod.enc --environment production
-    docker stack ps drupal-prod
+    docker stack ps drupal
     scripts/smoke.sh public --base-url https://prod-preview.site.edu.ua
     scripts/backup.sh production && borg list /srv/drupal/backups/borg/
     ```
@@ -1401,7 +1403,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker exec $(docker ps -qf name=drupal-prod_php) vendor/bin/drush migrate:status
+    docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush migrate:status
     scripts/smoke.sh old-site https://old.site.edu.ua
     scripts/smoke.sh public --base-url https://site.edu.ua
     gh run list --workflow main.yml --limit 3
@@ -1424,11 +1426,11 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    D="docker exec $(docker ps -qf name=drupal-prod_php) vendor/bin/drush"
+    D="docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush"
     ! $D pm:list --status=enabled --format=list | grep -Eq '^(migrate|migrate_plus|migrate_tools|migrate_upgrade|migrate_drupal|university_migrate)$'
     ! grep -Eq 'migrate_(plus|tools|upgrade)|university_migrate' composer.json
     test ! -d web/modules/custom/university_migrate
-    ! docker exec $(docker ps -qf name=drupal-prod_mariadb) sh -c 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW DATABASES"' | grep -qx d7_source
+    ! docker exec $(docker ps -qf name=drupal_mariadb) sh -c 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW DATABASES"' | grep -qx d7_source
     scripts/backup.sh production
     ```
 
@@ -1465,7 +1467,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 1. **Q1–Q6** зі spec §0.1 — підтверджено 01.12.2026; конкретні структури списків OpenCloud і параметри навантажувального тесту уточнюються під час реалізації.
 2. **D6** — затвердити `k6`, Lighthouse CI і `axe-core` як тестові інструменти поза збіркою.
-3. **D4/D8** — підтвердити розподіл між оркестратором і `release-drupal.sh` та зберігання `BORG_PASSPHRASE` у SOPS-файлі; мапінг `development` = `drupal-stg` підтверджено в Q3.
+3. **D4/D8** — підтвердити розподіл між оркестратором і `release-drupal.sh` та зберігання `BORG_PASSPHRASE` у SOPS-файлі; мапінг `development` = `drupal` підтверджено в Q3.
 4. Імена ролей редактора/модератора/автора, назва certresolver Traefik, веб-сервер `old.site.edu.ua`, формат флагів скриптів (`--long-option`).
 5. Порядок видачі ключа `age` (розробники, CI, хост) і власник процесу ротації.
 6. **Cloudflare/Traefik (D10):** хто налаштовує `forwardedHeaders.trustedIPs` для `cloudflared`, правила зони Cloudflare (кеш, Rocket Loader, Always Online, Bypass для `SESS*`/`SSESS*`) і хто відповідає за HSTS.

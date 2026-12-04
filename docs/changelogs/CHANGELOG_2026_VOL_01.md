@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-04 — Unify environment deployment names
+
+- **Context:** The owner specified that staging and production use identical stack, network, secret and variable names, manifests, scripts and configuration, with only environment values and data differing.
+- **Change:** Use the shared `drupal` stack and generic environment variables, router and config names; move OIDC environment/secret references into the common stack and remove the staging-only override. The PoC flag now has the same behavior in every environment and remains disabled unless explicitly set to `1`. Align the specification, roadmap and runbooks while recording the existing live staging names separately.
+- **Verification:** Render the same stack with two synthetic environment-value sets and compare the resulting structures after normalizing those values; confirm existing database secrets and the Entra secret remain mounted. Validate Compose, Yamllint, PHP syntax and `git diff --check`; PHPUnit reports 43 cases and 211 assertions with the existing `sop/jwx` deprecation. No live deployment was performed.
+- **Risks:** Existing staging still runs as `drupal-stg` on `drupal-stg-ingress`; deploying a second `drupal` stack against the same MariaDB bind mount could corrupt data. Migration requires separate approval, verified rollback and coordinated Traefik network changes. Identical resource names require separate Swarm clusters. Setting `DRUPAL_OIDC_POC=1` also enables validated callbacks in production; leave it unset there until explicitly approved. The common stack requires an external Entra secret name even when the PoC flag is off.
+- **Rollback:** Revert these repository changes. Any future migration of live Swarm resources requires its own reviewed rollback; do not remove live data or secrets.
+
 ## 2026-12-04 — Prepare controlled OIDC staging PoC (P1.8 partial)
 
 - **Context:** Complete the approved local signed-token PoC and prepare staging for review without changing it.
