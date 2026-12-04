@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-03 — Guard local password and one-time login (P1.8 partial)
+
+- **Context:** Protect the emergency account while the development-only OIDC callback remains fail-closed.
+- **Change:** Decorate `user.auth` to permit password authentication only for uid 1; restrict `user.reset.login` to uid 1. Enabling the module activates these restrictions site-wide.
+- **Verification:** PHPUnit reports 34 cases and 172 assertions with the existing `sop/jwx` deprecation; PHPCS and targeted PHPStan pass. In disposable Drupal/MariaDB, JSON login accepted the uid-1 password and rejected uid 2; `drush uli` authenticated uid 1, while uid 2 remained anonymous. The HTML form was not verified: the test installation had an empty display-variant cache after rebuild and the login page lacked its form after clearing that cache.
+- **Risks:** Other authentication providers, existing uid-1 authmap mappings, complete callback/JIT integration, and browser form behavior remain unverified. These restrictions affect all local users when the module is enabled. Do not deploy or enable it on staging.
+- **Rollback:** Revert the guard services, route subscriber, tests and documentation; rebuild Drupal caches in the affected development environment.
+
 ## 2026-12-03 — Exercise OIDC callback concurrency on MariaDB (P1.8 partial)
 
 - **Context:** Continue the local PoC with an isolated Drupal installation, MariaDB and synthetic credentials.
