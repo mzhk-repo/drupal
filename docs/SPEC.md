@@ -14,7 +14,7 @@
 | ----- | ----- | ----- | 
 | Q1 | Які мови підтримуються для нових сторінок порталу? | `uk` (основна) + `en` для нових статичних сторінок і меню |
 | Q2 | Обсяг архіву D7 (кількість новин, ГБ файлів) і як ETL отримує доступ до БД D7? PRD описує файли (`rsync`), але не джерело БД | ≤ 10 000 новин (майже 7 000), ≤ 20 ГБ файлів; дамп БД D7 імпортується в тимчасову схему `d7_source` тієї ж MariaDB на час міграції й видаляється після cut-over |
-| Q3 | Чи є staging-середовище? PRD згадує dev/staging, але не описує їх | dev/stage і production використовують однакові назви `drupal`, мереж, змінних, секретів, маніфестів та конфігурацій; відрізняються значення змінних і дані. Однакові назви потребують окремих Swarm-кластерів. Наявний staging `drupal-stg` потребує окремої міграції. |
+| Q3 | Чи є staging-середовище? PRD згадує dev/staging, але не описує їх | dev/stage і production використовують однакові назви `drupal`, мереж, змінних, секретів, маніфестів та конфігурацій; відрізняються значення змінних і дані. Однакові назви потребують окремих Swarm-кластерів. Staging мігровано до `drupal` 2026-12-04. |
 | Q4 | Очікуване навантаження та SLA? | ≤ 50 000 переглядів/добу, ≤ 200 одночасних відвідувачів у пік, \~95% анонімного трафіку; доступність 99,5%/міс., RPO 24 год, RTO 4 год |
 | Q5 | Чи потрібні SMTP і форми зворотного зв'язку на запуску? | ні: форми з email-розсилкою та системні листи Drupal поза MVP; контакти — статичні сторінки; аварійне відновлення `uid=1` — через `drush uli`; email-сповіщення Update Manager вимкнені (замінені `composer audit` у CI) |
 | Q6 | Як саме реалізується парсинг ресурсів OpenCloud на сторінках сайту — клієнтським JS у браузері чи PHP-бекендом Drupal? | PHP-бекенд Drupal формує з багаторівневої структури публічного посилання OpenCloud без пароля збережений HTML; розробник визначає типи, поля, правила зіставлення та за потреби розклад, редактор обирає тип і джерело та запускає ручне оновлення; файли відкриваються безпосередньо з OpenCloud; при збої зберігається останній успішний результат і редактор бачить помилку |
@@ -26,7 +26,7 @@
 | \# | Ризик | Що зламається | Рішення | 
 | ----- | ----- | ----- | ----- | 
 | R1 | Entra ID Free Tier не підтримує призначення груп застосунку (`Groups assigned to the application` вимагає P1/P2), а режим `SecurityGroup` має ліміт 200 груп у JWT (Group Overages) | Адміністратори, які входять у >200 security-груп, не отримають клейм `groups` у токені | Використовується режим `Security groups` (`groupMembershipClaims: "SecurityGroup"`), клейм читається з **ID token (`user_data`)**, а не з `/userinfo`. Fallback для облікових записів із >200 групами — ручне призначення ролі `administrator` у `/admin/people` (адмінів одиниці) | 
-| R2 | Сумісність OIDC-модуля з обов’язковою перевіркою ID token і PKCE потребує PoC: стабільні кандидати `oidc 2.3.3` і `openid_connect 1.7` виправляють security advisories, але статична перевірка виявила відсутність nonce у їхніх generic-потоках; `openid_connect 1.7` також декодує ID token без перевірки підпису | Невиконання контракту PKCE S256 або вимушене використання `alpha`-версії без SA | У специфікації зафіксовано функціональний OIDC-контракт (§5.2); за PoC обрано `oidc 2.3.3` із проєктним Entra Realm. Відсутність PKCE може бути прийнята лише для confidential server-side client із `client_secret`, але не скасовує перевірок підпису, issuer, audience, tenant, expiration і nonce. Жоден кандидат не затверджено; див. `docs/poc/oidc.md` |
+| R2 | Сумісність OIDC-модуля з обов’язковою перевіркою ID token і PKCE потребує PoC: стабільні кандидати `oidc 2.3.3` і `openid_connect 1.7` виправляють security advisories, але статична перевірка виявила відсутність nonce у їхніх generic-потоках; `openid_connect 1.7` також декодує ID token без перевірки підпису | Невиконання контракту PKCE S256 або вимушене використання `alpha`-версії без SA | У специфікації зафіксовано функціональний OIDC-контракт (§5.2); за PoC обрано `oidc 2.3.3` із проєктним Entra Realm. Відсутність PKCE може бути прийнята лише для confidential server-side client із `client_secret`, але не скасовує перевірок підпису, issuer, audience, tenant, expiration і nonce. Активація в production потребує окремого погодження; див. `docs/poc/oidc.md` |
 
 | R3 | Деплой і відкат на single-node: `docker stack deploy` до бекапу й maintenance mode запускає новий PHP-код на старій схемі БД, а Swarm `rollback` не відкочує схему БД і не синхронізує пару `nginx` + `php` | Помилки `500` під час релізу, пошкодження дампу БД, неможливість чистого відкату після `updatedb` | Послідовний 10-кроковий deploy-скрипт із блокуванням паралельних запусків (`flock` / CI concurrency): блокування трафіку (`503`) → зупинка `cron` → дамп БД → деплой пари `nginx` + `php` → `drush deploy` → контрольований smoke → запуск `cron` → відкриття трафіку (§6.3). Відкат = попередня пара образів + restore дампу БД (+ постійних файлів за потреби) | 
 | R4 | Бюджет пам'яті: верхні межі лімітів (3G + 3G + 1G + 256M ≈ 7,3 ГБ) залишають <1 ГБ під ОС на ноді 8 ГБ; `max_children = 12` × `memory_limit = 384M` теоретично перевищує ліміт `php` | OOM-killer на піку навантаження | Базовий профіль — нижні межі: `mariadb` 2,5G (`innodb_buffer_pool_size = 1.5G`), `php` 2,5G, `cron` 512M, `nginx` 256M (разом ≈ 5,75 ГБ). Виміряти середній RSS процесу FPM на навантажувальному тесті (AC-13): при >150 МБ знизити `max_children` до 8–10 | 
@@ -224,7 +224,7 @@
 | Кеш | Drupal Cache API, без Valkey/Redis | Мінус один сервіс і ризик витіснення сесій; Valkey — лише Фаза 2 | 
 | Оркестрація | Docker Swarm, single node, мітка `node.labels.drupal == primary` | Вимога інфраструктури; без Kubernetes | 
 | Ingress | Центральний Traefik v3 (TLS, Let's Encrypt) | Поза локальним стеком | 
-| IdP | Microsoft Entra ID (Free Tier, single-tenant, `SecurityGroup`); OIDC-модуль затверджується за PoC (`openid_connect 1.7` або `oidc 2.3.3`) | Стабільний реліз із Security Advisory, без P1/P2 та Graph API |
+| IdP | Microsoft Entra ID (Free Tier, single-tenant, `SecurityGroup`); обрано `oidc 2.3.3` із проєктним Entra Realm | Стабільний реліз із Security Advisory, без P1/P2 та Graph API |
 | Файли документів | OpenCloud (PosixFS), лише публічні посилання `/s/<token>` | Без загального API-клієнта і фонової синхронізації метаданих поза Q6 |
 | Бекап | `mariadb-dump` (read-only користувач `backup`) + локальний BorgBackup + зовнішній pull | Дедуплікація, ізоляція прав БД, винесення за межі ноди | 
 | Секрети та CI/CD | SOPS + age у Git → версійні Swarm Secrets через наявний `shared-ci-cd.yml` | Уніфікований підхід університету; нуль секретів у відкритому вигляді | 
@@ -240,7 +240,7 @@
 | `university_site` (постійний кастомний модуль) | `DocRedirectController` (перевірка доступу + no-cache 302); `LegacyFallbackSubscriber` (404-fallback); `EntraGroupSync` (синхронізація `administrator` за `SecurityGroup` із ID token); власний Media Source plugin, якщо `media_entity_link` не підходить; сервіс серверного парсингу OpenCloud зі збереженням HTML та ручним або плановим оновленням (Q6) | Без власних таблиць БД (або одна індексована таблиця для fallback як запасний варіант) |
 | `university_migrate` (тимчасовий кастомний модуль) | YAML-міграції D7, `MediaTokenReplace` process-плагін, експорт пасивного набору редиректів новин | Повністю видаляється після cut-over | 
 
-**Contrib-модулі (постійні):** обраний за PoC OIDC-модуль (`openid_connect` або `oidc`), `pathauto`, `metatag`, `schema_metatag`, `simple_sitemap`, модуль CSP (або заголовок на рівні Nginx), `media_entity_link` (лише за наявності стабільного релізу під D11 із SA).
+**Contrib-модулі (постійні):** `oidc 2.3.3` із проєктним Entra Realm, `pathauto`, `metatag`, `schema_metatag`, `simple_sitemap`, модуль CSP (або заголовок на рівні Nginx), `media_entity_link` (лише за наявності стабільного релізу під D11 із SA).
 
 **Додатково затверджені пакети:** `gin`, `autosave_form`, `field_group`, `focal_point`, `media_library_bulk_upload`, `scheduler`, `trash`, `easy_breadcrumb`, `coffee`, `dashboard`, `tagify`, `linkit`, `sam`, `menu_link_attributes`, `navigation_extra_tools`, `scheduler_content_moderation_integration`, `media_file_delete` та їхні залежності `crop` і `gin_toolbar`. Функціональне налаштування й перевірка застосовності виконуються під час реалізації відповідних можливостей порталу.
 
@@ -359,7 +359,7 @@ erDiagram
 | GET | `/sitemap.xml` | Багатомовна XML-карта сайту з `hreflang` | 
 | GET | `/robots.txt` | Службовий файл порталу (явно дозволений у Nginx) | 
 | GET | `/.well-known/*` | Службові файли підтвердження домену / інтеграцій (явно дозволені у Nginx) | 
-| GET | OIDC-маршрути (старт входу та callback) | SSO; точні шляхи фіксуються за обраним після PoC модулем | 
+| GET | OIDC-маршрути (старт входу та callback) | SSO; `/oidc/login/university_entra` і `/oidc/login-redirect` |
 | GET/POST | `/user/login` | Локальний вхід лише для `uid=1`; решта — через SSO | 
 | GET | `/healthz` | Nginx, `200 OK` без PHP, `text/plain` | 
 | — | `/ping` (PHP-FPM, порт 9000) | Лише внутрішній healthcheck, через Nginx не публікується | 
@@ -460,7 +460,7 @@ erDiagram
 | Перезапуск | `condition: any`, `delay: 5s` (без `max_attempts`) | 
 | Оновлення | `parallelism: 1`, `order: stop-first`, `failure_action: rollback`, `delay: 10s` | 
 | Healthchecks | `mariadb`: `healthcheck.sh --connect --innodb_initialized`; `php`: FastCGI `/ping` на порту 9000; `nginx`: `GET /healthz` (`200 OK` без PHP); `cron`: перевірка, що `/tmp/cron_ok` оновлено не пізніше 40 хв тому | 
-| Мережі | В обох середовищах однакові назви: зовнішня `drupal-net` для Nginx і Traefik, внутрішня мережа стеку `drupal_internal` без `internal: true`, `tunnel-net` між cloudflared і Traefik; кластери та значення CIDR окремі. Наявний staging ingress `drupal-stg-ingress` ще не мігровано. |
+| Мережі | В обох середовищах однакові назви: зовнішня `drupal-net` для Nginx і Traefik, внутрішня мережа стеку `drupal_internal` без `internal: true`, `tunnel-net` між cloudflared і Traefik; кластери та значення CIDR окремі. Staging використовує `drupal-net`. |
 | Томи (bind mounts) | `/srv/drupal/data/{mariadb,public,private}`, `/srv/drupal/migration/{source,reports}`, `/srv/drupal/backups/{db,borg}`; `php` і `cron` працюють під одним непривілейованим UID/GID (`www-data`) | 
 
 **Пайплайн CI/CD (`shared-ci-cd.yml`) та послідовна 10-крокова процедура деплою (R3)**
@@ -497,7 +497,7 @@ erDiagram
 
 3. **Узгоджений відкат (Rollback):** при збої на кроках 5–8 скрипт (або оператор за `RUNBOOK.md`) повертає попередню пару образів `nginx` + `php`, відновлює передрелізний дамп БД (якщо встигли запуститися міграції схеми `updatedb`) і постійні файли (якщо реліз їх модифікував), після чого відновлює `cron` і знімає `503`.
 
-**Середовища:** dev/stage (`development`) → production: спільний маніфест і назва стеку `drupal` у різних Swarm-кластерах, з різними значеннями змінних, секретів і даними. Існуючий staging `drupal-stg` ще не мігровано. Локальний `docker compose` — інструмент розробки. Конфігурація рухається через `drush config:export → Git → production`.
+**Середовища:** dev/stage (`development`) → production: спільний маніфест і назва стеку `drupal` у різних Swarm-кластерах, з різними значеннями змінних, секретів і даними. Staging використовує стек `drupal`. Локальний `docker compose` — інструмент розробки. Конфігурація рухається через `drush config:export → Git → production`.
 
 ### 6.4 Надійність
 

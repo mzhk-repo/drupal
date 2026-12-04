@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-04 — Audit Phase 1 gate and staging configs
+
+- **Context:** The owner accepted task 1.8 and requested a final Phase 1 audit before Phase 2.
+- **Change:** Align OIDC selection and staging status across the specification and PoC report; record gate findings and future task handoffs. Create the missing staging settings Swarm config for the current shared revision without changing running services.
+- **Verification:** Both configs for revision `727957288c94d49d` match their source files; PHP and cron still use an older settings config with identical contents. Staging reports four services 1/1 and HTTPS 200. Git history Gitleaks scan found no leaks with the existing synthetic fixture exception. `pre-commit --all-files` failed: Yamllint reported line lengths in exported YAML; host `hadolint` and `php` were unavailable. `drush config:status` reported `canvas.js_component.fef` only in the database and `gin.settings` different.
+- **Risks:** The Phase 1 Quality Gate is not fully met; configuration differences must be understood before reconciliation, and the full pre-commit run remains unresolved. Owner-accepted OIDC evidence limitations, exposed credentials, historical log entries and operational follow-ups are mapped to future tasks in the roadmap.
+- **Rollback:** Remove the added documentation and, if no longer referenced, the new settings Swarm config; preserve existing services, data and secrets.
+
 ## 2026-12-04 — Accept staging OIDC PoC (P1.8)
 
 - **Context:** The owner accepted the staging PoC and the available tenant isolation evidence without an organizational cross-tenant account test.

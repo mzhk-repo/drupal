@@ -26,6 +26,8 @@ Target: Drupal Core 11.4 using the `standard` profile, Canvas and selected Drupa
 
 Task 1.8 selects `oidc 2.3.3` with the project Entra Realm following the owner-accepted staging PoC. Staging `drupal` on `drupal-net` passed real Entra login, repeat login, verified ID-token groups and emergency access; the owner accepted the tenant-isolation evidence without an organizational cross-tenant test. The flag `DRUPAL_OIDC_POC=1` is enabled only on staging; production activation requires separate approval. Historical Nginx logs contained authorization codes; staging now omits query strings. The Traefik network attachment still needs reconciliation with its deployment configuration. See `docs/poc/oidc.md` for evidence and limitations.
 
+The 2026-12-04 Phase 1 gate audit is incomplete: staging has two configuration differences and the host `pre-commit --all-files` run failed on exported YAML line lengths and missing `hadolint` and `php`. See the Phase 1 Quality Gate in `docs/ROADMAP.md` for the evidence and follow-up tasks. Both Swarm configs for revision `727957288c94d49d` match the current files; PHP and cron still mount the byte-identical earlier settings config. Preserve the current staging configuration until its differences are understood.
+
 ## Security Constraints
 
 The Nginx configuration is a task 1.4 skeleton and is not production-hardened; deny-list and security checks are scheduled for task 4.4. The image copies `docker/drupal/settings.php`, which reads secret files and was used for an isolated site installation.

@@ -22,6 +22,8 @@ docker exec $(docker ps -q -f label=com.docker.swarm.service.name=drupal_php) ve
 
 Before rendering or deploying, derive the non-secret configuration values from the actual networks and tracked files:
 
+On 2026-12-04 both Swarm configs for revision `727957288c94d49d` were verified byte-for-byte against the corresponding files. Nginx mounts that revision; PHP and cron mount an earlier settings config with identical content. Recompute the revision after any file change and verify both referenced configs before deploying. The staging database currently differs from sync in `canvas.js_component.fef` and `gin.settings`; investigate before importing or exporting configuration.
+
 ```sh
 export DRUPAL_INGRESS_CIDR="$(docker network inspect "${DRUPAL_INGRESS_NETWORK:-drupal-net}" --format '{{(index .IPAM.Config 0).Subnet}}')"
 export TUNNEL_NET_CIDR="$(docker network inspect "${TUNNEL_NET_NAME:-tunnel-net}" --format '{{(index .IPAM.Config 0).Subnet}}')"
