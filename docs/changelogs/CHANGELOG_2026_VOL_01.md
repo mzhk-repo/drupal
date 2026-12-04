@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-04 — Complete Phase 1 Quality Gate
+
+- **Context:** The owner approved updating staging images with the exported operator configuration.
+- **Change:** Update staging PHP, cron and Nginx to images built and published by the owner from commit `569cf758a97f043055c2cede0d67527f530c4e3a`, preserving the mounted Nginx logging config and existing data.
+- **Verification:** All 292 sync YAML files in the PHP image matched the repository. New PHP, cron and Nginx tasks became healthy; all four services reported 1/1, HTTPS home and login returned 200, and `drush config:status` reported no differences. All five pre-commit hooks passed with the new Canvas export tracked. Existing clean-install and Compose timing evidence was not repeated.
+- **Risks:** OIDC evidence limits and the exposed client secret remain owner-accepted; historical Nginx logs contain authorization codes. Reconcile Traefik ingress in its deployment configuration and measure full staging readiness in task 5.9.
+- **Rollback:** Review the operator configuration and image pairing before any rollback; retain staging data and secrets. The previous image contains an older sync export.
+
 ## 2026-12-04 — Reconcile Phase 1 gate checks
 
 - **Context:** The owner identified the staging configuration differences as administrator changes and requested a minimal completion of the Phase 1 checks without rebuilding production images.
