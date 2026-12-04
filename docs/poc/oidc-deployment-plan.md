@@ -1,5 +1,7 @@
 # OIDC PoC deployment — review draft
 
+**Status 2026-12-04:** The owner approved and completed the staging migration and PoC deployment; backup and rollback preparation were explicitly waived for test data. The owner accepted the available tenant-isolation evidence. This document's original migration prerequisites below describe the earlier proposal; current evidence is in `oidc.md` and current operations are in `docs/RUNBOOK.md`. Production activation remains subject to separate approval.
+
 This is a proposal for the common `drupal` stack used in each isolated environment. It is not an authorization to publish images, create a secret, change staging or run a deployment. The owner approves those operations separately. The PoC flag defaults to off and must stay off in production until separately approved.
 
 ## Prepared changes

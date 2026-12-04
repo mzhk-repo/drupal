@@ -261,7 +261,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     docker service inspect drupal_php --format '{{json .Endpoint.Ports}}' | jq -e '. == null or . == []'
     ```
 
-### [ ] Задача 1.8: PoC вибору OIDC-модуля (R2) — звіт
+### [x] Задача 1.8: PoC вибору OIDC-модуля (R2) — звіт
+
+**Рішення власника:** обрано `oidc 2.3.3` із проєктним Entra Realm; staging PoC прийнято. Негативний вхід особистим акаунтом відхилив Entra; тест з акаунтом іншого організаційного tenant не проводився і власник прийняв це обмеження. Увімкнення в production потребує окремого погодження. Докази та обмеження — у `docs/poc/oidc.md`.
 
 - **Ціль:** Затверджене рішення, який OIDC-модуль іде в production, з перевіреним контрактом Entra ID на реальному HTTPS-домені.
 - **Залежності:** 1.7

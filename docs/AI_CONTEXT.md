@@ -4,13 +4,13 @@ Compact orientation for AI agents. `docs/SPEC.md`, `docs/ROADMAP.md`, and applic
 
 ## Project Summary
 
-A university portal is planned to replace Drupal 7 with Drupal 11, preserving the news archive and redirects. Local Compose, image definitions, Composer and exported site configuration are present; installation has been validated in an isolated local environment, while Swarm infrastructure is not yet deployed. See the roadmap for current task status.
+A university portal is planned to replace Drupal 7 with Drupal 11, preserving the news archive and redirects. Local Compose, image definitions, Composer and exported site configuration are present; installation has been validated in an isolated local environment, and a staging Swarm stack is deployed. See the roadmap for current task status.
 
 ## Key Decisions
 
 - Ukrainian is primary; English covers new static pages and menus. The D7 news archive is Ukrainian.
 - A temporary `d7_source` schema in the same MariaDB instance supplies migration data; remove it after cut-over and stabilization. Retain the agreed news and file migration and redirect checks.
-- Dev/stage and production use the same `drupal` stack, resource names, variables, manifests and scripts in separate Swarm clusters; values and data differ. The existing staging stack still uses the old name and requires a separate approved migration. Local Compose is a development tool.
+- Dev/stage and production use the same `drupal` stack, resource names, variables, manifests and scripts in separate Swarm clusters; values and data differ. Staging was migrated to this naming on 2026-12-04. Local Compose is a development tool.
 - SMTP, Drupal system email and email forms are outside MVP; `drush uli` provides emergency `uid=1` access.
 - OpenCloud structured lists are generated server-side and saved as HTML. Editors select a configured type and source and trigger manual refresh; developers configure mappings and optional schedules. On failure retain the last successful result and report the error to editors. Files open directly in OpenCloud.
 
@@ -24,7 +24,7 @@ Target: Drupal Core 11.4 using the `standard` profile, Canvas and selected Drupa
 
 2026-12-01 Composer resolution: CMS template/installer 2.2.10, core 11.4.14, PHP 8.5.13, Composer 2.11.3, Drush 13.8.1. Direct contrib: Pathauto 1.16.0, Metatag 2.2.8, Schema.org Metatag 3.1.0, Simple XML Sitemap 4.2.3; their selected stable releases are covered by Drupal's security advisory policy. `composer audit` found no reported advisories for the lock at that time. The CMS template also requires Canvas Translate 1.0.0-beta1, which has no stable security-covered release; treat this as an unresolved security risk, not as cleared by audit. Other Drupal modules locked: Canvas 1.13.0, Configuration Language Lock 1.0.2, CTools 4.1.2 and Token 1.18.0 have security-covered stable releases; Recipe Locale 1.0.0 coverage was not verified. The CMS Installer 2.2.10 is security-covered. Exact transitive versions are in `composer.lock`.
 
-Task 1.8 has a development PoC, not a production module selection. The `oidc 2.3.3` Realm fails closed unless `DRUPAL_OIDC_POC=1`, in either environment. Leave the flag unset in production until explicitly approved. An isolated local experiment used the actual Realm, a signed synthetic ID token, the OIDC callback and MariaDB authmap; it covered JIT, repeat login, groups, email collision, uid-1 mapping and `drush uli`, with a synthetic token endpoint. It was not an Entra or browser callback test and the full harness was temporary. Runtime settings override tenant and client IDs, disable email synchronization and account auto-linking, and keep those identifiers out of exported config. An earlier isolated concurrency experiment used real MariaDB services but is not a retained regression test. Synthetic tests report a PHP 8.5 deprecation in `sop/jwx`. The exported configuration enables site-wide authentication guards. Staging and production remain unchanged; review `docs/poc/oidc-deployment-plan.md` before any deployment. See `docs/poc/oidc.md` for evidence and limitations.
+Task 1.8 selects `oidc 2.3.3` with the project Entra Realm following the owner-accepted staging PoC. Staging `drupal` on `drupal-net` passed real Entra login, repeat login, verified ID-token groups and emergency access; the owner accepted the tenant-isolation evidence without an organizational cross-tenant test. The flag `DRUPAL_OIDC_POC=1` is enabled only on staging; production activation requires separate approval. Historical Nginx logs contained authorization codes; staging now omits query strings. The Traefik network attachment still needs reconciliation with its deployment configuration. See `docs/poc/oidc.md` for evidence and limitations.
 
 ## Security Constraints
 
@@ -56,7 +56,7 @@ The Nginx configuration is a task 1.4 skeleton and is not production-hardened; d
 
 ## Known Assumptions
 
-Targets in the specification are not runtime evidence. Capacity, TTFB, infrastructure and implementation details still need the roadmap's PoCs and acceptance checks; the OIDC module choice remains open. The proposed test-only tools in roadmap D6 require approval.
+Targets in the specification are not runtime evidence. Capacity, TTFB, infrastructure and implementation details still need the roadmap's PoCs and acceptance checks; OIDC production activation remains unapproved. The proposed test-only tools in roadmap D6 require approval.
 
 ## Task 1.6: Base installation verified in isolation
 
@@ -70,7 +70,7 @@ Configuration including Canvas was exported with Drush and reproduced on a clean
 
 The current Swarm manager `pinokew` is labelled `drupal=primary`; another registered node was down. On 2026-12-03 images from commit `67d1279` were published to private GHCR packages. With explicit approval, Traefik and cloudflared moved to a dedicated `tunnel-net`; cloudflared also joined `monitoring_net`. Drupal staging uses a separate ingress overlay shared only by Traefik and its Nginx; proxy settings are mounted as versioned Swarm configs over the immutable images. The site was installed on a new staging database, `drush deploy` succeeded, config status was clean, and HTTPS home and login returned 200 with client IP verified. The user reports Cloudflare cache, Rocket Loader, Always Online and cookie bypass settings configured and verified. On 2026-12-03 the PHP and Nginx images were updated for Coffee 2.0.2 and `zend.assertions=-1`. Staging CLI, FPM configuration and cron CLI reported `-1`; `drush deploy` completed without the Canvas assertion warning. The final audit observed all four services 1/1 healthy, clean config status, HTTPS 200, an absolute HTTPS URL, no MariaDB or PHP published ports, and 339 GiB available on `/srv/drupal`. The owner closed task 1.7 while deferring the unmeasured initial deployment timing to the staging drill in 5.9; the administrator accepts responsibility for disk capacity. User data and secrets must be preserved.
 
-The target stack and ingress are `drupal` and `drupal-net`; the observed staging resources remain `drupal-stg` and `drupal-stg-ingress`. Do not deploy the new stack beside the old one: both would target the same MariaDB bind mount. Coordinate a separately approved migration, rollback and Traefik ingress change. Phase 5 bootstrap must create the overlay idempotently and verify Traefik connectivity.
+The staging stack and ingress are now `drupal` and `drupal-net`; the old stack was removed. Never run two MariaDB services against the same bind mount. Phase 5 bootstrap must create the overlay idempotently and verify Traefik connectivity.
 
 ## Open Questions
 

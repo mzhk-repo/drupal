@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-04 — Accept staging OIDC PoC (P1.8)
+
+- **Context:** The owner accepted the staging PoC and the available tenant isolation evidence without an organizational cross-tenant account test.
+- **Change:** Select `oidc 2.3.3` with the project Entra Realm, record staging migration and acceptance, and update the Nginx access log to omit query strings.
+- **Verification:** The owner reported successful first and repeat Entra logins and uid-1 access; a verified token session contained 11 groups. Entra rejected an external personal account and the mapping count remained one. Composer audit reported no advisories; Nginx syntax passed and a staging request logged its path without its query. All four staging services reported 1/1.
+- **Risks:** A foreign organizational tenant and guest account were not tested; secret-log scans were targeted, and historical Nginx logs contain authorization codes. The owner accepted continued use of the exposed client secret. Traefik's network attachment needs reconciliation with its deployment configuration. Production activation requires separate approval.
+- **Rollback:** Revert documentation and Nginx template changes; reconcile the staging service configuration through an approved deployment. Preserve staging data and secrets.
+
 ## 2026-12-04 — Unify environment deployment names
 
 - **Context:** The owner specified that staging and production use identical stack, network, secret and variable names, manifests, scripts and configuration, with only environment values and data differing.
@@ -159,6 +167,14 @@
 - **Verification:** Existing staging CLI, FPM configuration and cron CLI report `1`; all four services report 1/1 replicas. Production and development images built locally and report `-1` in CLI and FPM configuration; production FPM configuration validation succeeded. Live acceptance remains pending.
 - **Risks:** Running staging containers retain the old configuration until a new image is deployed; health and configuration cleanliness were not rechecked in this change.
 - **Rollback:** Revert the PHP configuration change; for a staging deployment restore the prior PHP and cron image and preserve data and secrets.
+
+## 2026-12-04 — Migrate staging for OIDC PoC (P1.8, partial)
+
+- **Context:** The owner approved migration of the test staging stack and accepted loss of staging data without backup or rollback preparation.
+- **Change:** Replace `drupal-stg` with `drupal`, attach Traefik to `drupal-net`, retain existing database secrets, and deploy the OIDC PoC images by digest with the PoC flag enabled. Enable cron after `drush deploy`.
+- **Verification:** The old MariaDB container stopped before the new stack started. All four services reached 1/1; `drush deploy` succeeded, configuration status was clean, and home and login returned HTTPS 200. The owner reports successful first and repeat Entra logins and emergency uid-1 access; one authmap entry exists after login, without a pre-login count.
+- **Risks:** Historical Nginx logs contain two OIDC authorization code parameters. The owner approved a staging Nginx config update; syntax validation passed and a staging request confirmed the original path is logged without its query. A later real Entra session contained 11 verified ID-token groups; an outside personal account was rejected by Entra and no new authmap entry appeared. A targeted scan of recent service logs found no code parameters or JWT patterns. Cross-tenant token rejection by Drupal, invited guest behavior and exhaustive secret-log review remain unverified. The owner accepted continuing with a client secret exposed in conversation. Traefik has a live network attachment that must be retained in its deployment configuration.
+- **Rollback:** No rollback was prepared, as agreed by the owner.
 
 ## 2026-12-03 — Bring up Drupal staging (P1.7, partial)
 
