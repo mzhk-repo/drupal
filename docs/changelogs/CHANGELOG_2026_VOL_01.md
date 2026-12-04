@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-04 — Guard external identity mappings (P1.8 partial)
+
+- **Context:** Continue the development-only OIDC PoC with the callback still fail-closed.
+- **Change:** Reject resolving or creating external uid-1 authmap entries, reject direct external uid-1 login finalization and OIDC linking of existing accounts, and restrict OIDC login/callback routes to the Entra realm. Add unit and MariaDB-backed Drupal kernel coverage.
+- **Verification:** PHPUnit unit suite reports 42 cases and 199 assertions with the existing `sop/jwx` deprecation; the MariaDB kernel test passes with 8 assertions. PHPCS, targeted PHPStan and Yamllint pass. Real externalauth rejects uid-1 mappings and preserves ordinary registration and lookup. The real OIDC controller with a synthetic token source exercised JIT, repeat lookup and an email collision without linking the existing account. Browser login accepted uid 1 and rejected uid 2 after clearing an empty discovery cache.
+- **Risks:** The synthetic controller experiment bypasses the Realm and is not a signed-token or Entra test. The contrib login subscriber produced duplicate email values after the collision; the intended safe policy remains unresolved. Verified-group provenance, tenant configuration, other authentication providers, callback/session edge cases and the root cause of the empty discovery cache remain unverified. Module activation changes site-wide authentication; do not deploy or enable it on staging.
+- **Rollback:** Revert the guards, routes, tests and documentation; rebuild caches only in the affected development environment.
+
 ## 2026-12-03 — Guard local password and one-time login (P1.8 partial)
 
 - **Context:** Protect the emergency account while the development-only OIDC callback remains fail-closed.

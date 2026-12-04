@@ -1,4 +1,19 @@
 services:
+  university_site.oidc_realm_access:
+    class: Drupal\university_site\Access\OidcRealmAccess
+    arguments: ['@oidc.openid_connect_session']
+  university_site.oidc_route_subscriber:
+    class: Drupal\university_site\EventSubscriber\OidcRouteSubscriber
+    tags:
+      - {name: event_subscriber}
+  university_site.protected_external_auth:
+    class: Drupal\university_site\Authentication\ProtectedExternalAuth
+    decorates: externalauth.externalauth
+    arguments: ['@university_site.protected_external_auth.inner']
+  university_site.protected_authmap:
+    class: Drupal\university_site\Authentication\ProtectedAuthmap
+    decorates: externalauth.authmap
+    arguments: ['@university_site.protected_authmap.inner']
   university_site.local_user_authentication:
     class: Drupal\university_site\Authentication\LocalUserAuthentication
     decorates: user.auth
