@@ -1,0 +1,8 @@
+_core:
+  default_config_hash: IdNKAtEZ0o6djTcRW3YN1w3mnXjM-OknJsfYTVPVrnw
+generic_realms: {  }
+login_path: null
+redirect_403: true
+link_existing_account: false
+disable_user_routes: true
+show_session_expired_message: true

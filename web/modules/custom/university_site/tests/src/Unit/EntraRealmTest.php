@@ -13,6 +13,7 @@ use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreExpirableInterface;
 use Drupal\Core\Lock\LockBackendInterface;
+use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
 use Drupal\oidc\JsonHttp\JsonHttpClientInterface;
 use Drupal\oidc\JsonHttp\JsonHttpPostRequestInterface;
@@ -323,12 +324,30 @@ final class EntraRealmTest extends UnitTestCase {
     }
     $token = $payload . '.' . $encode($signature);
 
-    $failure_exception = NULL;
     try {
-      $realm->getJsonWebTokensForLogin('signed-state', 'synthetic-code');
+      Settings::getInstance();
+      $original_settings = Settings::getAll();
+    }
+    catch (\BadMethodCallException) {
+      $original_settings = [];
+    }
+    new Settings(['university_oidc_poc' => $failure !== 'valid-gated'] + $original_settings);
+    $failure_exception = NULL;
+    $result = NULL;
+    try {
+      $result = $realm->getJsonWebTokensForLogin('signed-state', 'synthetic-code');
     }
     catch (\Throwable $e) {
       $failure_exception = $e;
+    }
+    finally {
+      new Settings($original_settings);
+    }
+    if (in_array($failure, ['valid', 'azp-valid', 'no-groups'], TRUE)) {
+      self::assertNull($failure_exception);
+      self::assertSame('synthetic-sub', $result->getId());
+      self::assertSame($failure === 'no-groups' ? NULL : ['synthetic-group'], $result->getClaim('groups'));
+      return;
     }
     self::assertInstanceOf(\RuntimeException::class, $failure_exception);
     $expected = [
@@ -337,9 +356,7 @@ final class EntraRealmTest extends UnitTestCase {
       'issuer' => "Validation of claim 'iss' failed.",
       'audience' => "Validation of claim 'aud' failed.",
       'expired' => "Validation of claim 'exp' failed.",
-      'valid' => 'ID-token validation is not yet implemented.',
-      'azp-valid' => 'ID-token validation is not yet implemented.',
-      'no-groups' => 'ID-token validation is not yet implemented.',
+      'valid-gated' => 'ID-token validation is not yet implemented.',
       'algorithm' => 'Invalid ID-token algorithm.',
       'missing-exp' => 'Invalid ID-token expiration.',
       'tenant' => 'Invalid ID-token tenant.',
@@ -373,6 +390,7 @@ final class EntraRealmTest extends UnitTestCase {
       'audience' => ['audience'],
       'expired' => ['expired'],
       'valid' => ['valid'],
+      'valid-gated' => ['valid-gated'],
       'azp-valid' => ['azp-valid'],
       'no-groups' => ['no-groups'],
       'algorithm' => ['algorithm'],
@@ -408,6 +426,9 @@ final class EntraRealmTest extends UnitTestCase {
     $challenge = '';
     $http->expects($this->once())->method('post')->willReturnCallback(static function (JsonHttpPostRequestInterface $request) use (&$challenge): array {
       $params = $request->getFormParams();
+      self::assertNull($request->getBasicAuth());
+      self::assertSame('synthetic-client', $params['client_id'] ?? NULL);
+      self::assertSame('synthetic-test-secret', $params['client_secret'] ?? NULL);
       self::assertSame('synthetic-code', $params['code']);
       self::assertSame('authorization_code', $params['grant_type']);
       self::assertSame('https://site.example.test/oidc/login-redirect', $params['redirect_uri']);

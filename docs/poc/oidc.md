@@ -1,5 +1,11 @@
 # OIDC module PoC — 2026-12-03
 
+## Current status — 2026-12-04
+
+The Realm returns validated tokens only when `DRUPAL_OIDC_POC=1` and `DRUPAL_ENV` is `local` or `staging`; otherwise it fails closed. No staging deployment or production selection has occurred. A disposable local Drupal/MariaDB experiment used the actual Realm, a synthetic signed RS256 ID token, the actual OIDC callback and real externalauth/authmap. It observed JIT, repeat login, the validated `groups` claim, rejection of an existing uid-1 mapping, and a collision with an existing email without creating a duplicate email. `drush uli` worked for uid 1 and the uid-2 reset link was rejected. The token endpoint was a synthetic HTTP client, and the controller was invoked directly: this is not an Entra, browser callback or staging test. The full integration harness was temporary; the signed-token, mapping and route tests remain in the repository.
+
+The token request now uses `client_secret_post`. `ENTRA_TENANT_ID` and `ENTRA_CLIENT_ID` are runtime settings overrides; the PoC disables email synchronization and existing-account auto-linking through settings overrides. Drush exported the module configuration from a clean installation based on the existing sync directory. Exported `client_secret: null` is permitted, but the secret value and tenant value must remain absent. The staging review draft and explicit prerequisites are in [oidc-staging-plan.md](oidc-staging-plan.md). Prior sections document earlier partial slices and do not supersede this status.
+
 ## Development PoC: initial TDD slice (incomplete)
 
 ### Callback and account safeguards, 2026-12-04

@@ -30,6 +30,22 @@ $databases['default']['default'] = [
 $settings['hash_salt'] = $readSecret('drupal_hash_salt');
 $settings['config_sync_directory'] = '../config/sync';
 $settings['file_private_path'] = '../private';
+$settings['university_oidc_poc'] = in_array(getenv('DRUPAL_ENV'), ['local', 'staging'], TRUE) && getenv('DRUPAL_OIDC_POC') === '1';
+
+$entraTenant = getenv('ENTRA_TENANT_ID');
+$entraClient = getenv('ENTRA_CLIENT_ID');
+if ($entraClient !== FALSE && $entraClient !== '') {
+  $config['oidc.realm.university_entra']['client_id'] = $entraClient;
+}
+if ($entraTenant !== FALSE && $entraTenant !== '') {
+  $config['oidc.realm.university_entra']['tenant_id'] = $entraTenant;
+  $config['oidc.realm.university_entra']['config_url'] = 'https://login.microsoftonline.com/' . strtolower($entraTenant) . '/v2.0/.well-known/openid-configuration';
+  $config['oidc.realm.university_entra']['email_claim'] = '';
+  $config['oidc.realm.university_entra']['id_claim'] = 'sub';
+  $config['oidc.realm.university_entra']['request_userinfo'] = FALSE;
+  $config['oidc.realm.university_entra']['default_rid'] = NULL;
+  $config['oidc.settings']['link_existing_account'] = FALSE;
+}
 
 $trustedHost = getenv('DRUPAL_TRUSTED_HOST');
 $trustedProxies = getenv('DRUPAL_TRUSTED_PROXIES');

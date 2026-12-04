@@ -10,6 +10,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreExpirableInterface;
 use Drupal\Core\Lock\LockBackendInterface;
+use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
 use Drupal\oidc\JsonHttp\JsonHttpClientInterface;
 use Drupal\oidc\JsonHttp\JsonHttpPostRequest;
@@ -235,7 +236,8 @@ final class EntraRealm extends GenericOpenidConnectRealm {
     }
     $tokens = $this->getJsonWebTokens(
       JsonHttpPostRequest::create($this->getTokenEndpoint())
-        ->setBasicAuth($this->getClientId(), $secret)
+        ->addFormParameter('client_id', $this->getClientId())
+        ->addFormParameter('client_secret', $secret)
         ->addFormParameter('code', $code)
         ->addFormParameter('grant_type', 'authorization_code')
         ->addFormParameter('redirect_uri', $transaction['redirect_uri'])
@@ -278,6 +280,9 @@ final class EntraRealm extends GenericOpenidConnectRealm {
     $groups = $tokens->getClaim('groups');
     if ($groups !== NULL && (!is_array($groups) || !array_is_list($groups) || count(array_filter($groups, static fn($group): bool => !is_string($group) || $group === '')) > 0)) {
       throw new \RuntimeException('Invalid ID-token groups.');
+    }
+    if (Settings::get('university_oidc_poc', FALSE) === TRUE) {
+      return $tokens;
     }
     throw new \RuntimeException('ID-token validation is not yet implemented.');
   }

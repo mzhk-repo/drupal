@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-04 — Prepare controlled OIDC staging PoC (P1.8 partial)
+
+- **Context:** Complete the approved local signed-token PoC and prepare staging for review without changing it.
+- **Change:** Use `client_secret_post`; supply tenant and client ID through runtime settings, disable email synchronization and automatic linking, and allow the validated Realm callback only with an explicit local/staging PoC flag. Export module configuration through Drush; permit a null or empty `client_secret` key in the roadmap acceptance criterion. Allow Drupal's empty-map YAML formatting in Yamllint. Add a staging override and review plan.
+- **Verification:** In isolated Drupal/MariaDB, a temporary harness exercised the actual Realm, signed synthetic JWT, callback controller and authmap: JIT, repeated login, verified groups, email collision and uid-1 mapping checks passed; uid-1 `drush uli` worked and uid-2 reset was denied. The synthetic secret was readable as uid 82 with mode 0400. The configuration was exported by Drush, including two user displays added by OIDC; another clean database installed that final export with clean `config:status`. The export contained neither the synthetic tenant nor secret value. PHPUnit unit suite reported 43 cases and 211 assertions with the existing `sop/jwx` deprecation; the MariaDB kernel test passed with 8 assertions. PHPCS, PHPStan, targeted Yamllint, Composer validation/audit, Gitleaks history and change scan, Compose builds and synthetic merged-stack validation passed; Composer warned about the exact OIDC version pin.
+- **Risks:** The endpoint was simulated and the callback controller called directly; real Entra, browser callback, groups verification on staging and a full staging rollback remain unverified. The full local integration harness was temporary. The exported configuration enables site-wide guards; staging and production were not changed. The PoC flag must remain unset in production.
+- **Rollback:** Revert the settings, Compose, Drush-exported configuration, Realm and tests, staging draft and documentation; preserve existing data and secrets.
+
 ## 2026-12-04 — Guard external identity mappings (P1.8 partial)
 
 - **Context:** Continue the development-only OIDC PoC with the callback still fail-closed.

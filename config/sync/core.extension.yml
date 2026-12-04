@@ -44,6 +44,7 @@ module:
   navigation: 0
   navigation_extra_tools: 0
   node: 0
+  oidc: 0
   options: 0
   page_cache: 0
   path: 0
@@ -56,10 +57,12 @@ module:
   taxonomy: 0
   text: 0
   trash: 0
+  university_site: 0
   update: 0
   user: 0
   views_ui: 0
   workflows: 0
+  externalauth: 10
   views: 10
   standard: 1000
 theme:

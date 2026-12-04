@@ -16,6 +16,15 @@ targetEntityType: user
 bundle: user
 mode: compact
 content:
+  display_name:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 20
+    region: content
   user_picture:
     type: image
     label: hidden
@@ -28,5 +37,7 @@ content:
     weight: 0
     region: content
 hidden:
+  family_name: true
+  given_name: true
   langcode: true
   member_for: true

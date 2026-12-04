@@ -1,0 +1,16 @@
+name: 'University Entra'
+config_url: ''
+client_id: ''
+client_secret: null
+scopes:
+  - profile
+request_userinfo: false
+id_claim: sub
+username_claim: preferred_username
+email_claim: email
+email_verified_claim: email_verified
+given_name_claim: given_name
+family_name_claim: family_name
+auth_only: false
+display_name_format: '[user:account-name]'
+default_rid: null

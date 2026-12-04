@@ -754,12 +754,12 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Критерії прийняття (Acceptance Criteria):**
     - Вхід із дозволеного tenant працює; спроба з іншого tenant відхиляється (AC-03; ручний інтеграційний тест на staging).
     - Початок OIDC-флоу веде на `login.microsoftonline.com/<ваш tenant>/` із `state`, `nonce` і PKCE-параметрами (якщо підтримує модуль).
-    - У `config/sync` немає `client_secret` і значення `ENTRA_TENANT_ID` (штатні Drupal UUID дозволені).
+    - У `config/sync` немає значення клієнтського секрету та значення `ENTRA_TENANT_ID` (штатні Drupal UUID дозволені). Ключ `client_secret` із `null` або порожнім рядком допустимий.
 - **Перевірка (Validation):**
 
     ```bash
     test -z "$(docker compose exec -T php vendor/bin/drush config:status --format=list)"
-    ! grep -rq 'client_secret' config/sync
+    php -r 'require "vendor/autoload.php"; $check = function ($data) use (&$check) { foreach ($data as $key => $value) { if ($key === "client_secret" && $value !== null && $value !== "") return false; if (is_array($value) && !$check($value)) return false; } return true; }; foreach (glob("config/sync/*.yml") as $file) { if (!$check(\Symfony\Component\Yaml\Yaml::parseFile($file))) exit(1); }'
     ! grep -rqF "$ENTRA_TENANT_ID" config/sync
     R=$(curl -s -o /dev/null -w '%{redirect_url}' "https://stg.site.edu.ua/openid-connect/<client_id>")
     echo "$R" | grep -q "login.microsoftonline.com/$ENTRA_TENANT_ID/" && echo "$R" | grep -q 'state=' && echo "$R" | grep -q 'nonce='
