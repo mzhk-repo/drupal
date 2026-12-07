@@ -1,0 +1,23 @@
+uuid: cfd93f44-d3ef-45c0-9fe5-e5f5594c7bdf
+langcode: uk
+status: true
+dependencies:
+  config:
+    - node.type.news
+  module:
+    - node
+id: news
+label: Новини
+type: 'canonical_entities:node'
+pattern: '/news/[node:created:custom:Y-m-d]/[node:title]'
+selection_criteria:
+  73c82eed-8feb-4079-b483-323b8760af7a:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      news: news
+selection_logic: and
+weight: 0
+relationships: {  }

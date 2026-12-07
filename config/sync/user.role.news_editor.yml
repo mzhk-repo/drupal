@@ -4,11 +4,23 @@ status: true
 dependencies:
   config:
     - filter.format.basic_html
+    - media.type.document
+    - media.type.image
+    - node.type.news
   module:
     - filter
+    - media
+    - node
 id: news_editor
 label: 'Редактор новин'
 weight: 4
 is_admin: false
 permissions:
+  - 'access content overview'
+  - 'create document media'
+  - 'create image media'
+  - 'create news content'
+  - 'edit any news content'
   - 'use text format basic_html'
+  - 'view media'
+  - 'view own unpublished content'

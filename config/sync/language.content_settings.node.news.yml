@@ -1,0 +1,11 @@
+uuid: 7385034c-87b9-4f62-a6c3-87ce45337811
+langcode: uk
+status: true
+dependencies:
+  config:
+    - node.type.news
+id: node.news
+target_entity_type_id: node
+target_bundle: news
+default_langcode: uk
+language_alterable: false

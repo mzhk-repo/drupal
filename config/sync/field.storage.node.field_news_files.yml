@@ -1,0 +1,20 @@
+uuid: ef4a575c-fbdf-4a9f-bc33-7c89ec2ee9d4
+langcode: uk
+status: true
+dependencies:
+  module:
+    - media
+    - node
+id: node.field_news_files
+field_name: field_news_files
+entity_type: node
+type: entity_reference
+settings:
+  target_type: media
+module: core
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

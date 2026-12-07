@@ -1,0 +1,11 @@
+uuid: 267a21db-7cf4-4c50-88df-58e67fcc3d70
+langcode: uk
+status: true
+dependencies: {  }
+name: Новина
+type: news
+description: null
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: true

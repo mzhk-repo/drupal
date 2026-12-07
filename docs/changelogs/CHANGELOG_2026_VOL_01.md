@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-07 — Configure news, categories and aliases (P2.2)
+
+- **Context:** Provide a Ukrainian news content type and public listing using existing media bundles and approved Pathauto dependencies.
+- **Change:** Configure news fields and displays, category vocabulary, 25 MB image/document limits, editorial permissions, published-news view and dated transliterated Pathauto pattern. Export configuration with Drush; add a kernel test for published news and aliases.
+- **Verification:** Kernel tests for news aliases and role permissions passed (2 tests, 68 assertions); PHPCS, PHPStan, Yamllint and Gitleaks passed. On an isolated site `/news` and the news alias returned HTTP 200, unpublished content was absent from the listing, the editor form contained all fields and Media Library buttons, and Basic HTML filtered a synthetic script. Drupal's field-derived size validator accepted synthetic 24 MiB file metadata and rejected 26 MiB for both media types. The export imported into a second empty database; after reimport following translation installation, config status was clean and no entity definition updates remained.
+- **Risks:** Actual browser-based media upload and PHP/web-server enforcement of an oversized transfer were not exercised. Staging and production were not changed. Local installation still reports upstream translation warnings, and the Pathauto setting is limited to nodes.
+- **Rollback:** Revert the exported configuration and kernel test; review existing news and media data before any configuration removal in a deployed environment.
+
 ## 2026-12-07 — Verify registration and emergency access (P2.1)
 
 - **Context:** Follow up the independent audit of task 2.1 without changing staging or production.

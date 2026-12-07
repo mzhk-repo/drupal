@@ -1,0 +1,19 @@
+uuid: c1f9bd81-7ad0-48a2-bc6f-c20f82b5d5c9
+langcode: uk
+status: true
+dependencies:
+  module:
+    - node
+    - text
+id: node.body
+field_name: body
+entity_type: node
+type: text_long
+settings: {  }
+module: text
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

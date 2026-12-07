@@ -62,7 +62,11 @@ Targets in the specification are not runtime evidence. Capacity, TTFB, infrastru
 
 ## Task 2.1: Editorial roles and languages
 
-The repository export defines Ukrainian as default and English with `/en`, and enables content translation for existing Canvas pages and menu links. `news_editor`, `news_moderator` and `news_author` can use Basic HTML and have no `administer *` permissions; the existing `content_editor` also lost `administer url aliases`. Permissions for the future news content type belong to task 2.2. Full HTML remains administrator-only. The owner accepted `/user/register` returning 302 to `/user/login` under the existing OIDC policy instead of the task's 403/404 criterion. This was validated in isolated databases; staging has not received these changes. Canvas editing and multilingual behavior remain task 2.5.
+The repository export defines Ukrainian as default and English with `/en`, and enables content translation for existing Canvas pages and menu links. `news_editor`, `news_moderator` and `news_author` can use Basic HTML and have no `administer *` permissions; the existing `content_editor` also lost `administer url aliases`. News permissions were added in task 2.2. Full HTML remains administrator-only. The owner accepted `/user/register` returning 302 to `/user/login` under the existing OIDC policy instead of the task's 403/404 criterion. This was validated in isolated databases; staging has not received these changes. Canvas editing and multilingual behavior remain task 2.5.
+
+## Task 2.2: News
+
+The repository export defines Ukrainian news with Basic HTML, image and multiple document media references, and `news_category`. Pathauto generates `/news/YYYY-MM-DD/<transliterated-title>` for nodes; `/news` lists published news. Existing image and document media fields have a 25 MB limit. The three news roles can create news and the required media; authors edit their own news, while editors and moderators can edit any news. Kernel, HTTP and isolated configuration-import checks passed; interactive media uploads and staging deployment remain unverified.
 
 ## Task 1.6: Base installation verified in isolation
 

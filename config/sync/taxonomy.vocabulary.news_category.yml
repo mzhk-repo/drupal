@@ -1,0 +1,9 @@
+uuid: 56001fcb-afa9-424d-8520-a0f76eec4be4
+langcode: uk
+status: true
+dependencies: {  }
+name: 'Категорії новин'
+vid: news_category
+description: null
+weight: 0
+new_revision: false
