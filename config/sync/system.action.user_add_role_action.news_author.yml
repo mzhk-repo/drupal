@@ -1,0 +1,14 @@
+uuid: 29ea36b9-d96b-43e1-9df4-ca0d7f57d3da
+langcode: uk
+status: true
+dependencies:
+  config:
+    - user.role.news_author
+  module:
+    - user
+id: user_add_role_action.news_author
+label: 'Додати роль News author до вибраних користувачів'
+type: user
+plugin: user_add_role_action
+configuration:
+  rid: news_author

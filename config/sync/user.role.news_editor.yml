@@ -1,0 +1,14 @@
+uuid: 36f10dfa-3f54-4cd4-b0a4-42bca4373778
+langcode: uk
+status: true
+dependencies:
+  config:
+    - filter.format.basic_html
+  module:
+    - filter
+id: news_editor
+label: 'Редактор новин'
+weight: 4
+is_admin: false
+permissions:
+  - 'use text format basic_html'

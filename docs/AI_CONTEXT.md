@@ -60,6 +60,10 @@ The Nginx configuration is a task 1.4 skeleton and is not production-hardened; d
 
 Targets in the specification are not runtime evidence. Capacity, TTFB, infrastructure and implementation details still need the roadmap's PoCs and acceptance checks; OIDC production activation remains unapproved. The proposed test-only tools in roadmap D6 require approval.
 
+## Task 2.1: Editorial roles and languages
+
+The repository export defines Ukrainian as default and English with `/en`, and enables content translation for existing Canvas pages and menu links. `news_editor`, `news_moderator` and `news_author` can use Basic HTML and have no `administer *` permissions; the existing `content_editor` also lost `administer url aliases`. Permissions for the future news content type belong to task 2.2. Full HTML remains administrator-only. The owner accepted `/user/register` returning 302 to `/user/login` under the existing OIDC policy instead of the task's 403/404 criterion. This was validated in isolated databases; staging has not received these changes. Canvas editing and multilingual behavior remain task 2.5.
+
 ## Task 1.6: Base installation verified in isolation
 
 Task 1.6 is complete for the agreed Core standard-profile approach. A previous disposable CMS installer attempt failed when it tried to modify a read-only `composer.json`; production code must remain immutable. The setup adds `docker/drupal/settings.php` and mounts `config/sync` into PHP and cron.

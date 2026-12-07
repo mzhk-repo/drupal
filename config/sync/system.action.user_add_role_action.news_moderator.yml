@@ -1,0 +1,14 @@
+uuid: 5e041ffe-4b63-4842-b76b-e2616018b831
+langcode: uk
+status: true
+dependencies:
+  config:
+    - user.role.news_moderator
+  module:
+    - user
+id: user_add_role_action.news_moderator
+label: 'Додати роль News moderator до вибраних користувачів'
+type: user
+plugin: user_add_role_action
+configuration:
+  rid: news_moderator

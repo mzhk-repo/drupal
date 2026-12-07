@@ -1,0 +1,14 @@
+uuid: dc335e1b-b9ba-42c2-8f23-16b49e5efefb
+langcode: uk
+status: true
+dependencies:
+  config:
+    - user.role.news_author
+  module:
+    - user
+id: user_remove_role_action.news_author
+label: 'Вилучити роль News author у вибраних користувачів'
+type: user
+plugin: user_remove_role_action
+configuration:
+  rid: news_author

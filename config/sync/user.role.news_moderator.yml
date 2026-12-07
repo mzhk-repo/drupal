@@ -1,0 +1,14 @@
+uuid: 6e12c5bd-1a59-44f3-9061-725c24bdb984
+langcode: uk
+status: true
+dependencies:
+  config:
+    - filter.format.basic_html
+  module:
+    - filter
+id: news_moderator
+label: 'Модератор новин'
+weight: 5
+is_admin: false
+permissions:
+  - 'use text format basic_html'

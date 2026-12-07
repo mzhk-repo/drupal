@@ -1,0 +1,14 @@
+uuid: c6f28d29-b1a0-4ac3-9a3e-39e642066a68
+langcode: uk
+status: true
+dependencies:
+  config:
+    - filter.format.basic_html
+  module:
+    - filter
+id: news_author
+label: 'Автор новин'
+weight: 6
+is_admin: false
+permissions:
+  - 'use text format basic_html'

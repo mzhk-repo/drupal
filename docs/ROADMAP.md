@@ -307,7 +307,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Edge cases.** Назви ролей редактора/модератора/автора не задані spec → `[ASSUMPTION]` `news_editor`, `news_moderator`, `news_author`; Pathauto не повинен використовувати кириличні символи без транслітерації; `field_share_url` без валідатора не може потрапити в production.
 
-### [ ] Задача 2.1: Модуль `university_site`, мови, ролі, Text Formats
+### [x] Задача 2.1: Модуль `university_site`, мови, ролі, Text Formats
+
+**Результат:** налаштовано `uk`/`en`, переклад Canvas-сторінок і пунктів меню, три ролі новин і безпечний `Basic HTML`; з наявної `content_editor` також вилучено `administer url aliases`. Права на роботу з типом `news` додаються разом із ним у 2.2. Власник погодив відхилення від HTTP-критерію: `/user/register` повертає `302` на `/user/login` через наявну OIDC-політику, а не `403`/`404`; самореєстрація залишається вимкненою. Зміни перевірено локально, staging потребує окремого деплою.
 
 - **Ціль:** Постійний кастомний модуль існує; налаштовані мови, ролі, права та безпечні Text Formats.
 - **Залежності:** 1.6

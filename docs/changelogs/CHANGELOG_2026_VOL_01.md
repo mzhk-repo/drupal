@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-07 — Configure editorial roles and languages (P2.1)
+
+- **Context:** Configure the existing `university_site` module, editorial roles and bilingual content without changing staging.
+- **Change:** Enable English and content translation for Canvas pages and menu links; add three news roles with Basic HTML access, and remove `administer url aliases` from the existing content editor. Export configuration with Drush. Add a kernel test for all four editorial roles.
+- **Verification:** The role test first failed for the missing roles and existing administrative permission, then passed with 28 assertions. PHPCS and PHPStan passed. An isolated installation reproduced the export on a second empty database; after importing configuration following translation installation, config status was clean and no entity definition updates remained. Gitleaks found no leaks in the export.
+- **Risks:** The owner accepted `/user/register` returning 302 to the login page under the existing OIDC 403 redirect policy instead of 403/404. News content permissions await task 2.2; Canvas editing and multilingual behavior await 2.5. The changes have not been deployed to staging. The isolated installer reported two rejected upstream Ukrainian translation strings and missing translation files.
+- **Rollback:** Revert the task's exported configuration and test; apply configuration changes only through an approved deployment, preserving existing site data.
+
 ## 2026-12-04 — Complete Phase 1 Quality Gate
 
 - **Context:** The owner approved updating staging images with the exported operator configuration.

@@ -24,7 +24,6 @@ permissions:
   - 'access contextual links'
   - 'access files overview'
   - 'access navigation'
-  - 'administer url aliases'
   - 'create terms in tags'
   - 'create url aliases'
   - 'delete own files'
