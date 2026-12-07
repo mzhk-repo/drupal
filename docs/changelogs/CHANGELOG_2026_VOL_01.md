@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-07 — Verify registration and emergency access (P2.1)
+
+- **Context:** Follow up the independent audit of task 2.1 without changing staging or production.
+- **Change:** Update the context date and record isolated verification of registration and uid-1 access.
+- **Verification:** A disposable Drupal installation from the exported configuration reported `user.settings:register = admin_only` and an active uid 1. Anonymous HTTP `/user/register` returned 302 to `/user/login`, consistent with the owner-accepted OIDC behavior. A generated `drush uli` link established an authenticated uid-1 HTTP session; the link and cookie were not included in output or retained.
+- **Risks:** The 302 response remains an owner-accepted deviation from the original 403/404 acceptance criterion. These checks used isolated data and do not establish the current runtime state of staging or production.
+- **Rollback:** Revert this entry and the context date; no configuration or live data changes are involved.
+
 ## 2026-12-07 — Configure editorial roles and languages (P2.1)
 
 - **Context:** Configure the existing `university_site` module, editorial roles and bilingual content without changing staging.

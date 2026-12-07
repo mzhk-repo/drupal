@@ -93,4 +93,4 @@ Q1–Q6 were confirmed on 2026-12-01. OpenCloud source structures, listing integ
 
 ## Last Updated
 
-2026-12-04
+2026-12-07
