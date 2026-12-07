@@ -20,6 +20,7 @@ permissions:
   - 'create document media'
   - 'create image media'
   - 'create news content'
+  - 'delete any news content'
   - 'edit any news content'
   - 'use text format basic_html'
   - 'view media'

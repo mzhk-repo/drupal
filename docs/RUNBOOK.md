@@ -32,6 +32,17 @@ export DRUPAL_CONFIG_REV="$(cat docker/drupal/settings.php docker/nginx/template
 
 Select the image digests, hostname, current staging secret names and replica counts explicitly. To identify the names currently used without reading their values, inspect each service's secret references, for example `docker service inspect drupal_mariadb --format '{{range .Spec.TaskTemplate.ContainerSpec.Secrets}}{{.File.Name}}={{.SecretName}}{{println}}{{end}}'`. Preserve existing secrets and data; do not replace an initialized database or reuse a stale backup secret.
 
+### Consolidate news roles before configuration import
+
+If an environment has already imported `news_moderator`, transfer its assignments to `news_editor` **before** importing the configuration that removes the old role. Drupal removes old role references when the role is deleted. The owner approved merging the roles; `news_editor` also receives permission to delete any news. Review the target environment and obtain its deployment authorization first. Skip this transfer only when the old role was never installed there. If the command reports a missing role, stop and investigate before importing. In the target stack, run:
+
+```sh
+docker exec "$(docker ps -q -f label=com.docker.swarm.service.name=drupal_php)" \
+  vendor/bin/drush php:eval 'if (!\Drupal\user\Entity\Role::load("news_moderator") || !\Drupal\user\Entity\Role::load("news_editor")) { throw new \RuntimeException("Required roles missing; stop before configuration import."); } $storage=\Drupal::entityTypeManager()->getStorage("user"); $ids=$storage->getQuery()->accessCheck(FALSE)->condition("roles", "news_moderator")->execute(); foreach ($ids as $id) { $u=$storage->load($id); if (!$u->hasRole("news_editor")) { $u->addRole("news_editor")->save(); } } echo "Accounts considered: " . count($ids) . PHP_EOL;'
+```
+
+After the approved configuration import, verify that `news_moderator` is gone and the affected accounts retain `news_editor`. The transfer is safe to rerun while the old role exists; it does not remove other roles.
+
 ### Dedicated tunnel network
 
 The approved external Swarm overlay `tunnel-net` connects only Traefik and cloudflared. Docker administrators can attach other services to an overlay, so maintain the two-service membership as an access-control requirement. The Traefik Swarm orchestrator discovers its CIDR and adds it to the existing trusted range.

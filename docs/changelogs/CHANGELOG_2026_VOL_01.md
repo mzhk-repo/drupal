@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-07 — Consolidate news roles and preserve aliases (P2.2)
+
+- **Context:** Follow up the task 2.2 audit. The owner merged the identical editor and moderator roles and selected stable existing aliases on title changes.
+- **Change:** Grant `news_editor` permission to delete any news, remove `news_moderator` and its actions, and set Pathauto `update_action: 0` for enabled node types. Document pre-import role assignment transfer and the later passive-redirect verification gate.
+- **Verification:** Before the change, an isolated kernel test confirmed `update_action: 2` replaced the old alias. After the change, kernel tests passed (2 tests, 68 assertions), including unpublished status after reload, unique duplicate-title aliases and a stable alias after a title change. An isolated Drupal site independently confirmed the stable alias and tested transfer of a synthetic moderator before importing the role removal. PHPCS, PHPStan, Yamllint and Gitleaks passed; isolated `config:status` was clean.
+- **Risks:** Existing moderator assignments must be transferred before importing the role removal; affected users then receive the editor's news deletion permission. Manual alias changes or news deletion can invalidate passive 301 targets. Staging and production were not changed; the Pathauto setting applies to all enabled node bundles.
+- **Rollback:** Revert the exported configuration, tests and documentation; review user-role assignments before any future deployed rollback.
+
 ## 2026-12-07 — Configure news, categories and aliases (P2.2)
 
 - **Context:** Provide a Ukrainian news content type and public listing using existing media bundles and approved Pathauto dependencies.

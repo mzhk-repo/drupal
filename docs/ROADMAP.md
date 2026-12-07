@@ -305,24 +305,24 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - Мова новин — лише `uk` (spec §0.1); `en` — для нових статичних сторінок і меню (Q1).
 - Self-registration вимкнено (`admin_only`); права `administer *` редакторам не видаються (BR-06, spec §6.1).
 
-**Edge cases.** Назви ролей редактора/модератора/автора не задані spec → `[ASSUMPTION]` `news_editor`, `news_moderator`, `news_author`; Pathauto не повинен використовувати кириличні символи без транслітерації; `field_share_url` без валідатора не може потрапити в production.
+**Edge cases.** Власник об'єднав однакові ролі редактора й модератора в `news_editor`; окрема роль автора — `news_author`. Pathauto не повинен використовувати кириличні символи без транслітерації; `field_share_url` без валідатора не може потрапити в production.
 
 ### [x] Задача 2.1: Модуль `university_site`, мови, ролі, Text Formats
 
-**Результат:** налаштовано `uk`/`en`, переклад Canvas-сторінок і пунктів меню, три ролі новин і безпечний `Basic HTML`; з наявної `content_editor` також вилучено `administer url aliases`. Права на роботу з типом `news` додаються разом із ним у 2.2. Власник погодив відхилення від HTTP-критерію: `/user/register` повертає `302` на `/user/login` через наявну OIDC-політику, а не `403`/`404`; самореєстрація залишається вимкненою. Зміни перевірено локально, staging потребує окремого деплою.
+**Результат:** налаштовано `uk`/`en`, переклад Canvas-сторінок і пунктів меню та безпечний `Basic HTML`; з наявної `content_editor` також вилучено `administer url aliases`. У доопрацюванні 2.2 власник об'єднав однакові ролі `news_editor` і `news_moderator` у `news_editor`. Власник погодив відхилення від HTTP-критерію: `/user/register` повертає `302` на `/user/login` через наявну OIDC-політику, а не `403`/`404`; самореєстрація залишається вимкненою. Зміни перевірено локально, staging потребує окремого деплою.
 
 - **Ціль:** Постійний кастомний модуль існує; налаштовані мови, ролі, права та безпечні Text Formats.
 - **Залежності:** 1.6
 - **Кроки реалізації:**
     1. Створити `web/modules/custom/university_site` (`.info.yml`, `.services.yml`, каталоги `src/`, `tests/src/Kernel/`), підключити до `phpunit.xml.dist` і `phpstan.neon`.
     2. Налаштувати мови `uk` (основна) і `en`; увімкнути `content_translation` лише для потрібних сутностей (Q1).
-    3. Створити ролі `news_editor`, `news_moderator`, `news_author` і матрицю прав у `config/sync`; `administrator` — повний доступ; без `administer *` для редакторів.
+    3. Створити ролі `news_editor`, `news_author` і матрицю прав у `config/sync`; `news_editor` об'єднує функції редактора й модератора за рішенням власника. `administrator` — повний доступ; без `administer *` для редакторів.
     4. Text Formats: безпечний формат для редакторів (без `Full HTML`), `Full HTML` — лише `administrator`.
     5. `user.settings:register = admin_only`; `uid=1` — без змін.
 - **Файли / Директорії:** `web/modules/custom/university_site/`, `config/sync/{user.role.*,filter.format.*,language.*,user.settings}.yml`
 - **Критерії прийняття (Acceptance Criteria):**
     - Анонім не бачить `/user/register` (`403`/`404`); редакторські ролі не мають жодного `administer *`.
-    - Kernel-тест перевіряє відсутність `administer*` прав у трьох редакторських ролях.
+    - Kernel-тест перевіряє відсутність `administer*` прав у редакторських ролях, включно з наявною `content_editor`.
 - **Перевірка (Validation):**
 
     ```bash
@@ -335,6 +335,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 ### [x] Задача 2.2: Тип `news`, категорії, Pathauto
 
 **Результат:** конфігурацію новин, категорій, Media Library і Pathauto експортовано з ізольованого Drupal. `image` і `document` використовують наявні бандли з лімітом 25 МБ; ролям надано права на створення новин і потрібних медіа без `administer *`. Kernel-тест, анонімний HTTP-доступ і повторний імпорт конфігурації перевірено локально. Інтерактивне завантаження медіафайлів і staging-деплой не перевірялися.
+
+**Рішення власника:** `news_editor` також виконує функції модератора і може видаляти будь-які новини; перед імпортом видалення `news_moderator` потрібно перенести її призначення за `docs/RUNBOOK.md`. Pathauto зберігає створений аліас при зміні заголовка або дати (`update_action: 0`, для всіх увімкнених типів `node`). Ручні зміни аліасу і видалення новини не захищені цією політикою.
 
 - **Ціль:** Редактор може створити новину з усіма полями; URL формується як `/news/YYYY-MM-DD/slug`.
 - **Залежності:** 2.1
@@ -667,6 +669,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 ### [ ] Задача 3.10: Пасивний артефакт 301-редиректів, nginx-мапа та `legacy_paths.php` (лише опубліковані)
 
 - **Ціль:** Після ETL генеруються мапа 301-редиректів для `old.site.edu.ua` (включно з готовим nginx `map`-include) і повний `legacy_paths.php` — лише для опублікованих новин, без жодного запису в таблицю `redirect`.
+- **Контракт URL:** Pathauto не змінює наявний аліас при зміні заголовка чи дати. Перед cut-over перевірити цілі артефакту проти актуальних аліасів і повторно згенерувати мапу після ручних змін аліасів або видалення новин; це не замінює перевірку редиректів і циклів.
 - **Залежності:** 3.8, 3.4
 - **Кроки реалізації:**
     1. Drush-команда `university-migrate:export-redirects`: джерела `old_source` (`/node/{old_nid}`, старі аліаси, історичні 301 D7) → `target_url` (`/news/YYYY-MM-DD/slug`), `status_code=301`; **лише новини зі `status = 1`**; виходи у `migration/reports/`: CSV, JSON і nginx `map`-include для старого сайту (окремого генератора-скрипта немає, 6.7).

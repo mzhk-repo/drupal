@@ -25,13 +25,20 @@ final class RolePermissionsTest extends KernelTestBase {
    */
   public function testEditorialRolesHaveNoAdministrativePermissions(): void {
     $source = new FileStorage(DRUPAL_ROOT . '/../config/sync');
-    foreach (['content_editor', 'news_editor', 'news_moderator', 'news_author'] as $id) {
+    self::assertFalse($source->exists('user.role.news_moderator'));
+    foreach (['content_editor', 'news_editor', 'news_author'] as $id) {
       $config = $source->read('user.role.' . $id);
       self::assertIsArray($config, "The exported $id role must exist.");
       $this->container->get('config.storage')->write('user.role.' . $id, $config);
       $role = Role::load($id);
       self::assertNotNull($role);
       self::assertFalse($role->isAdmin());
+      if ($id === 'news_editor') {
+        self::assertTrue($role->hasPermission('delete any news content'));
+      }
+      elseif ($id === 'news_author') {
+        self::assertFalse($role->hasPermission('delete any news content'));
+      }
       foreach ($role->getPermissions() as $permission) {
         self::assertStringStartsNotWith('administer ', $permission);
       }

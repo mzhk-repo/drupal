@@ -77,6 +77,32 @@ final class NewsAliasTest extends KernelTestBase {
     self::assertTrue($node->access('view', new AnonymousUserSession()));
     self::assertSame('/news/2026-12-07/novyna', $this->container->get('path_alias.manager')
       ->getAliasByPath('/node/' . $node->id(), 'uk'));
+
+    $duplicate = Node::create([
+      'type' => 'news',
+      'title' => 'Новина',
+      'langcode' => 'uk',
+      'status' => 0,
+      'created' => $created,
+      'path' => ['pathauto' => TRUE],
+    ]);
+    $duplicate->save();
+    $storage = $this->container->get('entity_type.manager')->getStorage('node');
+    $storage->resetCache([$duplicate->id()]);
+    $duplicate = Node::load($duplicate->id());
+    self::assertNotNull($duplicate);
+    self::assertFalse($duplicate->isPublished());
+    $aliases = $this->container->get('path_alias.manager');
+    $duplicateAlias = $aliases->getAliasByPath('/node/' . $duplicate->id(), 'uk');
+    self::assertMatchesRegularExpression('~^/news/2026-12-07/novyna-[0-9]+$~', $duplicateAlias);
+    self::assertNotSame($aliases->getAliasByPath('/node/' . $node->id(), 'uk'), $duplicateAlias);
+    self::assertSame('/node/' . $duplicate->id(), $aliases->getPathByAlias($duplicateAlias, 'uk'));
+
+    $node->setTitle('Змінена новина');
+    $node->save();
+    $aliases->cacheClear();
+    self::assertSame('/news/2026-12-07/novyna', $aliases->getAliasByPath('/node/' . $node->id(), 'uk'));
+    self::assertSame('/node/' . $node->id(), $aliases->getPathByAlias('/news/2026-12-07/novyna', 'uk'));
   }
 
 }
