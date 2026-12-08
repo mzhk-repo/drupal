@@ -32,6 +32,10 @@ export DRUPAL_CONFIG_REV="$(cat docker/drupal/settings.php docker/nginx/template
 
 Select the image digests, hostname, current staging secret names and replica counts explicitly. To identify the names currently used without reading their values, inspect each service's secret references, for example `docker service inspect drupal_mariadb --format '{{range .Spec.TaskTemplate.ContainerSpec.Secrets}}{{.File.Name}}={{.SecretName}}{{println}}{{end}}'`. Preserve existing secrets and data; do not replace an initialized database or reuse a stale backup secret.
 
+### OpenCloud share host
+
+Set `OPENCLOUD_HOST` to the exact OpenCloud DNS hostname in each environment before deploying PHP and cron. Use only the hostname, without scheme, port, path or credentials. An empty or mismatched value rejects every `cloud_document` save. Existing public share tokens remain usable in OpenCloud independently of Drupal publication. The media display shows the document name until the stable `/doc/{mid}` route is implemented in task 3.2. In isolated upgrade rehearsal, enabling `media_entity_link` updated translated configuration after import; a second `drush config:import` restored the exported configuration and a clean `config:status`. Review the configuration differences before any repeat import.
+
 ### Consolidate news roles before configuration import
 
 If an environment has already imported `news_moderator`, transfer its assignments to `news_editor` **before** importing the configuration that removes the old role. Drupal removes old role references when the role is deleted. The owner approved merging the roles; `news_editor` also receives permission to delete any news. Review the target environment and obtain its deployment authorization first. Skip this transfer only when the old role was never installed there. If the command reports a missing role, stop and investigate before importing. In the target stack, run:

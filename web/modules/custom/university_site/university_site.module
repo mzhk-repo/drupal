@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * @file
+ * University site entity validation.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityStorageException;
+use Drupal\Core\Entity\EntityTypeInterface;
+
+/**
+ * Implements hook_entity_bundle_field_info_alter().
+ *
+ * @phpstan-param array<string, \Drupal\Core\Field\FieldDefinitionInterface> $fields
+ */
+function university_site_entity_bundle_field_info_alter(array &$fields, EntityTypeInterface $entity_type, string $bundle): void {
+  if ($entity_type->id() === 'media' && $bundle === 'cloud_document' && isset($fields['field_share_url'])) {
+    $fields['field_share_url']->addConstraint('ShareUrl');
+  }
+}
+
+/**
+ * Implements hook_entity_presave().
+ */
+function university_site_entity_presave(EntityInterface $entity): void {
+  if ($entity instanceof ContentEntityInterface && $entity->getEntityTypeId() === 'media' && $entity->bundle() === 'cloud_document') {
+    $field = $entity->get('field_share_url');
+    if ($field->isEmpty() || !\Drupal::service('university_site.share_url')->isValid((string) ($field->first()->getValue()['uri'] ?? ''))) {
+      throw new EntityStorageException('Invalid OpenCloud share URL.');
+    }
+  }
+}

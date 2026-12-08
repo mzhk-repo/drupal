@@ -1,0 +1,58 @@
+uuid: b9146f6b-f179-4608-b8f7-55ca8bf24487
+langcode: uk
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.media.media_library
+    - field.field.media.cloud_document.field_share_url
+    - image.style.media_library
+    - media.type.cloud_document
+  module:
+    - image
+    - user
+id: media.cloud_document.media_library
+targetEntityType: media
+bundle: cloud_document
+mode: media_library
+content:
+  created:
+    type: timestamp
+    label: hidden
+    settings:
+      date_format: medium
+      custom_date_format: ''
+      timezone: ''
+      tooltip:
+        date_format: long
+        custom_date_format: ''
+      time_diff:
+        enabled: false
+        future_format: '@interval hence'
+        past_format: '@interval ago'
+        granularity: 2
+        refresh: 60
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  thumbnail:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: media_library
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 6
+    region: content
+  uid:
+    type: author
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  field_share_url: true
+  langcode: true
+  name: true

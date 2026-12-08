@@ -25,6 +25,7 @@ services:
       context: .
       target: php-dev
     environment:
+      OPENCLOUD_HOST: ${OPENCLOUD_HOST:-}
       ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
       ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
       DRUPAL_OIDC_POC: ${DRUPAL_OIDC_POC:-}
@@ -74,6 +75,7 @@ services:
       context: .
       target: php-dev
     environment:
+      OPENCLOUD_HOST: ${OPENCLOUD_HOST:-}
       ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
       ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
     user: "${LOCAL_UID:?Run scripts/dev-init.sh}:${LOCAL_GID:?Run scripts/dev-init.sh}"

@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - filter.format.basic_html
+    - media.type.cloud_document
     - media.type.document
     - media.type.image
     - node.type.news
@@ -17,9 +18,11 @@ weight: 6
 is_admin: false
 permissions:
   - 'access content overview'
+  - 'create cloud_document media'
   - 'create document media'
   - 'create image media'
   - 'create news content'
+  - 'edit own cloud_document media'
   - 'edit own news content'
   - 'use text format basic_html'
   - 'view media'

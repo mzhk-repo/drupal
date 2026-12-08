@@ -1,0 +1,27 @@
+uuid: 90d70d66-efc3-42f5-920d-7222d9621597
+langcode: uk
+status: true
+dependencies:
+  config:
+    - field.field.media.cloud_document.field_share_url
+    - media.type.cloud_document
+id: media.cloud_document.default
+targetEntityType: media
+bundle: cloud_document
+mode: default
+content:
+  name:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 6
+    region: content
+hidden:
+  created: true
+  field_share_url: true
+  langcode: true
+  thumbnail: true
+  uid: true

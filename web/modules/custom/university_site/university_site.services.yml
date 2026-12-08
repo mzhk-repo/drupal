@@ -1,4 +1,7 @@
 services:
+  university_site.share_url:
+    class: Drupal\university_site\Validator\ShareUrl
+    factory: ['Drupal\university_site\Validator\ShareUrl', fromEnvironment]
   university_site.oidc_realm_access:
     class: Drupal\university_site\Access\OidcRealmAccess
     arguments: ['@oidc.openid_connect_session']

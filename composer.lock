@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ab7c6bebf24088c821f9955420a2aac6",
+    "content-hash": "4f8f7e2b68cc0574813076bc41ddbda7",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -3255,6 +3255,91 @@
                 "issues": "http://drupal.org/project/linkit"
             },
             "published-time": "2026-11-20T21:17:35+00:00"
+        },
+        {
+            "name": "drupal/media_entity_link",
+            "version": "2.0.7",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/media_entity_link.git",
+                "reference": "2.0.7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/media_entity_link-2.0.7.zip",
+                "reference": "2.0.7",
+                "shasum": "bcb421b42d0a807ddb77b61e8b19773472cf0317"
+            },
+            "require": {
+                "drupal/core": "^10.3 || ^11 || ^12"
+            },
+            "conflict": {
+                "dealerdirect/phpcodesniffer-composer-installer": "1.1.0"
+            },
+            "require-dev": {
+                "drupal/core-dev": "^10.3 || ^11 || ^12"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "2.0.7",
+                    "datestamp": "1779357240",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "scripts": {
+                "cspell": [
+                    "echo '\\n\\033[44m\\n\\n 🏁 Running cspell test. 🏁 \\n\\033[0m\\n'",
+                    "cspell --config .cspell.json --words-only --unique --quiet README.md src media_entity_link.module"
+                ],
+                "phpcs": [
+                    "echo '\\n\\033[44m\\n\\n 🏁 Running phpcs test. 🏁 \\n\\033[0m\\n'",
+                    "phpcs src"
+                ],
+                "phpstan": [
+                    "echo '\\n\\033[44m\\n\\n 🏁 Running phpstan test. 🏁 \\n\\033[0m\\n'",
+                    "phpstan analyse media_entity_link.module src"
+                ],
+                "tests": [
+                    "@composer cspell",
+                    "@composer phpcs",
+                    "@composer phpstan"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Disha Bhadra (dishabhadra)",
+                    "homepage": "https://www.drupal.org/u/dishabhadra",
+                    "role": "Maintainer"
+                },
+                {
+                    "name": "Darren Fisher (darren.fisher)",
+                    "homepage": "https://www.drupal.org/u/darrenfisher",
+                    "role": "Developer"
+                },
+                {
+                    "name": "dishabhadra",
+                    "homepage": "https://www.drupal.org/user/2810419"
+                },
+                {
+                    "name": "vladimiraus",
+                    "homepage": "https://www.drupal.org/user/673120"
+                }
+            ],
+            "description": "Provides a media entity of type link to add external/internal link.",
+            "homepage": "https://www.drupal.org/project/media_entity_link",
+            "support": {
+                "source": "https://git.drupalcode.org/project/media_entity_link",
+                "issues": "https://www.drupal.org/project/issues/media_entity_link"
+            },
+            "published-time": "2026-05-21T09:53:40+00:00"
         },
         {
             "name": "drupal/media_file_delete",

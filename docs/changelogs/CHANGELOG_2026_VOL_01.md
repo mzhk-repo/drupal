@@ -8,6 +8,14 @@
 - **Risks:** Existing moderator assignments must be transferred before importing the role removal; affected users then receive the editor's news deletion permission. Manual alias changes or news deletion can invalidate passive 301 targets. Staging and production were not changed; the Pathauto setting applies to all enabled node bundles.
 - **Rollback:** Revert the exported configuration, tests and documentation; review user-role assignments before any future deployed rollback.
 
+## 2026-12-07 — Configure OpenCloud document media (P2.3)
+
+- **Context:** Prepare cloud document editing and prevent unsafe OpenCloud share URLs.
+- **Change:** Add security-covered `media_entity_link` 2.0.7, exported media and editor configuration, editor permissions, a shared URL policy and field constraint with a presave guard. Pass `OPENCLOUD_HOST` to PHP and cron and document the fail-closed configuration.
+- **Verification:** Unit and isolated MariaDB kernel tests passed (2 tests, 23 assertions); invalid entity saves were rejected. Export was produced by Drush and installed into a second empty database; upgrade from the preceding exported configuration was rehearsed on a third database. Both required reimport after translations and then had clean config status. CKEditor plugin, media filter and role configuration were checked programmatically. Composer audit, composer lint, composer stan and the PHP image build passed.
+- **Risks:** Interactive CKEditor insertion and staging deployment remain unverified. The media display shows the name until task 3.2 implements the stable redirect. A missing or wrong host rejects all saves.
+- **Rollback:** Restore the previous code, dependency lock, configuration and environment manifest together; preserve existing media and database data and assess config removal before importing an older revision.
+
 ## 2026-12-07 — Configure news, categories and aliases (P2.2)
 
 - **Context:** Provide a Ukrainian news content type and public listing using existing media bundles and approved Pathauto dependencies.
