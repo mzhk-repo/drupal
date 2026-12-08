@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-08 — Evaluate Canvas multilingual editing (P2.5)
+
+- **Context:** Evaluate Canvas, translations and non-administrator editing for roadmap R6.
+- **Change:** Document the PoC and choose ordinary Drupal pages as a temporary multilingual fallback; record the missing fallback configuration and the `/canvas` alias collision for follow-up.
+- **Verification:** On isolated MariaDB and a local browser, a temporary non-admin role created, edited and published Canvas pages; an administrator translated a Canvas title in Drupal. API-written component translations rendered in both languages with correct `hreflang`, canonical URLs and a temporary language switcher. A temporary ordinary page rendered Ukrainian and English body text with matching alternates and canonicals. The `/canvas` alias collision was reproduced, removed in isolation and recreated; staging had no exact matching alias during a read-only query.
+- **Risks:** Component translations were injected through API, not created in Canvas UI; the fallback content type, switcher and permissions are not in the repository export. A temporary local-only authentication modification was used for the synthetic editor login; Entra and staging editorial acceptance remain unverified. Canvas Translate beta remains disabled.
+- **Rollback:** Remove the PoC report and restore the previous roadmap and context entries.
+
 ## 2026-12-08 — Add local development fixtures (P2.4)
 
 - **Context:** Provide repeatable dev-only news, media and editorial-role examples after tasks 2.2 and 2.3.
