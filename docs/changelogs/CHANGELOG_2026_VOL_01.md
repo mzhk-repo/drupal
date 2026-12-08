@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-08 — Document staging stack redeployment
+
+- **Context:** The owner needs runnable staging redeployment commands for the CKEditor correction.
+- **Change:** Add a manual procedure covering release images, existing Swarm configuration and secrets, maintenance, cron, pre-release database dump, deployment, configuration review and health checks, with stop and recovery boundaries.
+- **Verification:** Checked all ten Bash blocks with `bash -n`, rendered the stack with the current staging network and secret names plus placeholder image references, and confirmed the MariaDB image has `mariadb-dump` and the backup secret is readable. No service state was changed.
+- **Risks:** The manual sequence, maintenance response, backup and rollback have not been rehearsed as a complete deployment; restore compatibility and interactive CKEditor acceptance remain to be verified.
+- **Rollback:** Remove the staging redeployment section and this entry.
+
 ## 2026-12-08 — Fix Basic HTML Media Library toolbar (P2.3 partial)
 
 - **Context:** Staging acceptance found the Media Library button missing and the Basic HTML form rejected the invalid `drupalInsertMedia` toolbar item.

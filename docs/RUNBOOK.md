@@ -8,7 +8,7 @@ Staging uses the `drupal` stack and `drupal-net` ingress as of 2026-12-04. The o
 - Traefik and cloudflared now communicate through the dedicated external `tunnel-net`; Traefik trusts its subnet in addition to its pre-existing range. Cloudflared uses `monitoring_net` for VictoriaMetrics scraping and is no longer on `proxy-net`. Shared ingress changes require explicit production authorization.
 - The target Nginx and Traefik ingress overlay is `drupal-net`; the current staging overlay is `drupal-net`. HTTPS and client IP forwarding were verified on the current staging topology. Full Nginx hardening remains task 4.4.
 - Prepare `/srv/drupal/data/{mariadb,public,private,run}`, `/srv/drupal/migration/{source,reports}`, `/srv/drupal/backups/{db,borg}` and `/srv/drupal/releases` on the labelled node. The PHP image runs as UID/GID 82, MariaDB uses UID/GID 999; set ownership and access deliberately before deployment. Protect private data and secrets from other users. Do not reuse live data.
-- Staging uses PHP and Nginx images from commit `569cf758a97f043055c2cede0d67527f530c4e3a` pinned by digest. Both packages are private; provide registry authentication. Versioned Swarm configs mount settings and the Nginx template. The Nginx log fix was applied separately: before a full stack deployment, create or verify both versioned configs for the newly calculated `DRUPAL_CONFIG_REV` and render the stack; preserve the live replica counts.
+- Initial staging used PHP and Nginx images from commit `569cf758a97f043055c2cede0d67527f530c4e3a` pinned by digest; inspect the running services for current images. Both packages are private; provide registry authentication. Versioned Swarm configs mount settings and the Nginx template. The Nginx log fix was applied separately: before a full stack deployment, create or verify both versioned configs for the newly calculated `DRUPAL_CONFIG_REV` and render the stack; preserve the live replica counts.
 - Provide five external Swarm secrets, including the Entra client secret, using the same resource naming convention in each isolated environment and distinct secret values. The backup password must contain only lowercase hexadecimal characters, as required by `docker/mariadb/initdb.d/10-backup-user.sh`. Record secret names, never values.
 - Set `DRUPAL_PHP_IMAGE`, `DRUPAL_NGINX_IMAGE`, `SITE_DOMAIN`, `MARIADB_ROOT_SECRET_NAME`, `DRUPAL_DB_SECRET_NAME`, `DRUPAL_BACKUP_SECRET_NAME`, `DRUPAL_SALT_SECRET_NAME`, `ENTRA_CLIENT_SECRET_NAME`, `DRUPAL_INGRESS_CIDR`, `TUNNEL_NET_CIDR`, `DRUPAL_CONFIG_REV`, `DRUPAL_NGINX_REPLICAS` and `DRUPAL_CRON_REPLICAS`. For OIDC also set `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID` and the explicitly approved `DRUPAL_OIDC_POC` value. Render with `docker stack config -c docker-stack.yml`; deploy only after environment-specific approval. No host ports are published.
 - Start with cron at zero replicas. After MariaDB and PHP are healthy, install from `config/sync` on a new empty staging database with `drush site:install --existing-config`, check `drush config:status`, run `drush deploy`, and then enable cron. Verify task errors with `docker service ps --no-trunc`, all expected replicas and health, external HTTPS, absolute URLs and client IP forwarding.
@@ -31,6 +31,148 @@ export DRUPAL_CONFIG_REV="$(cat docker/drupal/settings.php docker/nginx/template
 ```
 
 Select the image digests, hostname, current staging secret names and replica counts explicitly. To identify the names currently used without reading their values, inspect each service's secret references, for example `docker service inspect drupal_mariadb --format '{{range .Spec.TaskTemplate.ContainerSpec.Secrets}}{{.File.Name}}={{.SecretName}}{{println}}{{end}}'`. Preserve existing secrets and data; do not replace an initialized database or reuse a stale backup secret.
+
+### Redeploy the existing staging stack
+
+The following is the manual staging procedure for the CKEditor configuration fix. Run it from the Swarm manager in one Bash session, with registry authentication already configured. It builds from the current working tree, including uncommitted changes: review `git status` and the diff first. Do not use these staging values on production. The deploy lock below coordinates operators using this same lock file; stop if another deployment or data-changing operation is active. Keep a verified recovery plan and sufficient disk space for a database dump and persistent files before starting. The temporary single-replica outage is expected.
+
+1. Prepare a matching image pair and staging variables. Confirm the secret **names** against `docker service inspect`; never print or change their values. If the OpenCloud hostname, secrets, replica counts, OIDC settings or networks have changed since the current staging deployment, stop and reconcile them first.
+
+```bash
+cd /opt/drupal
+exec 9>/tmp/drupal-staging-deploy.lock
+flock -n 9 || { echo 'Another operator holds the deploy lock; stop.'; return 1 2>/dev/null || exit 1; }
+umask 077
+
+export SITE_DOMAIN=site.pinokew.buzz OPENCLOUD_HOST=cloud.pinokew.buzz
+export DRUPAL_INGRESS_NETWORK=drupal-net DRUPAL_OIDC_POC=1
+export MARIADB_ROOT_SECRET_NAME=drupal_stg_mariadb_root_v1
+export DRUPAL_DB_SECRET_NAME=drupal_stg_db_v1
+export DRUPAL_BACKUP_SECRET_NAME=drupal_stg_backup_v2
+export DRUPAL_SALT_SECRET_NAME=drupal_stg_hash_salt_v1
+export ENTRA_CLIENT_SECRET_NAME=drupal_stg_entra_client_v1
+export ENTRA_TENANT_ID="$(docker service inspect drupal_php --format '{{range .Spec.TaskTemplate.ContainerSpec.Env}}{{println .}}{{end}}' | sed -n 's/^ENTRA_TENANT_ID=//p')"
+export ENTRA_CLIENT_ID="$(docker service inspect drupal_php --format '{{range .Spec.TaskTemplate.ContainerSpec.Env}}{{println .}}{{end}}' | sed -n 's/^ENTRA_CLIENT_ID=//p')"
+export DRUPAL_INGRESS_CIDR="$(docker network inspect drupal-net --format '{{(index .IPAM.Config 0).Subnet}}')"
+export TUNNEL_NET_CIDR="$(docker network inspect tunnel-net --format '{{(index .IPAM.Config 0).Subnet}}')"
+export DRUPAL_CONFIG_REV="$(cat docker/drupal/settings.php docker/nginx/templates/default.conf.template | sha256sum | cut -c1-16)"
+export DRUPAL_NGINX_REPLICAS=1 DRUPAL_CRON_REPLICAS=0
+export DRUPAL_RELEASE_TAG="ckeditor-fix-$(date +%Y%m%d%H%M%S)"
+export DRUPAL_PHP_IMAGE="ghcr.io/mzhk-repo/drupal-php:${DRUPAL_RELEASE_TAG}"
+export DRUPAL_NGINX_IMAGE="ghcr.io/mzhk-repo/drupal-nginx:${DRUPAL_RELEASE_TAG}"
+
+# Record the exact previous image references for a reviewed rollback.
+docker service inspect drupal_php drupal_nginx --format '{{.Spec.Name}} {{.Spec.TaskTemplate.ContainerSpec.Image}}'
+docker service inspect drupal_php drupal_cron drupal_mariadb --format '{{.Spec.Name}} {{range .Spec.TaskTemplate.ContainerSpec.Secrets}}{{.File.Name}}={{.SecretName}} {{end}}'
+test -n "$ENTRA_TENANT_ID" && test -n "$ENTRA_CLIENT_ID" && \
+  docker config inspect "drupal-settings-${DRUPAL_CONFIG_REV}" >/dev/null && \
+  docker config inspect "drupal-nginx-${DRUPAL_CONFIG_REV}" >/dev/null && \
+  docker stack config -c docker-stack.yml >/dev/null && \
+  echo 'Required environment and config references are present.'
+```
+
+Stop if any check fails. Verify both versioned config contents match the corresponding tracked files; config existence alone is insufficient:
+
+```bash
+python3 - <<'PYCONFIG'
+import base64, json, os, pathlib, subprocess
+revision = os.environ['DRUPAL_CONFIG_REV']
+for name, filename in [(f'drupal-settings-{revision}', 'docker/drupal/settings.php'),
+                       (f'drupal-nginx-{revision}', 'docker/nginx/templates/default.conf.template')]:
+    config = json.loads(subprocess.check_output(['docker', 'config', 'inspect', name]))[0]
+    if base64.b64decode(config['Spec']['Data']) != pathlib.Path(filename).read_bytes():
+        raise SystemExit(f'{name} differs from {filename}; stop')
+    print(f'{name}: matches {filename}')
+PYCONFIG
+```
+
+Compare the rendered stack with the current service settings. Confirm `news_moderator` is absent or follow the role transfer section before any configuration import.
+
+```bash
+docker build --target php -t "$DRUPAL_PHP_IMAGE" . && \
+  docker build --target nginx -t "$DRUPAL_NGINX_IMAGE" . && \
+  docker push "$DRUPAL_PHP_IMAGE" && docker push "$DRUPAL_NGINX_IMAGE"
+```
+
+Stop on any build or push failure. Retain the previous image references, a compatible database backup and the persistent files needed for recovery. Confirm that there is no active write or competing deployment before proceeding.
+
+2. Enable maintenance, verify anonymous HTTP 503, stop cron and wait for active writes to finish. A non-503 response is a stop condition; investigate caching or routing before taking the backup.
+
+```bash
+docker exec "$(docker ps -q -f label=com.docker.swarm.service.name=drupal_php)" \
+  vendor/bin/drush state:set system.maintenance_mode 1 -y && \
+  docker exec "$(docker ps -q -f label=com.docker.swarm.service.name=drupal_php)" vendor/bin/drush cache:rebuild
+DRUPAL_MAINTENANCE_HTTP="$(curl -sS -o /dev/null -w '%{http_code}' "https://${SITE_DOMAIN}/")"
+printf 'Anonymous HTTP: %s\n' "$DRUPAL_MAINTENANCE_HTTP"
+test "$DRUPAL_MAINTENANCE_HTTP" = 503 && docker service scale drupal_cron=0
+docker service ps drupal_cron --no-trunc
+```
+
+3. Create a restricted pre-release dump using the existing read-only backup account. This command reads the password only inside the MariaDB container and requires write access to `/srv/drupal/backups/db`; if access is denied, stop and arrange the approved access separately. It uses `pipefail` so a failed dump cannot be treated as successful. Verify the dump and independently ensure persistent-file backups are available.
+
+```bash
+set -o pipefail
+DRUPAL_BACKUP_FILE="/srv/drupal/backups/db/pre_release_$(date +%Y%m%d%H%M%S).sql.gz"
+docker exec "$(docker ps -q -f label=com.docker.swarm.service.name=drupal_mariadb)" \
+  sh -c 'export MYSQL_PWD="$(cat /run/secrets/drupal_db_backup_password)"; exec mariadb-dump -u backup --single-transaction --quick drupal' \
+  | gzip > "$DRUPAL_BACKUP_FILE" && \
+  gzip -t "$DRUPAL_BACKUP_FILE" && ls -l "$DRUPAL_BACKUP_FILE"
+```
+
+Stop on any failure; do not deploy or restore an incomplete dump. A successful gzip check confirms archive integrity, not a rehearsed database restore.
+
+4. Deploy the image pair with cron still at zero. Wait for the new PHP and Nginx tasks to be healthy, inspect exact task errors and confirm MariaDB remains healthy before running Drush. If the update pauses or a task fails, stop and investigate; retain maintenance mode and the backup.
+
+```bash
+docker stack deploy --with-registry-auth -c docker-stack.yml drupal
+docker service ls --filter name=drupal
+docker service ps drupal_php --no-trunc
+docker service ps drupal_nginx --no-trunc
+docker service ps drupal_mariadb --no-trunc
+docker service ps drupal_cron --no-trunc
+docker ps --filter label=com.docker.stack.namespace=drupal --format '{{.Label "com.docker.swarm.service.name"}} {{.Status}}'
+```
+
+5. Review the pending configuration differences, then run deployment and inspect the result. If config remains different, examine the differences before any repeat import; do not overwrite unreviewed staging changes. Run the CKEditor manual acceptance separately after reopening the site.
+
+```bash
+DRUPAL_PHP_CONTAINER="$(docker ps -q -f label=com.docker.swarm.service.name=drupal_php)"
+docker exec "$DRUPAL_PHP_CONTAINER" vendor/bin/drush config:status
+```
+
+Review the pending differences before continuing:
+
+```bash
+docker exec "$DRUPAL_PHP_CONTAINER" vendor/bin/drush deploy -y && \
+  docker exec "$DRUPAL_PHP_CONTAINER" vendor/bin/drush status --fields=bootstrap,db-status --format=list && \
+  docker exec "$DRUPAL_PHP_CONTAINER" vendor/bin/drush config:status && \
+  curl -sS -o /dev/null -w 'Anonymous maintenance HTTP %{http_code}\n' "https://${SITE_DOMAIN}/"
+```
+
+If deployment fails, the anonymous maintenance response is not 503, or the configuration differences are unexplained, stop. Returning only the images does not undo `updatedb` or a configuration import: assess the database and existing content against the pre-release backup before a coordinated restore of the previous PHP/Nginx pair and, when needed, the database and persistent files. Do not delete existing data or restart shared services as a shortcut.
+
+6. Only after successful Drush, clean configuration and healthy PHP/Nginx/MariaDB, restore cron, remove maintenance mode and check all four services and public HTTPS. Stop if cron fails to become healthy; inspect `docker service ps drupal_cron --no-trunc` before proceeding. Release the lock when the operation is complete.
+
+```bash
+docker service scale drupal_cron=1
+export DRUPAL_CRON_REPLICAS=1
+docker service ps drupal_cron --no-trunc
+docker ps --filter label=com.docker.stack.namespace=drupal --format '{{.Label "com.docker.swarm.service.name"}} {{.Status}}'
+```
+
+Only after confirming cron is 1/1 and healthy, continue:
+
+```bash
+docker exec "$DRUPAL_PHP_CONTAINER" vendor/bin/drush state:set system.maintenance_mode 0 -y && \
+  docker exec "$DRUPAL_PHP_CONTAINER" vendor/bin/drush cache:rebuild
+curl -sS -o /dev/null -w 'Home HTTP %{http_code}\n' "https://${SITE_DOMAIN}/"
+curl -sS -o /dev/null -w 'Login HTTP %{http_code}\n' "https://${SITE_DOMAIN}/user/login"
+docker exec "$DRUPAL_PHP_CONTAINER" vendor/bin/drush config:status
+flock -u 9
+exec 9>&-
+```
+
+The commands above are a manual procedure, not the future automated release script. Anonymous maintenance behavior, backup restoration, CKEditor acceptance and the full staging deployment time must be verified separately. Task 2.3 remains open until the owner accepts the editor workflow.
 
 ### OpenCloud share host
 
