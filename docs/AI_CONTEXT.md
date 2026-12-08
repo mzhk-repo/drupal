@@ -66,7 +66,7 @@ The repository export defines Ukrainian as default and English with `/en`, and e
 
 ## Task 2.3: OpenCloud document media
 
-The repository config defines `cloud_document` using `media_entity_link` 2.0.7 and a required share URL. The `university_site` constraint and presave guard use one URL policy: HTTPS, the exact `OPENCLOUD_HOST`, port 443 or no explicit port, and `/s/<token>`; missing host fails closed. PHP and cron receive the host through the environment. Basic HTML has a Media Library button and permits this media type. Its default display shows its name; the stable redirect is planned in task 3.2. Configuration import and validation have been checked on isolated databases; interactive CKEditor insertion and staging deployment remain unverified.
+The repository config defines `cloud_document` using `media_entity_link` 2.0.7 and a required share URL. The `university_site` constraint and presave guard use one URL policy: HTTPS, the exact `OPENCLOUD_HOST`, port 443 or no explicit port, and `/s/<token>`; missing host fails closed. PHP and cron receive the host through the environment. Basic HTML has a Media Library button and permits this media type. Its default display shows its name; the stable redirect is planned in task 3.2. On 2026-12-08 staging imported this configuration; PHP and cron received the OpenCloud hostname, all four services were healthy, config status was clean, and the home and login pages returned HTTP 200. Interactive CKEditor insertion remains unverified.
 
 ## Task 2.2: News
 
@@ -101,4 +101,4 @@ Q1–Q6 were confirmed on 2026-12-01. OpenCloud source structures, listing integ
 
 ## Last Updated
 
-2026-12-07
+2026-12-08

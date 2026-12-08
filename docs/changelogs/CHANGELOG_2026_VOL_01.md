@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-08 — Deploy cloud document configuration to staging (P2.3 partial)
+
+- **Context:** The owner deployed the prepared task 2.3 images and imported Drupal configuration to staging.
+- **Change:** Record the observed staging state and retain the interactive editor acceptance gate.
+- **Verification:** PHP and cron use image digest `sha256:1ac4809cb75bd6dd6c36b7443652c5a16d5500b76cfe10f071db5fbd11f3adec`; Nginx uses `sha256:b04b73c9fcdace9ff993a8e901e5259a0730a307c5fbe10a07c4b27504b143e9`. All four services were 1/1 healthy; `config:status` was clean, `cloud_document` used source `link` and `field_share_url`, PHP and cron had the expected OpenCloud host, and home and login returned HTTPS 200.
+- **Risks:** Interactive Media Library insertion and editing have not been verified; the stable `/doc/{mid}` route remains task 3.2. Do not remove existing media when rolling back configuration.
+- **Rollback:** The operator must review compatibility of existing content and configuration before restoring previous images and database/configuration from an appropriate backup.
+
 ## 2026-12-07 — Consolidate news roles and preserve aliases (P2.2)
 
 - **Context:** Follow up the task 2.2 audit. The owner merged the identical editor and moderator roles and selected stable existing aliases on title changes.
