@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-08 — Add local development fixtures (P2.4)
+
+- **Context:** Provide repeatable dev-only news, media and editorial-role examples after tasks 2.2 and 2.3.
+- **Change:** Add a guarded Drush seed script with stable UUIDs and a read-only local Compose mount; document setup, synthetic hosts, accounts and recovery after an interrupted run.
+- **Verification:** On an isolated MariaDB installation and separate Compose project, reruns retained 10 news, 2 image, 1 document, 2 cloud media and both role accounts; publication statuses were checked. Missing dev guard and missing hostname failed before writes. PHPCS and targeted PHPStan passed. PHP and Nginx production targets built without the script; the project Compose configuration contains the read-only mount and guard.
+- **Risks:** The main local Compose project was not started. Fixture users have random passwords and share URLs are synthetic. OIDC's calculated display-name field cannot be validated for a user before its first save, so the script validates the relevant user fields individually.
+- **Rollback:** Remove fixture entities and files only after verifying their UUIDs and confirming that their content is disposable; revert the script, local Compose mount and documentation.
+
+## 2026-12-08 — Accept task 2.3 on staging
+
+- **Context:** The owner reported successful completion of all manual acceptance checks for task 2.3 on staging.
+- **Change:** Mark task 2.3 complete and record the owner's acceptance in the context and roadmap.
+- **Verification:** Owner-reported acceptance; the individual checks were not independently repeated in this documentation update.
+- **Risks:** The stable `/doc/{mid}` route remains task 3.2.
+- **Rollback:** Restore the previous task status and context entry.
+
 ## 2026-12-08 — Document staging stack redeployment
 
 - **Context:** The owner needs runnable staging redeployment commands for the CKEditor correction.

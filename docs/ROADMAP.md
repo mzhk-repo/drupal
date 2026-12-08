@@ -358,9 +358,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     docker compose exec -T php vendor/bin/drush config:get media.type.image id && docker compose exec -T php vendor/bin/drush config:get media.type.document id
     ```
 
-### [ ] Задача 2.3: Бандл `cloud_document` і валідатор `field_share_url`
+### [x] Задача 2.3: Бандл `cloud_document` і валідатор `field_share_url`
 
-**Стан 2026-12-08:** під час ручного приймання staging виявлено помилку кнопки Media Library; виправлення перевірено ізольовано та ще не розгорнуто. Задача залишається відкритою до успішного ручного приймання. Попередньо конфігурацію імпортовано на staging; чотири сервіси healthy, `config:status` чистий, головна сторінка і login повертають HTTP 200. Інтерактивна вставка в CKEditor ще не перевірена. Публічний перехід `/doc/{mid}` залишається в 3.2, до цього часу відображається назва документа.
+**Рішення власника 2026-12-08:** усі ручні перевірки задачі 2.3 на staging пройдено; задачу закрито. Маршрут `/doc/{mid}` залишається в 3.2.
 
 - **Ціль:** Media-бандл `cloud_document` не дозволяє зберегти URL поза allowlist OpenCloud.
 - **Залежності:** 2.1
@@ -382,7 +382,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     docker compose exec php vendor/bin/drush config:status
     ```
 
-### [ ] Задача 2.4: Фікстури для локальної розробки
+### [x] Задача 2.4: Фікстури для локальної розробки
+
+**Результат:** dev-only фікстури перевірено в ізольованому Compose і порожній БД; повторний запуск не створив дублів. Обидва production-таргети не містять скрипта. Запуск основного локального Compose-проєкту окремо не проводився.
 
 - **Ціль:** Одна команда наповнює локальний сайт тестовим контентом без додаткових contrib-модулів.
 - **Залежності:** 2.2, 2.3

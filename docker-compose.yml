@@ -25,6 +25,7 @@ services:
       context: .
       target: php-dev
     environment:
+      DRUPAL_DEV_FIXTURES: "1"
       OPENCLOUD_HOST: ${OPENCLOUD_HOST:-}
       ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
       ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
@@ -32,6 +33,7 @@ services:
     user: "${LOCAL_UID:?Run scripts/dev-init.sh}:${LOCAL_GID:?Run scripts/dev-init.sh}"
     secrets: [drupal_db_password, drupal_hash_salt]
     volumes:
+      - ./scripts/dev:/var/www/html/scripts/dev:ro
       - ./data/public:/var/www/html/web/sites/default/files
       - ./data/private:/var/www/html/private
       - ./data/run:/var/www/html/run

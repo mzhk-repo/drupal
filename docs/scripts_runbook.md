@@ -14,3 +14,15 @@ The script creates local data directories, four randomly generated secrets in `.
 The database initialization script creates `backup` only when MariaDB initializes an empty data directory. Changing its secret later does not rotate the database account. Do not delete an existing database or regenerate its secrets to repair a failed initialization; inspect the logs and restore or repair it explicitly. Drupal installation and cron activation are covered by task 1.6.
 
 After Drupal is installed, start cron with `docker compose --profile cron up -d cron`. Cron waits for MariaDB health, retries failures after 10 seconds and runs every 15 minutes after success. Check `docker compose --profile cron ps cron` and `docker compose logs cron` if it does not become healthy.
+
+## `scripts/dev/seed.php`
+
+This is a dev-only Drush script without SOPS. Start from a separately provisioned local site installed from the exported configuration; it writes content and accounts to that site's database and files to its public directory. It requires the `DRUPAL_DEV_FIXTURES=1` flag supplied only by the local Compose PHP service, a valid `OPENCLOUD_HOST`, and the read-only `scripts/dev` bind mount. It is excluded from production image build contexts. Never run it against staging or production data.
+
+```sh
+export OPENCLOUD_HOST=cloud.example.org
+docker compose up -d --build php
+docker compose exec php vendor/bin/drush php:script scripts/dev/seed.php
+```
+
+The fixed UUIDs identify two fixture role accounts (`fixture_news_author` and `fixture_news_editor`), two image media, one text document, two cloud documents (one unpublished), and ten news items (two unpublished). Generated account passwords are random and not printed; these accounts are role fixtures. URLs and document data are synthetic. The script validates new entities, reuses existing fixture UUIDs without overwriting edits, and refuses to take an existing user name or file path. If a prior interrupted run left a file without its fixture UUID, inspect it before removing anything. The script checks required settings before creating data; running it again does not duplicate completed fixtures.

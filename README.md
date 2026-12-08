@@ -19,6 +19,16 @@ Prepare the local environment with `./scripts/dev-init.sh`, then run `docker com
 
 For a new, empty local database, install the exported configuration with `docker compose exec php vendor/bin/drush site:install --existing-config`, then check `docker compose exec php vendor/bin/drush config:status`. If translations changed configuration during installation, run `docker compose exec php vendor/bin/drush config:import -y` and check the status again. Supply the administrator credentials securely when prompted. Never use this procedure on an existing database.
 
+To populate a disposable local site after installation, set a synthetic OpenCloud hostname and recreate the local PHP service so it receives the value:
+
+```sh
+export OPENCLOUD_HOST=cloud.example.org
+docker compose up -d --build php
+docker compose exec php vendor/bin/drush php:script scripts/dev/seed.php
+```
+
+The script adds ten news items, image and document media, two cloud documents and author/editor accounts. Fixture accounts have random passwords and are intended as role data. Repeating the command reuses fixed UUIDs and leaves existing fixtures unchanged. The synthetic share URLs do not refer to real OpenCloud documents. Use only a disposable local database; see [the script runbook](docs/scripts_runbook.md).
+
 Start the scheduled runner with `docker compose --profile cron up -d cron`. Drupal's `automated_cron` and `announcements_feed` modules and user email notifications are disabled. Update Status (`update`) is enabled with no notification email addresses; its configuration is exported with the site. Password recovery by email is unavailable; use `drush uli` for emergency administrator access. `layout_builder` remains enabled because Dashboard and Navigation depend on it. Canvas interactive editing and multilingual acceptance are planned for roadmap task 2.5.
 
 ## Quality checks
