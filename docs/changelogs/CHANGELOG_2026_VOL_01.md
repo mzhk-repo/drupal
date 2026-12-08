@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-08 — Fix Basic HTML Media Library toolbar (P2.3 partial)
+
+- **Context:** Staging acceptance found the Media Library button missing and the Basic HTML form rejected the invalid `drupalInsertMedia` toolbar item.
+- **Change:** Use Core's `drupalMedia` item, configure `media_media` with view mode override disabled and export Drupal's normalized Basic HTML restrictions and allowed media type through Drush.
+- **Verification:** Core `CKEditor5::validatePair` initially reported three violations (invalid toolbar item, missing media plugin settings and unsupported `data-view-mode`); after correction it reported zero. A kernel regression test failed before the fix and passed afterward (1 test, 6 assertions). In an isolated site, cache rebuild succeeded, Basic HTML settings saved in a browser, config status was clean after export, and the news editor displayed the Media button and opened the cloud document dialog. PHPCS passed.
+- **Risks:** The fix has not been deployed to staging or production; task 2.3 remains open for owner acceptance. The `/doc/{mid}` redirect remains task 3.2.
+- **Rollback:** Restore the previous two exported configuration files and remove the regression test; the previous toolbar configuration fails CKEditor validation.
+
 ## 2026-12-08 — Deploy cloud document configuration to staging (P2.3 partial)
 
 - **Context:** The owner deployed the prepared task 2.3 images and imported Drupal configuration to staging.
