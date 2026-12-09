@@ -1,0 +1,16 @@
+uuid: db3c1f57-808e-4608-aa2c-9f06e55893cc
+langcode: uk
+status: true
+dependencies:
+  config:
+    - node.type.page
+  module:
+    - content_translation
+third_party_settings:
+  content_translation:
+    enabled: true
+id: node.page
+target_entity_type_id: node
+target_bundle: page
+default_langcode: site_default
+language_alterable: true

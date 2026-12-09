@@ -1,0 +1,24 @@
+uuid: 80cbcb5c-6b50-4e73-b1d3-da4ce1ee6e58
+langcode: uk
+status: true
+dependencies:
+  config:
+    - media.type.image
+  module:
+    - canvas
+id: canvas_page.canvas_page.image
+field_name: image
+entity_type: canvas_page
+bundle: canvas_page
+label: Зображення
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: default
+  handler_settings:
+    target_bundles:
+      - image
+field_type: entity_reference

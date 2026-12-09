@@ -66,7 +66,7 @@ The repository export defines Ukrainian as default and English with `/en`, and e
 
 ## Task 2.5: Canvas multilingual PoC
 
-Use ordinary Drupal pages as the temporary multilingual fallback until a supported Canvas component-translation editor workflow is approved and verified. A disposable PoC demonstrated translated Canvas titles and API-written component values, and ordinary pages with both `hreflang` and correct canonical URLs. The fallback page type, language switcher and editorial permissions were configured only in the PoC and still require implementation before use. A test alias `/canvas` interfered with the Canvas editor route; no exact `/canvas` alias was observed on staging during the PoC. The `canvas_translate` beta remains disabled. See `docs/poc/canvas-multilingual.md` for the test boundaries.
+Use ordinary Drupal pages as the temporary multilingual fallback until the Canvas component-translation editor workflow is verified and approved. Task 2.5.1's candidate was deployed to staging on 2026-12-09 with the owner-approved `canvas_translate` beta, ordinary pages, editorial permissions, a language switcher and alias protection. Configuration status was clean, four services healthy, and home and login returned HTTP 200; operator UI acceptance and the owner's final editorial decision remain pending. A disposable earlier PoC demonstrated translated Canvas titles and API-written component values, and ordinary pages with both `hreflang` and correct canonical URLs. See `docs/poc/canvas-multilingual.md` for evidence and test boundaries.
 
 ## Task 2.4: Local fixtures
 
@@ -109,4 +109,4 @@ Q1–Q6 were confirmed on 2026-12-01. OpenCloud source structures, listing integ
 
 ## Last Updated
 
-2026-12-08
+2026-12-09

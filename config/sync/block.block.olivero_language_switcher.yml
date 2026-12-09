@@ -1,0 +1,20 @@
+uuid: 1919e645-2634-4bfc-910e-4074b34ab5c8
+langcode: uk
+status: true
+dependencies:
+  module:
+    - language
+  theme:
+    - olivero
+id: olivero_language_switcher
+theme: olivero
+region: header
+weight: 0
+provider: null
+plugin: 'language_block:language_interface'
+settings:
+  id: 'language_block:language_interface'
+  label: Language
+  label_display: '0'
+  provider: language
+visibility: {  }

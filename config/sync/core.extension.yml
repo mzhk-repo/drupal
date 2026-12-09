@@ -7,6 +7,7 @@ module:
   block_content: 0
   breakpoint: 0
   canvas: 0
+  canvas_translate: 0
   ckeditor5: 0
   coffee: 0
   config: 0

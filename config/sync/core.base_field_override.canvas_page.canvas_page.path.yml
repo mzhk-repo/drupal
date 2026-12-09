@@ -1,0 +1,19 @@
+uuid: 87cdf0ea-0402-4715-933e-7b5987211ccd
+langcode: uk
+status: true
+dependencies:
+  module:
+    - canvas
+    - path
+id: canvas_page.canvas_page.path
+field_name: path
+entity_type: canvas_page
+bundle: canvas_page
+label: URL-синонім
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: path

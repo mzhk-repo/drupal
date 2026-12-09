@@ -1,0 +1,18 @@
+uuid: 083d3304-a5cb-47be-a2e7-5059594dea65
+langcode: uk
+status: true
+dependencies:
+  module:
+    - canvas
+id: canvas_page.canvas_page.title
+field_name: title
+entity_type: canvas_page
+bundle: canvas_page
+label: Заголовок
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

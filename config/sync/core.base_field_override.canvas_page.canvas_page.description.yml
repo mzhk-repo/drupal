@@ -1,0 +1,18 @@
+uuid: 72ea2aa0-568d-49aa-a7b3-ef3bc7de0ae9
+langcode: uk
+status: true
+dependencies:
+  module:
+    - canvas
+id: canvas_page.canvas_page.description
+field_name: description
+entity_type: canvas_page
+bundle: canvas_page
+label: 'Meta description'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

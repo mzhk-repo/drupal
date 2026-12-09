@@ -3,10 +3,16 @@ langcode: uk
 status: true
 dependencies:
   config:
+    - filter.format.basic_html
+    - node.type.page
     - taxonomy.vocabulary.tags
   module:
+    - canvas
+    - canvas_translate
+    - content_translation
     - contextual
     - file
+    - filter
     - navigation
     - node
     - path
@@ -24,11 +30,21 @@ permissions:
   - 'access contextual links'
   - 'access files overview'
   - 'access navigation'
+  - 'create canvas_page'
+  - 'create content translations'
+  - 'create page content'
   - 'create terms in tags'
   - 'create url aliases'
   - 'delete own files'
+  - 'edit any page content'
+  - 'edit canvas_page'
   - 'edit terms in tags'
+  - 'publish auto-saves'
   - 'revert all revisions'
+  - 'translate canvas content'
+  - 'translate editable entities'
+  - 'update content translations'
+  - 'use text format basic_html'
   - 'view all revisions'
   - 'view own unpublished content'
   - 'view the administration theme'

@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-09 — Deploy Canvas translation candidate to staging (P2.5.1, partial)
+
+- **Context:** The owner authorized all 145 English overrides on staging and selected the repository Basic HTML settings over the differing staging settings.
+- **Change:** Deploy the `canvas251-20261209` PHP and Nginx images to the staging `drupal` stack and import the candidate configuration. The operator supplied a persistent-file backup; a pre-release database dump was created during maintenance.
+- **Verification:** The file archive was readable and the database dump passed `gzip -t`. PHP and Nginx image digests are `sha256:873728cb331a0d85ac8cf9da5043af1c8c0970cfdac63865ddf2c3d4193aa6c8` and `sha256:59c8a4971cc772655563d26d32450cbb306cdf49c4d2c6e745419dcf5d8aee77` respectively. `drush deploy` succeeded; after reviewing and reimporting the English `user.mail` trailing newline altered by locale, configuration status was clean. All four services were 1/1 healthy, home and login returned HTTP 200, Canvas Translate was enabled, all five Canvas source fields were translatable and 145 English overrides were present.
+- **Risks:** Nginx initially failed with `host not found in upstream "php"` while PHP was starting, leaving its update paused; a forced new task converged after PHP became healthy. Manual operator acceptance and the owner editorial decision are pending. Neither backup has been restore-tested.
+- **Rollback:** Review content compatibility and restore the previous image pair and, if needed, the database and persistent files from the pre-release backups; image rollback alone does not reverse the import.
+
+## 2026-12-09 — Export Canvas translation candidate (P2.5.1, partial)
+
+- **Context:** The owner accepted all 145 Drupal-generated English configuration overrides and authorized staging deployment. The owner also selected restoring repository Basic HTML settings over the two differing staging settings.
+- **Change:** Export Canvas Translate, multilingual page, editor permission and language switcher configuration through Drush, including English overrides. Add a final newline to the English cancellation email body through Drupal's configuration API so its YAML passes the repository lint rule.
+- **Verification:** An isolated import of the candidate returned clean configuration status; recursive comparison confirmed the export matches the temporary candidate apart from `.gitkeep`. Yamllint and Gitleaks passed. The PHP and Nginx images tagged `canvas251-20261209` were built and pushed. Manual UI acceptance is pending.
+- **Risks:** The broader Basic HTML media type and view mode settings currently on staging will be replaced by the repository's settings when the candidate is imported. Deployment was stopped before maintenance because a verified persistent-file backup was not available and the private directory was not readable by the agent. Staging deployment has not yet been performed; no production deployment is authorized.
+- **Rollback:** Restore compatible prior images and database from the reviewed pre-release backup when necessary; do not assume image rollback alone undoes a configuration import.
+
 ## 2026-12-09 — Investigate Canvas translation configuration (P2.5.1, partial)
 
 - **Context:** Continue the Canvas Translate and multilingual pages task and investigate the 145 generated configuration objects.
