@@ -425,7 +425,58 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     test -s docs/poc/canvas-multilingual.md
     curl -s http://localhost:8080/uk/ | grep -o 'hreflang="[a-z-]*"' | sort -u
     curl -s http://localhost:8080/en/ | grep -o 'rel="canonical"'
-    ```
+    `
+### [ ] Задача 2.5.1: Canvas Translate, багатомовні статичні сторінки та ручне приймання (R6)
+
+**Ціль:** Підготувати постійну багатомовну конфігурацію порталу, перевірити редакційний сценарій Canvas із Canvas Translate та забезпечити працездатний fallback звичайних Drupal-сторінок.
+
+**Залежності:** 2.5.
+
+**Рішення власника від 2026-12-09:**
+
+- Увімкнути `canvas_translate 1.0.0-beta1`, який уже присутній у `composer.lock`.
+- Використання beta-релізу погоджено як виняток.
+- Усі функціональні перевірки PoC виконує оператор вручну в UI.
+- Агент відповідає за підготовку конфігурації, технічні перевірки та документування результатів.
+- Production-активація потребує окремого погодження.
+
+**Кроки реалізації:**
+
+1. Перевірити сумісність Canvas Translate, відомі security advisories та увімкнути модуль.
+2. Налаштувати переклад Canvas-сторінок і компонентів для `uk` та `en`.
+3. Створити або перевикористати звичайний тип контенту `page` як багатомовний fallback.
+4. Налаштувати мінімально необхідні права `content_editor` на створення, редагування, переклад і публікацію сторінок без `administer *`.
+5. Налаштувати видимий перемикач мов та переклад пунктів меню.
+6. Захистити службові маршрути `/canvas` та їх підшляхи від конфліктів аліасів.
+7. Експортувати конфігурацію через Drush, перевірити відтворюваність і чистий `config:status`.
+8. Підготувати staging до ручного приймання оператором після погодження деплою.
+9. Передати оператору план ручного приймання з `docs/poc/canvas-multilingual.md`.
+10. Зафіксувати фактичні результати оператора та остаточне рішення щодо Canvas.
+
+**Критерії прийняття (Acceptance Criteria):**
+
+- Canvas Translate увімкнено, конфігурація відтворюється з Git.
+- Оператор вручну підтвердив або спростував можливість перекладу компонентів Canvas через UI.
+- Звичайні Drupal-сторінки забезпечують працездатний багатомовний fallback.
+- Редактор може працювати зі сторінками без адміністративних прав.
+- Перемикач мов і перекладені пункти меню працюють.
+- Обидві мовні версії мають коректні hreflang та canonical.
+- Службові маршрути Canvas захищені від колізій.
+- Результати ручного PoC задокументовано.
+- Власник затвердив остаточний редакційний варіант.
+
+**Validation:**
+
+- Ручний UI-чекліст оператора.
+- Чистий `drush config:status`.
+- Відповідні перевірки глобального DoD.
+- Не використовувати Playwright, браузерну автоматизацію або API-ін'єкцію перекладених компонентів як заміну ручному прийманню.
+
+**Файли / директорії:**
+
+`config/sync/`, `docs/poc/canvas-multilingual.md`, `docs/AI_CONTEXT.md`, `docs/SPEC.md`, `docs/ROADMAP.md`, активний CHANGELOG.
+
+Залежності задач 3.1 та 6.6 актуалізувати з 2.5 на 2.5.1. Додати приймання 2.5.1 до Quality Gate Фази 2 та мапінгу AC-14.    
 
 ### [ ] Задача 2.6: `scripts/smoke.sh` — режим `config` (чистота конфігурації)
 
@@ -454,6 +505,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 1. Новина створюється, публікується й отримує аліас `/news/YYYY-MM-DD/slug`; `cloud_document` відхиляє всі небезпечні URL (Kernel-тести зелені).
 2. `drush config:status` чистий, у `config/sync` немає секретів; ролі редакторів без `administer *`.
 3. Є два звіти PoC (`docs/poc/oidc.md`, `docs/poc/canvas-multilingual.md`) із явними рішеннями.
+4. Ручне приймання задачі 2.5.1 завершене, результати задокументовані, остаточний редакційний варіант затверджений власником.
 
 ---
 
@@ -474,7 +526,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 ### [ ] Задача 3.1: SEO-стек (Metatag, Schema Metatag, simple_sitemap)
 
 - **Ціль:** Сторінки віддають `canonical`, `robots`, Open Graph, `DC.*`, JSON-LD (`CollegeOrUniversity`, `NewsArticle`) і багатомовну `sitemap.xml` з `hreflang`.
-- **Залежності:** 2.2, 2.5
+- **Залежності:** 2.2, 2.5.1
 - **Кроки реалізації:**
     1. Налаштувати `metatag` (глобальні дефолти + `node:news`): `canonical`, `robots`, OG, Dublin Core `DC.*` для Google Scholar.
     2. Налаштувати `schema_metatag`: `CollegeOrUniversity` (головна), `NewsArticle` (`node:news`).
@@ -1320,7 +1372,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 ### [ ] Задача 6.6: Доступність, мобільність і SEO-приймання (AC-14 SEO, AC-15)
 
 - **Ціль:** Три базові шаблони проходять WCAG 2.1 AA, а редакційний чекліст підтверджує сценарії редактора.
-- **Залежності:** 3.1, 2.5, 5.9
+- **Залежності:** 3.1, 2.5.1, 5.9
 - **Кроки реалізації:**
     1. Одноразовий запуск `npx lighthouse` і `npx @axe-core/cli` (test-tools, D6; без Lighthouse CI і конфігів) на 3 URL: головна, новина, сторінка Canvas; мобільний профіль.
     2. Усунути критичні й серйозні порушення (теми/шаблони — через Git і `config:export`).
@@ -1479,7 +1531,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 | AC-11 | Негативні security-тести, XSS, `composer audit`, Trivy, Gitleaks | 4.4, 4.5, 5.1, 5.8 | до cut-over | не перевірено |
 | AC-12 | `cron` під `www-data`, `/tmp/cron_ok`, `dblog` ліміт | 4.3, 6.2 | до cut-over | не перевірено |
 | AC-13 | Навантажувальний тест без OOM/5xx, RSS PHP-FPM | 6.5 | до cut-over | не перевірено |
-| AC-14 | `uk`/`en`, `canonical`, `hreflang`, `sitemap.xml`, `DC.*`, JSON-LD; консервація `old.site.edu.ua` | 2.5, 3.1, 6.6, 6.7, 6.10 | після cut-over | не перевірено |
+| AC-14 | `uk`/`en`, `canonical`, `hreflang`, `sitemap.xml`, `DC.*`, JSON-LD; консервація `old.site.edu.ua` | 2.5.1, 3.1, 6.6, 6.7, 6.10 | після cut-over | не перевірено |
 | AC-15 | Адаптивність і WCAG 2.1 AA (Lighthouse/axe), редакційний чекліст | 6.6 | до cut-over | не перевірено |
 
 ## Додаток B. Що варто закрити на першому `/grill-with-docs`

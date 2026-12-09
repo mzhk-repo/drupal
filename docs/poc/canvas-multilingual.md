@@ -1,5 +1,18 @@
 # Canvas and multilingual pages PoC
 
+## Task 2.5.1: operator acceptance plan
+
+Status: pending configuration, authorized staging deployment and manual acceptance. Record the environment, build, date and test role, then mark each check pass, fail or blocked with observed results and accessible evidence. Do not include credentials or session cookies.
+
+1. As the designated non-administrator editor, create and publish a Ukrainian Canvas page with a component; use Canvas Translate to create, edit and publish its English translation. Reopen both and confirm the original content was preserved.
+2. Create, translate, edit and publish an ordinary page in Ukrainian and English as the same editor. Confirm neither workflow requires `administer *` permissions.
+3. Translate a menu link and use the visible language switcher on both page types. Check the target URLs and language-specific content.
+4. Inspect both language responses for the correct canonical URL and both `hreflang` links.
+5. Attempt aliases `/canvas` and a `/canvas` subpath, including language-prefixed variants; confirm they are rejected and the Canvas editor and translation routes remain reachable.
+6. Record failures and reproduction steps, then obtain the owner's explicit decision on the editorial workflow. Retest corrections on the actual deployed build.
+
+The installed Canvas Translate README requires translatable Canvas base fields; omitting this can overwrite source content when saving a translation. Verify this prerequisite before acceptance. Do not treat API-injected translations or browser automation as operator acceptance.
+
 Date: 2026-12-08. Scope: roadmap task 2.5 (R6).
 
 ## Decision

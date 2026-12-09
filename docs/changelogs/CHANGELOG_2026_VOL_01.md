@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-09 — Prepare Canvas translation acceptance (P2.5.1, partial)
+
+- **Context:** The owner approved the Canvas Translate beta exception and assigned manual UI acceptance to the operator.
+- **Change:** Add an operator checklist and connect task 2.5.1 to the Phase 2 gate and AC-14 dependencies.
+- **Verification:** Reviewed the installed module's declared dependencies and setup instructions. After Docker access was granted, an isolated site was installed and a preliminary configuration was exported to a temporary directory; `composer audit --locked` reported no advisories. No configuration was copied into the repository.
+- **Risks:** Canvas Translate, fallback, permissions and alias protection remain unimplemented in the repository; acceptance and the owner decision remain pending. The module requires translatable Canvas base fields to avoid overwriting source content. The preliminary export and its reproduction have not been reviewed or verified.
+- **Rollback:** Revert this entry and the associated checklist and roadmap dependency updates.
+
 ## 2026-12-08 — Evaluate Canvas multilingual editing (P2.5)
 
 - **Context:** Evaluate Canvas, translations and non-administrator editing for roadmap R6.
