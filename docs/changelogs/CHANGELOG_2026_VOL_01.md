@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-09 — Investigate Canvas translation configuration (P2.5.1, partial)
+
+- **Context:** Continue the Canvas Translate and multilingual pages task and investigate the 145 generated configuration objects.
+- **Change:** Add validation and a storage guard for aliases that shadow Canvas routes; document the configuration comparison and isolated candidate.
+- **Verification:** A control export before and after module enablement found 145 English overrides added and one default configuration changed; the latter enabled the module. On a second isolated database, installation from the complete candidate followed by configuration import produced a clean status. The alias kernel test passed with 14 assertions and upstream deprecations; targeted PHPCS and PHPStan passed. A read-only staging alias count was zero.
+- **Risks:** The 145 locale overrides include unrelated configuration, including unused email templates; their inclusion is undecided. The candidate remains outside `config/sync`. Actual UI translation, editor access and staging deployment remain unverified; the owner must decide the editorial workflow.
+- **Rollback:** Revert the alias guard, its test and this documentation entry. No live aliases were altered.
+
 ## 2026-12-09 — Prepare Canvas translation acceptance (P2.5.1, partial)
 
 - **Context:** The owner approved the Canvas Translate beta exception and assigned manual UI acceptance to the operator.

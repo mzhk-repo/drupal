@@ -11,6 +11,19 @@ use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\path_alias\PathAliasInterface;
+use Drupal\university_site\Validator\CanvasAlias;
+
+/**
+ * Implements hook_entity_base_field_info_alter().
+ *
+ * @phpstan-param array<string, \Drupal\Core\Field\BaseFieldDefinition> $fields
+ */
+function university_site_entity_base_field_info_alter(array &$fields, EntityTypeInterface $entity_type): void {
+  if ($entity_type->id() === 'path_alias' && isset($fields['alias'])) {
+    $fields['alias']->addConstraint('CanvasAlias');
+  }
+}
 
 /**
  * Implements hook_entity_bundle_field_info_alter().
@@ -27,6 +40,9 @@ function university_site_entity_bundle_field_info_alter(array &$fields, EntityTy
  * Implements hook_entity_presave().
  */
 function university_site_entity_presave(EntityInterface $entity): void {
+  if ($entity instanceof PathAliasInterface && CanvasAlias::isReserved($entity->getAlias())) {
+    throw new EntityStorageException('Canvas routes cannot be used as URL aliases.');
+  }
   if ($entity instanceof ContentEntityInterface && $entity->getEntityTypeId() === 'media' && $entity->bundle() === 'cloud_document') {
     $field = $entity->get('field_share_url');
     if ($field->isEmpty() || !\Drupal::service('university_site.share_url')->isValid((string) ($field->first()->getValue()['uri'] ?? ''))) {
