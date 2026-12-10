@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-10 — Accept ordinary-page AI PoC limitations (P2.5.3, partial)
+
+- **Context:** The isolated `ai_translate` evaluation identified limitations in regeneration, partial-failure reporting and external-link handling.
+- **Change:** Record the owner's acceptance of these limitations for the isolated PoC only.
+- **Verification:** Owner decision; no further UI or runtime verification is implied.
+- **Risks:** HTML safety, media handling, error scenarios, reproducibility and manual acceptance remain unverified; this decision does not authorize production use.
+- **Rollback:** Revert this entry and the corresponding owner-decision notes.
+
+## 2026-12-10 — Evaluate ordinary-page AI translation (P2.5.3, partial)
+
+- **Context:** Evaluate `ai_translate` using the existing isolated Gemini PoC and synthetic content.
+- **Change:** Enable `ai_translate` 1.4.5 only in the disposable site, configure draft status, editor permission, a preservation prompt and a synthetic allowed host; document findings and add task 2.5.3 to the Phase 2 gate and AC-14 mapping.
+- **Verification:** A synthetic page produced an unpublished English translation while its Ukrainian source remained published and unchanged. The default AI URL filter removed a synthetic external link; after explicitly allowing that host, a separate test retained it. Existing translations were rejected for regeneration. Simulated failed fields still resulted in a successful saved draft containing copied source content. Anonymous access was denied. A simple Canvas translation succeeded after enabling the proxy; a later request failed with a Gemini high-demand error.
+- **Risks:** Regeneration and partial-failure behavior do not satisfy the proposed workflow without an owner decision. Full HTML, media, timeout, manual UI acceptance, reproducible export and staging remain unverified. The shared AI host allowlist and prompt affect Canvas as well as ordinary pages; `basic_html` does not allow tables or arbitrary classes.
+- **Rollback:** Restore the isolated PoC database/configuration or discard it; revert the associated documentation and roadmap changes. No project configuration was exported and no staging or production data changed.
+
 ## 2026-12-10 — Close Canvas AI translation PoC (P2.5.2)
 
 - **Context:** The owner reported that all task 2.5.2 scenarios passed, there were no expenses, and requested closure of the entire task.
