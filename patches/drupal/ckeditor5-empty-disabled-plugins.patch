@@ -1,0 +1,25 @@
+--- a/web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/StyleSensibleElementConstraintValidator.php
++++ b/web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/StyleSensibleElementConstraintValidator.php
+@@ -98,7 +98,7 @@
+     $enableable_disabled_plugins = $this->getEnableableDisabledPlugins($text_editor);
+ 
+     $other_enabled_plugin_elements = new HTMLRestrictions($this->pluginManager->getProvidedElements(array_keys($other_enabled_plugins), $text_editor, FALSE));
+-    $disabled_plugin_elements = new HTMLRestrictions($this->pluginManager->getProvidedElements(array_keys($enableable_disabled_plugins), $text_editor, FALSE));
++    $disabled_plugin_elements = new HTMLRestrictions(($enableable_disabled_plugins ? $this->pluginManager->getProvidedElements(array_keys($enableable_disabled_plugins), $text_editor, FALSE) : []));
+ 
+     // Next, validate that the classes specified for this style are not
+     // supported by an enabled plugin.
+--- a/web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/SourceEditingRedundantTagsConstraintValidator.php
++++ b/web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/SourceEditingRedundantTagsConstraintValidator.php
+@@ -47,9 +47,9 @@
+     $enabled_plugin_elements = new HTMLRestrictions($this->pluginManager->getProvidedElements(array_keys($other_enabled_plugins), $text_editor, FALSE));
+     $enabled_plugin_elements_optional = (new HTMLRestrictions($this->pluginManager->getProvidedElements(array_keys($other_enabled_plugins))))
+       ->diff($enabled_plugin_elements);
+-    $disabled_plugin_elements = new HTMLRestrictions($this->pluginManager->getProvidedElements(array_keys($enableable_disabled_plugins), $text_editor, FALSE));
++    $disabled_plugin_elements = new HTMLRestrictions(($enableable_disabled_plugins ? $this->pluginManager->getProvidedElements(array_keys($enableable_disabled_plugins), $text_editor, FALSE) : []));
+     $enabled_plugin_plain_tags = new HTMLRestrictions($this->pluginManager->getProvidedElements(array_keys($other_enabled_plugins), $text_editor, FALSE, TRUE));
+-    $disabled_plugin_plain_tags = new HTMLRestrictions($this->pluginManager->getProvidedElements(array_keys($enableable_disabled_plugins), $text_editor, FALSE, TRUE));
++    $disabled_plugin_plain_tags = new HTMLRestrictions(($enableable_disabled_plugins ? $this->pluginManager->getProvidedElements(array_keys($enableable_disabled_plugins), $text_editor, FALSE, TRUE) : []));
+ 
+     // The single element for which source editing is enabled, which we are
+     // checking now.
