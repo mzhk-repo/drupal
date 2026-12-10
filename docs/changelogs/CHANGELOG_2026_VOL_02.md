@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-10 — Prepare isolated editor UI access
+
+- **Context:** Prepare the existing loopback-only CKEditor test site for role-based manual acceptance.
+- **Change:** Mounted a temporary isolated-only reset-login access class allowing synthetic UIDs 1–4, preserving the original project authentication policy in Git, staging and production. Preserved the isolated files before replacing its PHP container; no additional stack was created.
+- **Verification:** The administrator and three synthetic editorial users were active with the intended roles. Individually consumed test links authenticated as the expected UID; fresh links were then generated for the owner. Nginx and PHP listen on loopback only.
+- **Risks:** The temporary reset-login exception changes the isolated environment's authentication behavior and does not test Entra. The CKEditor patch and configuration remain experimental; browser acceptance and patch review are pending.
+- **Rollback:** Stop the disposable UI containers and restore the prior PHP container and original reset-login class if the isolated site must return to the original policy. Do not use the temporary exception in staging or production.
+
 ## 2026-12-10 — Adopt staging-first testing policy
 
 - **Context:** The owner designated the existing staging stack as ephemeral and dedicated to testing, and instructed agents not to deploy separate isolated stacks without explicit direction.
