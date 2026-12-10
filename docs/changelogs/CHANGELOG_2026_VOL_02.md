@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-10 — Approve CKEditor Core patch and document patch-free fallback
+
+- **Context:** The owner chose the full 29-button configuration with the minimal reviewed Core validator patch, accepted admin-only narrow-screen Gin overflow, and requested separation of technical work from manual UI acceptance.
+- **Change:** Record the approved build-time patch, exact-version/checksum/fail-closed integration contract, unselected 28-button fallback and retirement criteria in `docs/poc/basic-html-editor.md`; update AI_CONTEXT with the reported UI findings and owner decisions. Delegate manual browser acceptance to the operator or Dot.
+- **Verification:** Static review of Drupal 11.4.14 plugin definitions, validator trait and existing patch; Dot-reported UI evidence reviewed. No patch-free runtime test, image build or deployment executed in this documentation iteration.
+- **Risks:** Local patch maintenance, final export and regression checks, Editorial note and outstanding image/Media/link/Word/Full HTML UI scenarios remain pending. Gin exception applies only to narrow admin UI; public responsiveness is unchanged.
+- **Rollback:** Revert this documentation-only commit if the owner changes the decision. No runtime state changed.
+
 ## 2026-12-10 — Prepare isolated editor UI access
 
 - **Context:** Prepare the existing loopback-only CKEditor test site for role-based manual acceptance.
