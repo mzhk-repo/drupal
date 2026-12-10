@@ -12,7 +12,7 @@ Date: 2026-12-10. Baseline: `d1f81fa3c8cd0c38b44cf0e15201947ca6d632d6`. Owner re
 
 ## Native toolbar matrix
 
-Both formats should target these 29 main toolbar IDs (Basic HTML currently has 11; Full HTML 17). The table groups IDs by plugin; all IDs are present in the exact upstream definitions. The markup column describes plugin-provided elements, not a complete generated filter allowlist.
+Both formats should target these 29 main toolbar IDs (Basic HTML currently has 11; Full HTML 16). The table groups IDs by plugin; all IDs are present in the exact upstream definitions. The markup column describes plugin-provided elements, not a complete generated filter allowlist.
 
 | Plugin ID | Toolbar IDs | Elements / notes |
 |---|---|---|
