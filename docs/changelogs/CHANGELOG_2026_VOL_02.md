@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-10 — Adopt staging-first testing policy
+
+- **Context:** The owner designated the existing staging stack as ephemeral and dedicated to testing, and instructed agents not to deploy separate isolated stacks without explicit direction.
+- **Change:** Record staging-first testing in AGENTS, SPEC, ROADMAP strategy, AI_CONTEXT and RUNBOOK; align the remaining P2.5.3 steps and CKEditor implementation handoff. Preserve historical isolated-test evidence.
+- **Verification:** Documentation consistency reviewed; no application, configuration, infrastructure or runtime state changed.
+- **Risks:** Staging tests can affect the shared test site; retain synthetic data, PHPUnit test database separation, recovery safeguards and explicit approval for destructive data operations. Production authorization is unchanged.
+- **Rollback:** Revert this documentation-only policy commit if the owner changes the testing policy.
+
 ## 2026-12-10 — Prepare CKEditor Core patch for review (P2.5.3, step 2, partial)
 
 - **Context:** Enabling all requested native toolbar plugins exposed Drupal Core 11.4.14's empty disabled-plugin list behavior in CKEditor validation. The owner requested a minimal Core patch for independent review.

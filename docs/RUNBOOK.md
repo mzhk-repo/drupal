@@ -1,5 +1,9 @@
 # Operations runbook
 
+## Testing environment policy
+
+Staging-first testing (owner decision, 2026-12-10): the existing staging `drupal` stack is ephemeral and dedicated to testing. Test all changes directly on staging by default; do not deploy an additional isolated stack, clone the site, or bring up a separate Compose test environment unless the owner explicitly instructs it. Routine staging test deployments within the approved task do not require a separate environment-selection approval. Keep normal automated checks, PHPUnit-managed test databases, synthetic fixtures, deployment verification and rollback safeguards; never point destructive test routines at the active site database or delete existing data/secrets without explicit authorization. Production remains separately authorized. If a test cannot safely run on staging, report the blocker and request an explicit decision rather than silently creating another stack.
+
 ## Staging bring-up (P1.7)
 
 Staging uses the `drupal` stack and `drupal-net` ingress as of 2026-12-04. The old `drupal-stg` stack was removed after its MariaDB stopped. Never run two MariaDB instances against the same bind source. The Traefik attachment to `drupal-net` was applied directly and must be reconciled in Traefik deployment configuration. Never repeat site installation against the existing database.

@@ -16,6 +16,10 @@ This is a single-context project. See `docs/agents/domain.md`.
 
 Read `docs/AI_CONTEXT.md`, the relevant `docs/SPEC.md` and `docs/ROADMAP.md` sections, and the active changelog before substantive work. Source documents and applicable ADRs take precedence over the summary. Follow the applicable project skill in `.claude/skills/`.
 
+### Testing environment
+
+Staging-first testing (owner decision, 2026-12-10): the existing staging `drupal` stack is ephemeral and dedicated to testing. Test all changes directly on staging by default; do not deploy an additional isolated stack, clone the site, or bring up a separate Compose test environment unless the owner explicitly instructs it. Routine staging test deployments within the approved task do not require a separate environment-selection approval. Keep normal automated checks, PHPUnit-managed test databases, synthetic fixtures, deployment verification and rollback safeguards; never point destructive test routines at the active site database or delete existing data/secrets without explicit authorization. Production remains separately authorized. If a test cannot safely run on staging, report the blocker and request an explicit decision rather than silently creating another stack.
+
 ### Structure
 
 `web/modules/custom/` contains project modules; `config/sync/` contains exported Drupal configuration; `docker/` holds image configuration; `scripts/` holds operational scripts; `docs/` contains project documentation. See roadmap §1.3 for the target tree.
