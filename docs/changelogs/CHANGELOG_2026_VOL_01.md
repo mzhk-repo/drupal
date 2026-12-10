@@ -1,5 +1,45 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-09 — Exercise Gemini translation in isolation (P2.5.2, partial)
+
+- **Context:** The owner prepared an institution-controlled free Gemini API project and supplied the key locally for the approved synthetic-content PoC.
+- **Change:** Configure a Drupal Key file provider and Gemini chat in the disposable site; prepare a loopback-only UI and a synthetic non-admin editor for operator acceptance. Relax one-time login access only inside the disposable UI container.
+- **Verification:** Gemini model discovery succeeded after the operator corrected the key. Gemini 2.5 Flash-Lite returned HTTP 404 for new users despite appearing in discovery; Gemini 3.1 Flash-Lite translated one synthetic Ukrainian sentence into English while retaining its paragraph tag. A synthetic invalid key produced HTTP 400; no configured provider produced the expected unavailable result. The isolated site home and login returned 200; the synthetic editor had the checked Canvas permissions and zero `administer *` permissions.
+- **Risks:** Provider-side spend, quota exhaustion, timeout, draft preservation, UI acceptance and production suitability remain unverified. Provider exceptions may be logged. The PoC key was initially created with inherited ACL entries; the file's ACL was corrected to owner access plus read access for UID 82, and its containing directory restricted traversal. No key value was printed.
+- **Rollback:** Stop and discard the disposable PoC, revoke the PoC key in Google and remove its local secret file after use; revert this documentation entry if needed.
+
+## 2026-12-09 — Prepare isolated Gemini translation PoC (P2.5.2, partial)
+
+- **Context:** The owner approved the isolated PoC with synthetic or public non-sensitive text, including the identified provider coverage and unpaid API data-processing risks, and reported an institution-controlled free project is available.
+- **Change:** Install Drupal AI 1.5.3, Gemini Provider 1.1.1 and their dependencies in a disposable site copy; prepare an operator-only local key setup. No project dependencies or staging configuration were changed.
+- **Verification:** Composer installed 20 packages and reported no advisories. Drupal enabled `ai`, `key`, `gemini_provider` and `canvas_translate_ai` in the isolated database. With no provider configured, the translator reported unavailable and rejected a synthetic request. The temporary wizard passed Bash syntax and ShellCheck with two existing template diagnostics excluded.
+- **Risks:** Google project ownership and billing state are owner-reported and still require operator verification. No real API request, provider failure test or UI acceptance has occurred. Gemini Provider has no Drupal security advisory coverage.
+- **Rollback:** Discard the temporary PoC container and image after use, revoke any PoC key and remove its local secret file; revert this documentation entry.
+
+## 2026-12-09 — Assess Google AI translation candidate (P2.5.2, partial)
+
+- **Context:** The owner selected Google AI Studio / Gemini API as the sole initial candidate for Canvas AI translation.
+- **Change:** Document provider requirements, privacy and security constraints, and a Composer resolution performed on temporary copies.
+- **Verification:** Official Google and Drupal sources were reviewed. Composer resolved 20 additional packages on copies with scripts and plugins disabled; audit of the temporary lock reported no advisories.
+- **Risks:** Gemini Provider is not covered by Drupal's security advisory policy; unpaid Google API content may be used to improve products and reviewed by humans. University ownership, the zero-cost boundary, actual package installation and runtime integration remain unverified. No new package or API credential was added to the project.
+- **Rollback:** Remove the assessment and this entry; retain the owner's candidate decision if still applicable.
+
+## 2026-12-09 — Accept Canvas multilingual workflow (P2.5.1)
+
+- **Context:** The owner reported that the complete manual staging scenario passed and approved Canvas with Canvas Translate for multilingual pages, retaining ordinary pages as fallback.
+- **Change:** Close task 2.5.1 and record the editorial decision and fallback in the PoC and context.
+- **Verification:** Owner-reported acceptance; the individual results, tested role and supporting evidence were not independently reviewed.
+- **Risks:** Canvas Translate remains a beta exception. Production activation requires separate approval; task 2.5.2 remains open.
+- **Rollback:** Restore the previous roadmap status and editorial decision in the documentation.
+
+## 2026-12-09 — Record Canvas acceptance and AI provider candidate
+
+- **Context:** The owner reports the full task 2.5.1 manual scenario passed and selected Google AI Studio as the sole initial candidate for task 2.5.2.
+- **Change:** Record the reported acceptance and candidate in the PoC, context and roadmap.
+- **Verification:** Owner-reported result; individual checks and supporting evidence were not independently reviewed.
+- **Risks:** The final editorial choice and Google API eligibility, institutional control, privacy, zero-cost enforcement and integration remain to be confirmed. No provider or module was enabled by this documentation update.
+- **Rollback:** Revert this entry and the corresponding documentation updates.
+
 ## 2026-12-09 — Deploy Canvas translation candidate to staging (P2.5.1, partial)
 
 - **Context:** The owner authorized all 145 English overrides on staging and selected the repository Basic HTML settings over the differing staging settings.

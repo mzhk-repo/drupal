@@ -2,7 +2,7 @@
 
 ## Task 2.5.1: operator acceptance plan
 
-Status: deployed to staging on 2026-12-09 using `canvas251-20261209`; manual acceptance is pending. Record the environment, build, date and test role, then mark each check pass, fail or blocked with observed results and accessible evidence. Do not include credentials or session cookies.
+Status: deployed to staging on 2026-12-09 using `canvas251-20261209`. On 2026-12-09 the owner reported that the complete manual scenario passed and approved Canvas with Canvas Translate for multilingual pages, retaining ordinary pages as fallback. The individual results, tested role and supporting evidence were not independently supplied or reviewed in this update.
 
 1. As the designated non-administrator editor, create and publish a Ukrainian Canvas page with a component; use Canvas Translate to create, edit and publish its English translation. Reopen both and confirm the original content was preserved.
 2. Create, translate, edit and publish an ordinary page in Ukrainian and English as the same editor. Confirm neither workflow requires `administer *` permissions.
@@ -35,9 +35,9 @@ Date: 2026-12-08. Scope: roadmap task 2.5 (R6).
 
 ## Decision
 
-Use ordinary Drupal content pages as the current fallback for multilingual pages. Canvas may be considered for multilingual editorial work after an approved, security-covered translation workflow is available and tested with real component editing. This decision follows the observed absence of an in-editor component translation workflow in the selected configuration; it does not mean that Canvas cannot store or render translations.
+The original PoC selected ordinary Drupal pages as a temporary fallback. After the task 2.5.1 staging deployment and owner-reported manual acceptance, the owner approved Canvas with Canvas Translate for multilingual pages, retaining ordinary pages as fallback. The owner had explicitly accepted the Canvas Translate beta exception.
 
-The ordinary-page content type, editor permissions and visible language switcher used in the original PoC were created only in the disposable site. Task 2.5.1 subsequently exported and deployed corresponding configuration and enabled the owner-approved `canvas_translate` beta on staging. The editorial workflow still requires manual acceptance.
+The ordinary-page content type, editor permissions and visible language switcher used in the original PoC were created only in the disposable site. Task 2.5.1 subsequently exported and deployed corresponding configuration and enabled the owner-approved `canvas_translate` beta on staging. The owner later reported that the full manual scenario passed.
 
 ## Environment and limits
 
@@ -72,7 +72,7 @@ For the fallback, the observed alternate/canonical links were:
 
 - A temporary Canvas page received the alias `/canvas`. While this alias existed, navigating to `/canvas/editor/canvas_page/1` showed the page rather than the Canvas editor. Removing only that isolated alias and rebuilding caches restored the editor; recreating and removing it reproduced the behavior. The exact root cause was not determined. A read-only staging query found no alias exactly `/canvas` at the time of the PoC. Reserve and test Canvas route paths before deployment; do not remove real aliases without reviewing existing links.
 - The standard translation form exposed title and metadata, not a complete Canvas component translation workflow. The Drupal entity API result must not be presented as interactive editor acceptance.
-- The original isolated ordinary-page fallback was configured and translated through Drupal APIs. Its ordinary editor create/edit/translate workflow and staging acceptance remain unverified after the task 2.5.1 deployment.
-- `canvas_translate` 1.0.0-beta1 is locked transitively but disabled. The [project page](https://www.drupal.org/project/canvas_translate) lists no supported stable release; enabling it needs a separate approved decision and security review. The [Drupal CMS 2.2 announcement](https://www.drupal.org/about/initiatives/cms/blog/drupal-cms-22-multilingual-out-of-the-box) describes Canvas Translate as its in-editor translation workflow, which this selective standard-profile installation does not enable.
+- The original isolated ordinary-page fallback was configured and translated through Drupal APIs. The owner subsequently reported that the complete task 2.5.1 manual staging scenario passed; individual evidence was not supplied.
+- `canvas_translate` 1.0.0-beta1 is enabled on staging under the owner-approved beta exception. The [project page](https://www.drupal.org/project/canvas_translate) lists no supported stable release; production activation needs separate approval. The [Drupal CMS 2.2 announcement](https://www.drupal.org/about/initiatives/cms/blog/drupal-cms-22-multilingual-out-of-the-box) describes its in-editor translation workflow.
 - The installed Canvas 1.13.0 source (`src/Hook/ModuleHooks.php`, `afterBuildCanvasPageLanguageSettings`) describes component-input translation through Canvas Translate or TMGMT. `src/Controller/ApiAutoSaveController.php` excludes non-default translation autosaves from its publishable list pending asymmetric-translation support. These source observations do not prove all symmetric workflows fail.
 - The disposable installation's initial login request returned HTTP 500 in an OIDC language-negotiation hook. A config reimport and cache rebuild were followed by HTTP 200; causation was not established. Staging home and `/en/` returned HTTP 200 during read-only checks.
