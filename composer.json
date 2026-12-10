@@ -19,7 +19,7 @@
         }
     ],
     "require": {
-        "composer/composer": "^2.11.4",
+        "composer/composer": "~2.11.4",
         "composer/installers": "^2.3",
         "drupal/autosave_form": "^1.12",
         "drupal/canvas_translate": "^1.0@beta",

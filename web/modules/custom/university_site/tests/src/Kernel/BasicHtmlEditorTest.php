@@ -42,8 +42,9 @@ final class BasicHtmlEditorTest extends KernelTestBase {
     $violations = CKEditor5::validatePair($editor, $format);
     self::assertCount(0, $violations, (string) $violations);
     self::assertContains('drupalMedia', $editor->getSettings()['toolbar']['items']);
-    self::assertTrue($format->filters()->get('media_embed')->status);
-    self::assertContains('cloud_document', $format->filters()->get('media_embed')->settings['allowed_media_types']);
+    $media_filter = $format->filters()->get('media_embed')->getConfiguration();
+    self::assertTrue($media_filter['status']);
+    self::assertContains('cloud_document', $media_filter['settings']['allowed_media_types']);
   }
 
 }

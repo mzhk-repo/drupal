@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-10 — Prepare independent image audit
+
+- **Context:** Continue the Composer security fix and prepare the staging Nginx image for independent review.
+- **Change:** Narrow the Composer package constraint to `~2.11.4` without changing locked versions; read the media filter configuration through its public API in the editor kernel test. Prepared scan reports outside the repository.
+- **Verification:** Composer lock refresh changed only its content hash; Composer audit found no advisories. PHPStan passed and PHPCS passed for the changed test. Trivy scanned staging Nginx by digest and local production and development PHP targets.
+- **Risks:** Strict Composer validation still reports the existing exact OIDC constraint; changing it awaits owner approval. The changed kernel test has not been rerun. Image findings require independent applicability review; no staging deployment was performed.
+- **Rollback:** Revert the constraint, lock hash and test changes together.
+
 ## 2026-12-10 — Patch Composer security advisory
 
 - **Context:** Address Composer advisory GHSA-9hpw-685q-356f affecting 2.11.3 and earlier versions in the affected release range.
