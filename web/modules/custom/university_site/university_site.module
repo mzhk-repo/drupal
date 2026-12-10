@@ -15,6 +15,26 @@ use Drupal\path_alias\PathAliasInterface;
 use Drupal\university_site\Validator\CanvasAlias;
 
 /**
+ * Implements hook_page_attachments().
+ *
+ * @phpstan-param array<string, mixed> $attachments
+ */
+function university_site_page_attachments(array &$attachments): void {
+  $attachments['#attached']['library'][] = 'university_site/editorial';
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * @phpstan-param array<string, mixed> $libraries
+ */
+function university_site_library_info_alter(array &$libraries, string $extension): void {
+  if ($extension === 'core' && isset($libraries['ckeditor5.style'])) {
+    $libraries['ckeditor5.style']['dependencies'][] = 'university_site/editorial';
+  }
+}
+
+/**
  * Implements hook_entity_base_field_info_alter().
  *
  * @phpstan-param array<string, \Drupal\Core\Field\BaseFieldDefinition> $fields

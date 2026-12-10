@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-10 — Prepare CKEditor Core patch for review (P2.5.3, step 2, partial)
+
+- **Context:** Enabling all requested native toolbar plugins exposed Drupal Core 11.4.14's empty disabled-plugin list behavior in CKEditor validation. The owner requested a minimal Core patch for independent review.
+- **Change:** Prepare `patches/drupal/ckeditor5-empty-disabled-plugins.patch`, retain the synthetic HTML fixture, and prepare editorial CSS and expanded kernel checks. An experimental configuration was exported only to `/tmp/drupal-editor-isolated/export`; it was not exported to Git or deployed. The patch is not wired into the image build.
+- **Verification:** With the patch mounted into an isolated development container, both experimental text format/editor pairs passed `CKEditor5::validatePair()`, the project Kernel suite passed 9 tests with 174 assertions, and Core `ValidatorsTest` passed 53 tests with 74 assertions. An installation from the experimental export succeeded on a second empty database; post-install translations changed two unrelated entries, which were reimported to obtain clean config status. The fixture passed checked server filter assertions and tested script, event, inline style and JavaScript URL inputs were removed. PHPCS and PHPStan passed on the project module. An accessible image media entity outside `allowed_media_types` rendered by UUID through the full Basic HTML filter chain in isolation; the setting is not a server-side bundle restriction. Upstream issue: https://www.drupal.org/project/drupal/issues/3309036.
+- **Risks:** The patch needs separate review and build integration; without it the full toolbar cannot be validated. Review and export the final configuration via Drush, test editor UI, role-specific media access and complete the global DoD before deployment. The media test does not establish behavior for inaccessible media. An isolated loopback-only editor UI uses the experimental export and temporarily mounted patch; UI acceptance is pending and editor test accounts require separately arranged access. The AI round-trip was not tested.
+- **Rollback:** Revert the task-scoped draft, patch and fixture; discard the isolated database. No staging or production change was made.
+
 ## 2026-12-10 — Record security UI acceptance and research expanded CKEditor toolbar (P2.5.3, step 2)
 
 - **Context:** The owner reported that the remaining security deployment UI checks and acceptance passed and requested the full safe native CKEditor 5 toolset for editorial formatting.
