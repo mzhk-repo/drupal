@@ -66,7 +66,7 @@ The repository export defines Ukrainian as default and English with `/en`, and e
 
 ## Task 2.5: Canvas multilingual PoC
 
-Task 2.5.1 was deployed to staging on 2026-12-09 with the owner-approved `canvas_translate` beta, ordinary pages, editorial permissions, a language switcher and alias protection. Configuration status was clean, four services healthy, and home and login returned HTTP 200. The owner reports that the complete manual scenario passed and approved Canvas with Canvas Translate for multilingual pages, retaining ordinary pages as fallback; individual test evidence was not supplied. For task 2.5.2 the owner selected Google AI Studio / Gemini API as the sole initial candidate; eligibility and costs remain to be verified. See `docs/poc/canvas-multilingual.md` for test boundaries.
+Task 2.5.1 was deployed to staging on 2026-12-09 with the owner-approved `canvas_translate` beta, ordinary pages, editorial permissions, a language switcher and alias protection. Configuration status was clean, four services healthy, and home and login returned HTTP 200. The owner reports that the complete manual scenario passed and approved Canvas with Canvas Translate for multilingual pages, retaining ordinary pages as fallback; individual test evidence was not supplied. For task 2.5.2 the owner selected Google AI Studio / Gemini API, reported all scenarios passed with no expenses and requested closure on 2026-12-10. The agent verified an isolated PoC, not the billing evidence or reproducibility from Git; AI packages and configuration were not added to the repository or deployed to staging or production. See `docs/poc/canvas-multilingual.md` and `docs/poc/canvas-ai-google.md` for test boundaries.
 
 ## Task 2.4: Local fixtures
 
@@ -109,4 +109,4 @@ Q1–Q6 were confirmed on 2026-12-01. OpenCloud source structures, listing integ
 
 ## Last Updated
 
-2026-12-09
+2026-12-10

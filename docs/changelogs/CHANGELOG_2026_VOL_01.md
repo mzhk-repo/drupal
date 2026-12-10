@@ -1,5 +1,21 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-10 — Close Canvas AI translation PoC (P2.5.2)
+
+- **Context:** The owner reported that all task 2.5.2 scenarios passed, there were no expenses, and requested closure of the entire task.
+- **Change:** Mark task 2.5.2 complete and record the owner's acceptance in the roadmap, PoC report and context.
+- **Verification:** Owner-reported scenario results and zero expenses; individual evidence and provider billing were not independently reviewed.
+- **Risks:** The agent did not verify a hard no-paid-overage control or reproducibility from Git. AI packages and configuration remain outside the repository and have not been deployed to staging or production; Gemini Provider lacks Drupal security advisory coverage.
+- **Rollback:** Restore the prior task status and acceptance notes in the documentation.
+
+## 2026-12-10 — Record Canvas AI manual acceptance (P2.5.2, partial)
+
+- **Context:** The owner reported that the isolated Canvas AI `UI_READY` manual acceptance scenario can be considered passed.
+- **Change:** Record the reported UI acceptance in the PoC, roadmap and context; keep task 2.5.2 open for its remaining criteria.
+- **Verification:** Owner-reported result; individual check results, actual build and role, and supporting evidence were not independently reviewed.
+- **Risks:** Actual API spend, prevention of paid overage, negative scenarios and configuration reproducibility remain unverified. The isolated PoC does not establish staging or production acceptance.
+- **Rollback:** Revert this entry and the corresponding documentation updates.
+
 ## 2026-12-09 — Exercise Gemini translation in isolation (P2.5.2, partial)
 
 - **Context:** The owner prepared an institution-controlled free Gemini API project and supplied the key locally for the approved synthetic-content PoC.
