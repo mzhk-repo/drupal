@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-10 — Reconcile security deployment documentation and record owner Entra checklist
+
+- **Context:** Independent Git review of the security release at `06dd781e071c3cc8b4ad59274e3a3619b8ea82d7` identified stale present-tense statements in the context and runbook. The owner marked all six Entra manual checklist items in ChatGPT.
+- **Change:** Reconcile the current Nginx scan/deployment state and fixture deferral in `docs/AI_CONTEXT.md`, clarify the historical local image and rollback references in `docs/RUNBOOK.md`, and record owner-reported direct login, callback, account/roles, logout, repeat login and no duplicate user.
+- **Verification:** Inspected the Git configuration and prior deployment changelog. Owner checklist selections are reported evidence only; no independent browser, authmap, database, or runtime check was performed by ChatGPT.
+- **Risks:** Drupal-level client IP and spoofed-header checks, independent authmap verification, and the two Canvas active/sync configuration differences remain unresolved. No configuration import, export, or deployment was performed.
+- **Rollback:** Revert this documentation-only commit; no runtime state was changed.
+
 ## 2026-12-10 — Deploy security images to staging
 
 - **Context:** The owner approved the OIDC constraint, fixture deferral and staging security deployment after validation. Build context was commit `e2d84f8240cffa56bcbaefc59d636ddceea05d1b` plus the OIDC constraint and lock-hash change.
