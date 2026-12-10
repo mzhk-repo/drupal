@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-10 — Record security UI acceptance and research expanded CKEditor toolbar (P2.5.3, step 2)
+
+- **Context:** The owner reported that the remaining security deployment UI checks and acceptance passed and requested the full safe native CKEditor 5 toolset for editorial formatting.
+- **Change:** Record owner-reported acceptance and add `docs/poc/basic-html-editor.md` with the exact Drupal 11.4.14 plugin matrix, candidate toolbar, security/media constraints, synthetic HTML and validation handoff.
+- **Verification:** Inspected project configuration and exact upstream release source; identified 29 native toolbar IDs and the distinction between Media Library selection and server-side media access. No interactive or runtime test was independently executed.
+- **Risks:** Toolbar configuration, class/ID/ARIA support, media constraints, HTML round-trip and AI translation require runtime validation. No package, role or exported configuration was changed. Task 2.5.3 remains open.
+- **Rollback:** Revert this documentation-only commit; no environment state changed.
+
 ## 2026-12-10 — Reconcile staging Canvas configuration and verify identity controls
 
 - **Context:** The owner attributed the two Canvas configuration differences to operator changes and authorized restoring the Git export on staging.
