@@ -74,6 +74,38 @@ final class BasicHtmlEditorTest extends KernelTestBase {
   }
 
   /**
+   * Ensures genuine enabled and disabled plugin conflicts remain invalid.
+   */
+  public function testStylePluginConflicts(): void {
+    $this->installConfig(['system']);
+    $this->config('system.theme')->delete();
+    $source = new FileStorage(DRUPAL_ROOT . '/../config/sync');
+    foreach (['basic_html', 'full_html'] as $name) {
+      $filter_data = $source->read('filter.format.' . $name);
+      $editor_data = $source->read('editor.editor.' . $name);
+      self::assertIsArray($filter_data);
+      self::assertIsArray($editor_data);
+      $format = FilterFormat::create($filter_data);
+      $format->save();
+      foreach ([TRUE, FALSE] as $alignment_enabled) {
+        $editor = Editor::create($editor_data);
+        $settings = $editor->getSettings();
+        if (!$alignment_enabled) {
+          $settings['toolbar']['items'] = array_values(array_diff($settings['toolbar']['items'], ['alignment']));
+        }
+        $settings['plugins']['ckeditor5_style']['styles'][0]['element'] = '<p class="text-align-center">';
+        $editor->setSettings($settings);
+        $violations = CKEditor5::validatePair($editor, $format);
+        $paths = [];
+        foreach ($violations as $violation) {
+          $paths[] = $violation->getPropertyPath();
+        }
+        self::assertContains('settings.plugins.ckeditor5_style.styles.0.element', $paths);
+      }
+    }
+  }
+
+  /**
    * Checks that the server filter preserves the fixture and removes attacks.
    */
   public function testExpandedBasicHtmlFiltering(): void {

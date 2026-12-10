@@ -1,6 +1,9 @@
 *
 !composer.json
 !composer.lock
+!patches/
+!patches/drupal/
+!patches/drupal/ckeditor5-empty-disabled-plugins.patch
 !docker/
 !docker/drupal/
 !docker/drupal/settings.php
