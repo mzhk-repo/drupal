@@ -38,6 +38,8 @@ The Nginx configuration is a task 1.4 skeleton and is not production-hardened; d
 
 On 2026-12-10 Trivy reported 33 high/critical OS-package findings in the Nginx base image used by staging; applicability and remediation remain unverified. Trivy also reported Drupal 9.8.0 findings in a packaged test fixture; the project's locked Drupal version is 11.4.14. See the active changelog.
 
+A local Nginx security build now uses the upstream `nginx/nginx-unprivileged` namespace and updates Alpine packages. Trivy reported no HIGH/CRITICAL OS findings in that build; the five Drupal 9.8.0 fixture metadata findings remain. The Nginx configuration denies HTTP access to test directories. Staging still uses the previous image and config; deployment requires owner approval and actual ingress validation. See the active changelog and staging security deployment preparation in `docs/RUNBOOK.md`.
+
 - The repository is public. Never commit plaintext secrets or other sensitive data; review exports and other changes before committing and use the SOPS/age secret-management contract. Do not change production without explicit authorization.
 - Entra SSO is single-tenant; isolate the local `uid=1` account. Validate identity and role changes against the specification.
 - OpenCloud fetching requires HTTPS, an exact allowed host, redirect checks, timeouts, response-size limits and sanitized output. Public share links do not protect confidential documents.

@@ -217,3 +217,11 @@ else
   stat -c '%n %u:%g %a' /srv/drupal/data /srv/drupal/data/mariadb /srv/drupal/data/public /srv/drupal/data/private /srv/drupal/data/run
 fi
 ```
+
+## Staging Nginx security deployment preparation
+
+Target only the staging `drupal` Swarm. Obtain owner approval before publishing or updating the service. The local image `drupal-nginx-security:local` was validated in isolation and is not yet published. Record the exact commit and build provenance, confirm that its Drupal web assets are compatible with the staging PHP image, and repeat image scanning and smoke checks for the final artifact. The mutable base tag and Alpine repositories mean a later build may differ.
+
+Before deployment record `docker service inspect drupal_nginx --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}'` and the mounted config name with `docker service inspect drupal_nginx --format '{{json .Spec.TaskTemplate.ContainerSpec.Configs}}'`. The observed prior references were image `ghcr.io/mzhk-repo/drupal-nginx:canvas251-20261209@sha256:59c8a4971cc772655563d26d32450cbb306cdf49c4d2c6e745419dcf5d8aee77` and config `drupal-nginx-727957288c94d49d`; recheck them immediately before the change. Build and publish a uniquely tagged Nginx image, record its registry digest, and create a new versioned Swarm config from `docker/nginx/templates/default.conf.template`. Verify the config bytes match the reviewed file. Update `drupal_nginx` with the new image digest and new config together; the existing config mount overrides the template baked into the image. Preserve existing environment, networks, labels and healthcheck. Reconcile the persistent stack deployment configuration so a later deployment does not restore the old image or config.
+
+Stop on a failed or paused update. Check `docker service ps drupal_nginx --no-trunc`, replica and health status, home/login HTTPS, a Drupal static asset, the test fixture 404, FastCGI, forwarded scheme and trusted client IP through the actual ingress. If acceptance fails, roll back the service to its recorded image **and** config together using the recorded prior service specification; verify the task and ingress again. `docker service rollback drupal_nginx` is suitable only if its previous specification is confirmed to be that recorded state. Do not change PHP, data or production as part of this Nginx-only deployment.

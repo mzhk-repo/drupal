@@ -4,8 +4,11 @@
 
 ## Поточний активний том
 
-1. [CHANGELOG_2026_VOL_01.md](docs/changelogs/CHANGELOG_2026_VOL_01.md)
+1. [CHANGELOG_2026_VOL_02.md](docs/changelogs/CHANGELOG_2026_VOL_02.md)
    - Статус: active
+   - Контекст: Security fixes and continued implementation.
+2. [CHANGELOG_2026_VOL_01.md](docs/changelogs/CHANGELOG_2026_VOL_01.md)
+   - Статус: archived
    - Контекст: Initial project structure and planning.
 
 ## Політика ротації

@@ -30,6 +30,10 @@ server {
         return 404;
     }
 
+    location ~* (?:^|/)tests(?:/|$) {
+        return 404;
+    }
+
     location ~* \.(?:yml|yaml|twig|md|inc|install|module|profile|po|sql)$ {
         return 404;
     }

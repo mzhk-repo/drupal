@@ -50,7 +50,10 @@ USER root
 RUN echo 'opcache.validate_timestamps=1' > /usr/local/etc/php/conf.d/zzzz-dev.ini
 USER www-data
 
-FROM nginxinc/nginx-unprivileged:stable-alpine AS nginx
+FROM nginx/nginx-unprivileged:stable-alpine AS nginx
+USER root
+RUN apk upgrade --no-cache
+USER 101
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY docker/nginx/templates/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=composer-deps /app/web/ /var/www/html/web/
