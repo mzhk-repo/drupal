@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-10 — Reconcile staging Canvas configuration and verify identity controls
+
+- **Context:** The owner attributed the two Canvas configuration differences to operator changes and authorized restoring the Git export on staging.
+- **Change:** Saved the two active values in a restricted temporary directory and imported the export; Drush updated only `canvas.asset_library.global` and `canvas.js_component.fef`.
+- **Verification:** `drush config:status` is clean and all four staging services are healthy. Home, news, login and the one published Canvas page returned HTTP 200; the anonymous Canvas editor redirected. Two unique HTTPS 404 requests generated Drupal database log entries whose logger context uses `Request::getClientIp()`; both normal and spoofed `X-Forwarded-For` requests recorded the real public source, not the spoofed address. Read-only authmap aggregation found one Entra mapping to one active user, no uid-1 or orphan mapping and no other account with the mapped account's email. No identity details were recorded.
+- **Risks:** HTTP checks do not establish interactive Canvas editing or full browser acceptance. Authmap and email checks do not rule out separate duplicate accounts with different email addresses; the owner's Entra checklist remains reported evidence. UI verification handoff was not sent because no authorized Dot channel was available.
+- **Rollback:** Restore the two saved active values using Drupal configuration APIs after review if rollback is approved; avoid importing unrelated configuration.
+
 ## 2026-12-10 — Reconcile security deployment documentation and record owner Entra checklist
 
 - **Context:** Independent Git review of the security release at `06dd781e071c3cc8b4ad59274e3a3619b8ea82d7` identified stale present-tense statements in the context and runbook. The owner marked all six Entra manual checklist items in ChatGPT.
