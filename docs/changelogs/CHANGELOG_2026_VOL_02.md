@@ -2,6 +2,22 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-10 — Deploy security images to staging
+
+- **Context:** The owner approved the OIDC constraint, fixture deferral and staging security deployment after validation. Build context was commit `e2d84f8240cffa56bcbaefc59d636ddceea05d1b` plus the OIDC constraint and lock-hash change.
+- **Change:** Build PHP, development PHP and Nginx with `--no-cache --pull`. Deploy PHP and cron image `ghcr.io/mzhk-repo/drupal-php:security-20261210-e2d84f8@sha256:ec2c3f40f254e23d55c094544c57d840d8859913a426395a362a373318efe485` and Nginx image `ghcr.io/mzhk-repo/drupal-nginx:security-20261210-e2d84f8@sha256:5bf03db473b5f3640c638b03badc07809fc5ee156180307ca43604a60bef33db`. Mount byte-verified Swarm configs `drupal-settings-d7f376b599ffc33b` and `drupal-nginx-d7f376b599ffc33b`; Nginx image and config changed in the same service update.
+- **Verification:** Strict Composer validation and audit, PHPStan, PHPCS, Hadolint, ShellCheck and project Yamllint passed. The clean dev image passed six Kernel tests (123 assertions) and 44 unit tests (223 assertions, one deprecation). Trivy 0.76.2 reported no HIGH/CRITICAL OS findings in the three clean images; each retained five Drupal 9.8.0 test fixture metadata findings. PHP and Nginx `core`, `modules` and `themes` file hashes matched. All four staging services reached 1/1 healthy; Drupal bootstrapped with database connected, Nginx config passed, HTTPS home, login, health and Drupal JS returned 200, fixture returned 404, and the OIDC entrypoint redirected to Microsoft. The Nginx logged client IP matched the request's public source IP.
+- **Risks:** Full interactive Entra login and Drupal-level client IP remain unverified. `drush config:status` reported `canvas.asset_library.global` and `canvas.js_component.fef` different; their sync files are identical in the previous and new PHP images, but the time and cause of active configuration differences are unknown. No configuration import was performed. Future stack deployment must use the new image references and config revision. No production changes.
+- **Rollback:** Restore the previous staging images `drupal-php:canvas251-20261209@sha256:873728cb331a0d85ac8cf9da5043af1c8c0970cfdac63865ddf2c3d4193aa6c8` and `drupal-nginx:canvas251-20261209@sha256:59c8a4971cc772655563d26d32450cbb306cdf49c4d2c6e745419dcf5d8aee77` together with prior settings and Nginx configs ending `727957288c94d49d`; verify service tasks and HTTPS after rollback.
+
+## 2026-12-10 — Complete Composer strict validation
+
+- **Context:** The owner approved widening the OIDC patch constraint and deferring removal of packaged test files to task 4.4.
+- **Change:** Set `drupal/oidc` to `~2.3.3`; only the lock content hash changed and the installed version remains 2.3.3. Record the fixture investigation and regression gate in the roadmap; keep HTTP protection and all five fixture findings visible.
+- **Verification:** Composer strict validation succeeded. With a disposable database and synthetic secret, the existing development image and current custom module passed six Kernel tests (123 assertions) and 44 unit tests (223 assertions, one deprecation). PHPStan, PHPCS and Hadolint passed.
+- **Risks:** Clean image builds and staging deployment acceptance require separate evidence. The fixture metadata remains in production targets; no Trivy exceptions were added.
+- **Rollback:** Restore the exact OIDC constraint and regenerate the lock hash; this restores the strict-validation warning.
+
 ## 2026-12-10 — Update Nginx security base
 
 - **Context:** The staging image used the former `nginxinc/nginx-unprivileged` Docker Hub namespace, which upstream moved to `nginx/nginx-unprivileged`; the old stable tag stopped receiving current releases. Staging Nginx 1.30.6 image `ghcr.io/mzhk-repo/drupal-nginx:canvas251-20261209@sha256:59c8a4971cc772655563d26d32450cbb306cdf49c4d2c6e745419dcf5d8aee77` had 28 HIGH and 5 CRITICAL OS findings.
