@@ -1,5 +1,13 @@
 # CHANGELOG 2026 VOL 01
 
+## 2026-12-10 — Patch Composer security advisory
+
+- **Context:** Address Composer advisory GHSA-9hpw-685q-356f affecting 2.11.3 and earlier versions in the affected release range.
+- **Change:** Raise the minimum `composer/composer` version to 2.11.4, update only that locked package, and explicitly update the build-stage Composer executable to 2.11.4 because the freshly pulled `composer:2.11` image still supplied 2.11.3. Preserve the existing OIDC constraint and other locked packages.
+- **Verification:** Targeted lock resolution changed one package and no transitive packages; the CMS Installer and Core Dev constraints accept the result. Rebuilt PHP, development PHP and Nginx images from pulled bases. Composer audit reported no advisories; production and development platform requirements, PHPCS, Hadolint, ShellCheck, repository YAML lint, 44 unit tests and six kernel tests passed. The unit suite reported one deprecation; the functional suite had no tests.
+- **Risks:** `composer validate --strict` still fails on the pre-existing exact OIDC version warning, and PHPStan reports two pre-existing errors in `BasicHtmlEditorTest.php`; both were reproduced with the previous development image. Trivy reported five findings in a Drupal 9.8.0 test fixture in each image, plus 33 high/critical OS-package findings in the freshly pulled Nginx base; runtime applicability and remediation need separate review. No Trivy exclusions were added. Images were built locally; no deployment or runtime acceptance was performed.
+- **Rollback:** Revert the Composer constraint, lock-file and Dockerfile changes together and rebuild; doing so restores the affected version and its known advisory.
+
 ## 2026-12-10 — Accept ordinary-page AI PoC limitations (P2.5.3, partial)
 
 - **Context:** The isolated `ai_translate` evaluation identified limitations in regeneration, partial-failure reporting and external-link handling.

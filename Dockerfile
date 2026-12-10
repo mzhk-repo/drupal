@@ -20,6 +20,8 @@ COPY --from=php-build /usr/local/lib/php/extensions/ /usr/local/lib/php/extensio
 COPY --from=php-build /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 
 FROM composer:2.11 AS composer-bin
+RUN mkdir -m 700 /tmp/composer-home \
+    && COMPOSER_HOME=/tmp/composer-home composer self-update 2.11.4 --no-interaction
 
 FROM php-base AS composer-deps
 COPY --from=composer-bin /usr/bin/composer /usr/local/bin/composer

@@ -24,6 +24,8 @@ Target: Drupal Core 11.4 using the `standard` profile, Canvas and selected Drupa
 
 2026-12-01 Composer resolution: CMS template/installer 2.2.10, core 11.4.14, PHP 8.5.13, Composer 2.11.3, Drush 13.8.1. Direct contrib: Pathauto 1.16.0, Metatag 2.2.8, Schema.org Metatag 3.1.0, Simple XML Sitemap 4.2.3; their selected stable releases are covered by Drupal's security advisory policy. `composer audit` found no reported advisories for the lock at that time. The CMS template also requires Canvas Translate 1.0.0-beta1, which has no stable security-covered release; treat this as an unresolved security risk, not as cleared by audit. Other Drupal modules locked: Canvas 1.13.0, Configuration Language Lock 1.0.2, CTools 4.1.2 and Token 1.18.0 have security-covered stable releases; Recipe Locale 1.0.0 coverage was not verified. The CMS Installer 2.2.10 is security-covered. Exact transitive versions are in `composer.lock`.
 
+2026-12-10 security update: the Composer package and build/dev executable were updated to 2.11.4 for GHSA-9hpw-685q-356f. The `composer:2.11` image still supplied 2.11.3 at verification, so the build stage explicitly self-updates to 2.11.4. `composer audit --locked` reported no advisories; see the changelog for the remaining check limitations.
+
 Task 1.8 selects `oidc 2.3.3` with the project Entra Realm following the owner-accepted staging PoC. Staging `drupal` on `drupal-net` passed real Entra login, repeat login, verified ID-token groups and emergency access; the owner accepted the tenant-isolation evidence without an organizational cross-tenant test. The flag `DRUPAL_OIDC_POC=1` is enabled only on staging; production activation requires separate approval. Historical Nginx logs contained authorization codes; staging now omits query strings. The Traefik network attachment still needs reconciliation with its deployment configuration. See `docs/poc/oidc.md` for evidence and limitations.
 
 The Phase 1 Quality Gate passed on 2026-12-04 using prior isolated Compose and clean-install evidence and the owner-accepted OIDC PoC. All five pre-commit hooks passed, and staging on images from commit `569cf758a97f043055c2cede0d67527f530c4e3a` reports a clean `drush config:status`, four healthy services and HTTPS 200. Both Swarm configs for revision `727957288c94d49d` match the current files; PHP and cron mount the byte-identical earlier settings config. See the roadmap gate for remaining risks and follow-up tasks.
@@ -31,6 +33,8 @@ The Phase 1 Quality Gate passed on 2026-12-04 using prior isolated Compose and c
 ## Security Constraints
 
 The Nginx configuration is a task 1.4 skeleton and is not production-hardened; deny-list and security checks are scheduled for task 4.4. The image copies `docker/drupal/settings.php`, which reads secret files and was used for an isolated site installation.
+
+On 2026-12-10 Trivy reported 33 high/critical OS-package findings in the Nginx base image used by staging; applicability and remediation remain unverified. Trivy also reported Drupal 9.8.0 findings in a packaged test fixture; the project's locked Drupal version is 11.4.14. See the active changelog.
 
 - The repository is public. Never commit plaintext secrets or other sensitive data; review exports and other changes before committing and use the SOPS/age secret-management contract. Do not change production without explicit authorization.
 - Entra SSO is single-tenant; isolate the local `uid=1` account. Validate identity and role changes against the specification.
