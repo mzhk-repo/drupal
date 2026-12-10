@@ -10,6 +10,10 @@ Continuation of VOL 01, rotated at approximately 600 lines.
 - **Risks:** Composer audit subsequently reported two Guzzle advisories affecting locked 7.17.0; updating requires owner approval. The preliminary staging image contains the previous sync export, so `config:status` shows the four intentional changes until a final image is built and deployed. The owner must arrange existing Entra test users with the editor roles; no role or authentication policy was changed. Computed CSS and remaining image, link, Word, Full HTML and OpenCloud UI scenarios await manual evidence. The exact cause of the earlier isolated UI CSS failure was not established. Gin admin narrow-screen overflow is accepted by the owner. No AI test or production deployment occurred.
 - **Rollback:** Restore the prior PHP/cron and Nginx image digests recorded in the preceding security deployment entry and, after reviewing changes, reimport the previous Git configuration. Preserve staging data and secrets.
 
+### Security findings discovered during final checks
+
+Trivy found 19 HIGH OS-package findings in the preliminary staging PHP image based on Alpine 3.24.4; the preceding security image has none of those OS findings under the same database. Fixed package versions are listed in Trivy. Composer audit reported `PKSA-3vmw-783p-b41f` and `PKSA-qbjw-g7cw-56zd` for locked `guzzlehttp/guzzle` 7.17.0. Owner decisions on PHP base/package remediation or rollback and the separate Guzzle update were requested. Final deployment is blocked pending those decisions; the preliminary images and four intentional configuration differences remain on staging.
+
 ## 2026-12-10 — Approve CKEditor Core patch and document patch-free fallback
 
 - **Context:** The owner chose the full 29-button configuration with the minimal reviewed Core validator patch, accepted admin-only narrow-screen Gin overflow, and requested separation of technical work from manual UI acceptance.
