@@ -4,6 +4,8 @@
 !patches/
 !patches/drupal/
 !patches/drupal/ckeditor5-empty-disabled-plugins.patch
+!patches/drupal/canvas-translate-save-queue.patch
+!patches/drupal/canvas-translate-index.global.js
 !docker/
 !docker/drupal/
 !docker/drupal/settings.php
@@ -21,6 +23,11 @@
 !web/themes/
 !web/themes/custom/
 !web/themes/custom/**
+web/core/
+web/libraries/
+web/modules/contrib/
+web/profiles/contrib/
+web/themes/contrib/
 !config/
 !config/sync/
 !config/sync/**

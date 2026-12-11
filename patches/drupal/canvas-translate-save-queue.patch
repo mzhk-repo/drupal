@@ -1,0 +1,262 @@
+--- a/web/modules/contrib/canvas_translate/extension/components/PageEditor.tsx
++++ b/web/modules/contrib/canvas_translate/extension/components/PageEditor.tsx
+@@ -38,8 +38,11 @@
+ import { preloadEditorFormats } from '../editorAssets.ts';
+ import { Banner } from './Banner.tsx';
+ import { SetupRequired } from './SetupRequired.tsx';
++import { SaveQueue } from '../saveQueue.ts';
+ 
+ type SaveState = 'idle' | 'saving' | 'saved' | 'error';
++type SaveResult = Awaited<ReturnType<typeof saveDraft>>;
++type ConfigSaveResult = Awaited<ReturnType<typeof saveConfigTranslation>>;
+ 
+ export default function PageEditor() {
+   const params = useParams<{ id: string; langcode: string; type?: string }>();
+@@ -53,6 +56,9 @@
+ 
+   const [doc, setDoc] = useState<TranslationDoc | null>(null);
+   const [values, setValues] = useState<Record<string, string>>({});
++  const valuesRef = useRef<Record<string, string>>({});
++  const versionRef = useRef(0);
++  const saveQueueRef = useRef(new SaveQueue<SaveResult | ConfigSaveResult>());
+   const [status, setStatus] = useState<Status>('not_translated');
+   const [saveState, setSaveState] = useState<SaveState>('idle');
+   const [publishing, setPublishing] = useState(false);
+@@ -114,7 +120,9 @@
+         preloadEditorFormats(
+           res.groups.flatMap((g) => g.rows.flatMap((r) => (r.format ? [r.format] : []))),
+         );
++        valuesRef.current = seed;
+         setValues(seed);
++        versionRef.current += 1;
+         setDoc(res);
+         setStatus(res.status);
+         setSaveState('idle');
+@@ -149,15 +157,19 @@
+   useEffect(() => {
+     if (!dirtyRef.current) return;
+     let cancelled = false;
+-    const request = isConfig
+-      ? saveConfigTranslation(configType, configId, langcode, debouncedValues, sourceHashRef.current)
+-      : saveDraft(id, langcode, debouncedValues, sourceHashRef.current);
++    const version = versionRef.current;
++    const snapshot = { ...debouncedValues };
++    const request = saveQueueRef.current.enqueue(() =>
++      isConfig
++        ? saveConfigTranslation(configType, configId, langcode, snapshot, sourceHashRef.current)
++        : saveDraft(id, langcode, snapshot, sourceHashRef.current),
++    );
+     request
+       .then((res) => {
+         if (cancelled) return;
+-        dirtyRef.current = false;
++        if (versionRef.current === version) dirtyRef.current = false;
+         setStatus(res.status);
+-        setSaveState('saved');
++        if (versionRef.current === version) setSaveState('saved');
+         // Refresh the live preview to reflect the just-saved draft.
+         setPreviewNonce((n) => n + 1);
+         // Concurrent source edit: surface a non-destructive prompt and advance
+@@ -205,8 +217,11 @@
+ 
+   const update = useCallback((key: string, value: string) => {
+     dirtyRef.current = true;
++    versionRef.current += 1;
++    const next = { ...valuesRef.current, [key]: value };
++    valuesRef.current = next;
+     setSaveState('saving');
+-    setValues((prev) => ({ ...prev, [key]: value }));
++    setValues(next);
+   }, []);
+ 
+   // Persist the current values immediately, bypassing the debounce. Called
+@@ -218,15 +233,19 @@
+     // We save the full values map ourselves; drop any pending debounced run.
+     debounceControl.cancel();
+     setSaveState('saving');
+-    const res = isConfig
+-      ? await saveConfigTranslation(configType, configId, langcode, values, sourceHashRef.current)
+-      : await saveDraft(id, langcode, values, sourceHashRef.current);
+-    dirtyRef.current = false;
++    const version = versionRef.current;
++    const snapshot = { ...valuesRef.current };
++    const res = await saveQueueRef.current.enqueue(() =>
++      isConfig
++        ? saveConfigTranslation(configType, configId, langcode, snapshot, sourceHashRef.current)
++        : saveDraft(id, langcode, snapshot, sourceHashRef.current),
++    );
++    if (versionRef.current === version) dirtyRef.current = false;
+     setStatus(res.status);
+-    setSaveState('saved');
++    if (versionRef.current === version) setSaveState('saved');
+     if (res.sourceHash) sourceHashRef.current = res.sourceHash;
+     if (res.sourceChanged) setSourceConflict(true);
+-  }, [values, id, langcode, isConfig, configType, configId, debounceControl]);
++  }, [id, langcode, isConfig, configType, configId, debounceControl]);
+ 
+   const rows = useMemo(() => doc?.groups.flatMap((g) => g.rows) ?? [], [doc]);
+   // Completeness counts only fields with source content; empty-source optional
+@@ -338,14 +357,14 @@
+ 
+   const copyAllEmpty = useCallback(() => {
+     dirtyRef.current = true;
++    versionRef.current += 1;
+     setSaveState('saving');
+-    setValues((prev) => {
+-      const next = { ...prev };
+-      rows.forEach((r) => {
+-        if (!r.readOnly && (next[r.key] ?? '').trim() === '') next[r.key] = r.source;
+-      });
+-      return next;
++    const next = { ...valuesRef.current };
++    rows.forEach((r) => {
++      if (!r.readOnly && (next[r.key] ?? '').trim() === '') next[r.key] = r.source;
+     });
++    valuesRef.current = next;
++    setValues(next);
+   }, [rows]);
+ 
+   // AI machine translation (optional canvas_translate_ai submodule). The
+@@ -364,9 +383,27 @@
+           ? await aiTranslateConfig(configType, configId, langcode, items)
+           : await aiTranslate(id, langcode, items);
+         dirtyRef.current = true;
++        versionRef.current += 1;
+         setSaveState('saving');
+-        setValues((prev) => ({ ...prev, ...result }));
++        const next = { ...valuesRef.current, ...result };
++        valuesRef.current = next;
++        setValues(next);
++        const version = versionRef.current;
++        const saved = await saveQueueRef.current.enqueue(() =>
++          isConfig
++            ? saveConfigTranslation(configType, configId, langcode, next, sourceHashRef.current)
++            : saveDraft(id, langcode, next, sourceHashRef.current),
++        );
++        setStatus(saved.status);
++        if (saved.sourceHash) sourceHashRef.current = saved.sourceHash;
++        if (saved.sourceChanged) setSourceConflict(true);
++        if (versionRef.current === version) {
++          dirtyRef.current = false;
++          setSaveState('saved');
++          setPreviewNonce((n) => n + 1);
++        }
+       } catch (err: unknown) {
++        setSaveState('error');
+         setError(err instanceof ApiError ? err.message : String(err));
+       } finally {
+         setAiBusy(null);
+--- a/web/modules/contrib/canvas_translate/src/Service/TranslatableFieldGlue.php
++++ b/web/modules/contrib/canvas_translate/src/Service/TranslatableFieldGlue.php
+@@ -131,11 +131,7 @@
+       if ($changed) {
+         // Respect the `inputs` order dictated by the ComponentSource plugin.
+         $config_schema_order = $this->asComponentInputsMapping($item)->getValidKeys();
+-        $inputs_in_schema_order = \array_replace(
+-          \array_fill_keys($config_schema_order, NULL),
+-          \array_intersect_key($inputs, \array_flip($config_schema_order)),
+-        );
+-        $item->setInput(\array_filter($inputs_in_schema_order, static fn($v) => $v !== NULL));
++        $item->setInput(self::orderedExistingInputs($inputs, $config_schema_order));
+       }
+     }
+   }
+@@ -175,6 +171,25 @@
+   }
+ 
+   /**
++   * Orders existing component inputs according to the source schema.
++   *
++   * @param array<string, mixed> $inputs
++   *   Existing inputs, including valid NULL values.
++   * @param string[] $valid_keys
++   *   Schema key order.
++   *
++   * @return array<string, mixed>
++   *   Ordered existing inputs.
++   */
++  private static function orderedExistingInputs(array $inputs, array $valid_keys): array {
++    $ordered = \array_replace(
++      \array_fill_keys($valid_keys, NULL),
++      \array_intersect_key($inputs, \array_flip($valid_keys)),
++    );
++    return \array_intersect_key($ordered, $inputs);
++  }
++
++  /**
+    * Recursively writes translated leaves back into a nested input value.
+    *
+    * @see \Drupal\canvas\Tmgmt\ComponentTreeFieldProcessor::writeNestedTranslationsToInputs()
+--- a/web/modules/contrib/canvas_translate/tests/src/Kernel/CanvasTranslateWorkflowTest.php
++++ b/web/modules/contrib/canvas_translate/tests/src/Kernel/CanvasTranslateWorkflowTest.php
+@@ -14,6 +14,7 @@
+ use Drupal\canvas_translate\Controller\ApiTranslateController;
+ use Drupal\canvas_translate\Controller\PreviewController;
+ use Drupal\canvas_translate\Service\ApprovalStore;
++use Drupal\canvas_translate\Service\TranslatableFieldGlue;
+ use Drupal\canvas_translate\Service\TranslationDraftStore;
+ use Drupal\canvas_translate\Service\TranslationStatus;
+ use Drupal\Core\Field\Entity\BaseFieldOverride;
+@@ -590,6 +591,26 @@
+   }
+ 
+   /**
++   * Translation preserves required component inputs whose valid value is NULL.
++   */
++  public function testTranslationPreservesNullComponentInput(): void {
++    $method = new \ReflectionMethod(TranslatableFieldGlue::class, 'orderedExistingInputs');
++    $ordered = $method->invoke(NULL, [
++      'label' => 'Footer',
++      'depth' => NULL,
++    ], [
++      'label',
++      'depth',
++      'expand_all_items',
++    ]);
++
++    self::assertSame([
++      'label' => 'Footer',
++      'depth' => NULL,
++    ], $ordered);
++  }
++
++  /**
+    * Tests that partially translating a page keeps the untranslated props.
+    *
+    * Regression: they must not be emptied or invalidated.
+--- /dev/null
++++ b/web/modules/contrib/canvas_translate/extension/saveQueue.ts
+@@ -0,0 +1,9 @@
++export class SaveQueue<T> {
++  private tail: Promise<void> = Promise.resolve();
++
++  enqueue(save: () => Promise<T>): Promise<T> {
++    const result = this.tail.then(save);
++    this.tail = result.then(() => undefined, () => undefined);
++    return result;
++  }
++}
+--- /dev/null
++++ b/web/modules/contrib/canvas_translate/extension/saveQueue.test.ts
+@@ -0,0 +1,21 @@
++import { describe, expect, it } from 'vitest';
++import { SaveQueue } from './saveQueue.ts';
++
++describe('SaveQueue', () => {
++  it('keeps the newest complete draft when an older save finishes later', async () => {
++    let stored = '';
++    const queue = new SaveQueue<void>();
++    const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
++
++    const oldSave = queue.enqueue(async () => {
++      await wait();
++      stored = '5/7';
++    });
++    const latestSave = queue.enqueue(async () => {
++      stored = '7/7';
++    });
++
++    await Promise.all([oldSave, latestSave]);
++    expect(stored).toBe('7/7');
++  });
++});

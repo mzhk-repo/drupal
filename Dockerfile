@@ -37,13 +37,20 @@ COPY . ./
 RUN composer dump-autoload --no-dev --optimize --no-interaction
 # Apply after the project copy so later build steps cannot replace the patch.
 COPY patches/drupal/ckeditor5-empty-disabled-plugins.patch /tmp/ckeditor5.patch
+COPY patches/drupal/canvas-translate-save-queue.patch /tmp/canvas-translate.patch
+COPY patches/drupal/canvas-translate-index.global.js /tmp/canvas-translate-index.global.js
 RUN test "$(php -r 'require "vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("drupal/core");')" = '11.4.14' \
     && echo '890bfab03071367cdd81a0333e3c3e0b0aa55dba7238f057eec17fd576d9d878  /tmp/ckeditor5.patch' | sha256sum -c - \
     && echo '6bf19f9dd98044cb141f04d9e5519c19dbbf30e987aab871ab338eb3c53acfa4  web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/StyleSensibleElementConstraintValidator.php' | sha256sum -c - \
     && echo 'c9fb66a82abaeaac21320145d9253c745ee2c01f9c2558f4842495d65c534744  web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/SourceEditingRedundantTagsConstraintValidator.php' | sha256sum -c - \
     && patch --batch --forward --fuzz=0 -p1 < /tmp/ckeditor5.patch \
     && echo '2b5a859e44eaf10a5cd913cd13624ebc6238063fd5c6e29a031a2d2143a93978  web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/StyleSensibleElementConstraintValidator.php' | sha256sum -c - \
-    && echo 'f71eebbed06b15e0b9741b500f9117689ea08be2dfdeeaa722d372fbb627b503  web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/SourceEditingRedundantTagsConstraintValidator.php' | sha256sum -c -
+    && echo 'f71eebbed06b15e0b9741b500f9117689ea08be2dfdeeaa722d372fbb627b503  web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/SourceEditingRedundantTagsConstraintValidator.php' | sha256sum -c - \
+    && test "$(php -r 'require "vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("drupal/canvas_translate");')" = '1.0.0-beta1' \
+    && echo 'd094d1baa3a5a1553c909db7ade710c45527d09a0dcea8e71b3e32d37e2069fd  /tmp/canvas-translate.patch' | sha256sum -c - \
+    && patch --batch --forward --fuzz=0 -p1 < /tmp/canvas-translate.patch \
+    && echo '46d4719b83a0db2956e1824391b092b0c670346fd19d15b16488038b93248b93  /tmp/canvas-translate-index.global.js' | sha256sum -c - \
+    && install -m 0644 /tmp/canvas-translate-index.global.js web/modules/contrib/canvas_translate/extension/dist/index.global.js
 
 FROM composer-deps AS composer-deps-dev
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
