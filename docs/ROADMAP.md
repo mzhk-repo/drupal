@@ -553,6 +553,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 ### [ ] Задача 2.5.3: Автоматичний AI-переклад звичайних Drupal-сторінок (PoC)
 
+**Staging update 2026-12-11:** CKEditor/security images from `facc4568b6cf9371d94a2ab5c8c0c14eaf299536` are deployed; four services are healthy, configuration status is clean, and the three synthetic editorial users passed local HTTP login. The temporary staging login exception is active. Operator UI acceptance, interactive Entra confirmation and the separately deferred AI-translation work remain open; do not start P2.6. See the active changelog for exact evidence and rollback.
+
 **Ціль:** Забезпечити автоматизований переклад звичайних Drupal-сторінок (`Basic page`, bundle `page`), включно із заголовком та HTML-вмістом, із використанням AI-провайдера, обраного в задачі 2.5.2.
 
 **Залежності:** 2.5.1, 2.5.2.
