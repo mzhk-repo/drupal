@@ -8,7 +8,7 @@ A university portal is planned to replace Drupal 7 with Drupal 11, preserving th
 
 ## Key Decisions
 
-- The owner accepts a temporary standard Drupal password login on staging with `DEPLOY_ENVIRONMENT=development` and `DRUPAL_STAGING_LOCAL_LOGIN=1`; it permits all accounts with local passwords and defaults off. Host `SERVER_ENV=dev` maps to `development`; `production` maps to `production`. Disable the exception during P4.1/P4.2 Entra checks and after P4.5, before the phase 4 Quality Gate; block synthetic users and revoke their sessions. This mode is active on staging as of 2026-12-11; operator UI acceptance remains pending.
+- The owner accepts a temporary standard Drupal password login on staging with `DEPLOY_ENVIRONMENT=development` and `DRUPAL_STAGING_LOCAL_LOGIN=1`; it permits all accounts with local passwords and defaults off. Host `SERVER_ENV=dev` maps to `development`; `production` maps to `production`. Disable the exception during P4.1/P4.2 Entra checks and after P4.5, before the phase 4 Quality Gate; block synthetic users, including `ui-administrator`, and revoke their sessions. This mode is active on staging as of 2026-12-11; operator UI acceptance remains pending.
 
 - Ukrainian is primary; English covers new static pages and menus. The D7 news archive is Ukrainian.
 - A temporary `d7_source` schema in the same MariaDB instance supplies migration data; remove it after cut-over and stabilization. Retain the agreed news and file migration and redirect checks.

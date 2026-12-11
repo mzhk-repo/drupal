@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-11 — Add temporary staging administrator
+
+- **Context:** The owner requested a separate local administrator for staging UI acceptance.
+- **Change:** Create `ui-administrator` with the administrator role and store its randomly generated credential with the existing synthetic accounts in the owner-only tmpfs file. Extend the phase 4 cleanup procedure to block this account and revoke its sessions.
+- **Verification:** The account is active, has the administrator role, is not uid 1, and passed HTTP login through `/user/login`. The credential file remains owner-only.
+- **Risks:** The administrator has full site privileges while active. Disable local login for P4.1/P4.2 Entra tests and, after P4.5 before the phase 4 gate, block this account and revoke its sessions along with the other synthetic accounts.
+- **Rollback:** Block `ui-administrator` and revoke its sessions through Drupal; preserve associated content pending separate review.
+
 ## 2026-12-11 — Deploy security and CKEditor staging release (P2.5.3, partial)
 
 - **Context:** The owner approved the temporary staging password exception and the PHP 8.5 / Alpine 3.24 security update. The deployed build is Git commit `facc4568b6cf9371d94a2ab5c8c0c14eaf299536`.

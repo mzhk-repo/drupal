@@ -226,11 +226,11 @@ fi
 
 The owner permits ordinary Drupal password login for staging accounts with usable passwords. On the staging host, verify `SERVER_ENV=dev`, set `DEPLOY_ENVIRONMENT=development` and `DRUPAL_STAGING_LOCAL_LOGIN=1` for the PHP service through the reviewed deployment. Other local accounts are also eligible. Production maps `SERVER_ENV=production` to `DEPLOY_ENVIRONMENT=production` and must not use this exception. Disable it during Entra acceptance in P4.1/P4.2 and after P4.5, before the phase 4 Quality Gate, by removing the flag or setting it to `0` and deploying the PHP service. Block the synthetic users and revoke their active sessions; verify non-uid-1 local login is denied. Preserve accounts and related content until separately reviewed. The narrow-screen Gin admin overflow is accepted by the owner.
 
-For the phase 4 gate, set `DRUPAL_STAGING_LOCAL_LOGIN=0` in the deployment environment and reconcile the stack. After the new PHP task is healthy, block the three synthetic accounts and revoke their sessions through Drupal:
+For the phase 4 gate, set `DRUPAL_STAGING_LOCAL_LOGIN=0` in the deployment environment and reconcile the stack. After the new PHP task is healthy, block the four synthetic accounts, including the staging administrator, and revoke their sessions through Drupal:
 
 ```bash
 docker exec "$(docker ps -q -f label=com.docker.swarm.service.name=drupal_php)" \
-  vendor/bin/drush php:eval '$storage=\Drupal::entityTypeManager()->getStorage("user"); foreach (["ui-content-editor", "ui-news-editor", "ui-news-author"] as $name) { foreach ($storage->loadByProperties(["name"=>$name]) as $account) { $account->block()->save(); \Drupal::service("session_manager")->delete($account->id()); } }'
+  vendor/bin/drush php:eval '$storage=\Drupal::entityTypeManager()->getStorage("user"); foreach (["ui-content-editor", "ui-news-editor", "ui-news-author", "ui-administrator"] as $name) { foreach ($storage->loadByProperties(["name"=>$name]) as $account) { $account->block()->save(); \Drupal::service("session_manager")->delete($account->id()); } }'
 ```
 
 Confirm the flag is disabled, each account is blocked, its sessions are gone, non-uid-1 password login is rejected, and uid-1 emergency access still works. Do not delete the accounts or associated content. During P4.1/P4.2, disable the flag for the Entra tests and re-enable it only after those tests if still needed.
