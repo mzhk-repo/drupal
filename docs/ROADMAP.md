@@ -553,13 +553,15 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 ### [ ] Задача 2.5.3: Автоматичний AI-переклад звичайних Drupal-сторінок і новин (PoC)
 
-**Staging update 2026-12-11:** CKEditor/security images from `facc4568b6cf9371d94a2ab5c8c0c14eaf299536` are deployed; four services are healthy, configuration status is clean, and the three synthetic editorial users passed local HTTP login. The temporary staging login exception is active. Step 2 accepted in tested scope: Dot reported seven passes and one partial; owner confirmed real Word clipboard works. Interactive Entra login passed. AI integration for pages and news remains open; do not start P2.6. See the active changelog for exact evidence and rollback.
+**Staging update 2026-12-11:** CKEditor/security images from `facc4568b6cf9371d94a2ab5c8c0c14eaf299536` are deployed; four services are healthy, configuration status is clean, and the three synthetic editorial users passed local HTTP login. The temporary staging login exception is active. Step 2 accepted in tested scope: Dot reported seven passes and one partial; owner confirmed real Word clipboard works. Interactive Entra login passed. The AI implementation now has Drush-exported configuration and successful synthetic Basic HTML, Full HTML, news and Canvas translation checks, plus a format-aware access guard; final images are built but not deployed. Gitleaks review, final staging import and UI acceptance remain open; do not start P2.6. See the active changelog for exact evidence and rollback.
 
 **Ціль:** Забезпечити автоматизований переклад звичайних Drupal-сторінок (`Basic page`, bundle `page`) та новин (`news`), включно із заголовком та HTML-вмістом, із використанням AI-провайдера, обраного в задачі 2.5.2.
 
 **Залежності:** 2.5.1, 2.5.2.
 
 **Рішення власника від 2026-12-10:** для ізольованого PoC прийнято обмеження `ai_translate`: повторна генерація наявного перекладу недоступна; за змодельованої помилки полів може зберігатися неповна чернетка з повідомленням про успіх; зовнішні посилання залежать від глобального allowlist AI. Це не є прийманням безпеки HTML, дозволом на production або підтвердженням неперевірених критеріїв.
+
+**Рішення власника від 2026-12-11:** на staging також прийнято штатне збереження потенційно неповної чернетки при помилці без кастомного патчу. Повідомлення про успіх не підтверджує повноту; редактор перевіряє чернетку. Це виняток із вимоги відсутності нової чернетки при помилці, а не приймання інших перевірок цілісності, доступу чи production.
 
 **Архітектурні рішення та обмеження:**
 

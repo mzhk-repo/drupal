@@ -21,6 +21,10 @@ services:
     class: Drupal\university_site\Authentication\LocalUserAuthentication
     decorates: user.auth
     arguments: ['@university_site.local_user_authentication.inner']
+  university_site.ai_translation_orchestrator:
+    class: Drupal\university_site\Translation\FormatAwareTranslationOrchestrator
+    decorates: ai_translate.translation_orchestrator
+    arguments: ['@university_site.ai_translation_orchestrator.inner']
   university_site.reset_login_route_subscriber:
     class: Drupal\university_site\EventSubscriber\ResetLoginRouteSubscriber
     tags:

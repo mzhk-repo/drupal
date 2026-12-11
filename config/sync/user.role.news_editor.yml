@@ -9,6 +9,8 @@ dependencies:
     - media.type.image
     - node.type.news
   module:
+    - ai_translate
+    - content_translation
     - filter
     - media
     - node
@@ -18,7 +20,9 @@ weight: 4
 is_admin: false
 permissions:
   - 'access content overview'
+  - 'create ai content translation'
   - 'create cloud_document media'
+  - 'create content translations'
   - 'create document media'
   - 'create image media'
   - 'create news content'
@@ -27,6 +31,8 @@ permissions:
   - 'edit any cloud_document media'
   - 'edit any news content'
   - 'edit own cloud_document media'
+  - 'translate editable entities'
+  - 'update content translations'
   - 'use text format basic_html'
   - 'view media'
   - 'view own unpublished content'

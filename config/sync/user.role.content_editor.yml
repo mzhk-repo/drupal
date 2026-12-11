@@ -7,6 +7,7 @@ dependencies:
     - node.type.page
     - taxonomy.vocabulary.tags
   module:
+    - ai_translate
     - canvas
     - canvas_translate
     - content_translation
@@ -30,6 +31,7 @@ permissions:
   - 'access contextual links'
   - 'access files overview'
   - 'access navigation'
+  - 'create ai content translation'
   - 'create canvas_page'
   - 'create content translations'
   - 'create page content'

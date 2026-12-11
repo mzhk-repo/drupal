@@ -33,6 +33,10 @@ $settings['file_private_path'] = '../private';
 $settings['university_oidc_poc'] = getenv('DRUPAL_OIDC_POC') === '1';
 $settings['university_staging_local_login'] = getenv('DEPLOY_ENVIRONMENT') === 'development'
   && getenv('DRUPAL_STAGING_LOCAL_LOGIN') === '1';
+$config['ai.settings']['allowed_hosts'] = array_values(array_filter([
+  getenv('DRUPAL_TRUSTED_HOST'),
+  getenv('OPENCLOUD_HOST'),
+]));
 
 $entraTenant = getenv('ENTRA_TENANT_ID');
 $entraClient = getenv('ENTRA_CLIENT_ID');

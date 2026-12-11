@@ -78,6 +78,11 @@ services:
         uid: '82'
         gid: '82'
         mode: 0400
+      - source: gemini_api_key
+        target: gemini_api_key
+        uid: '82'
+        gid: '82'
+        mode: 0400
     volumes:
       - /srv/drupal/data/public:/var/www/html/web/sites/default/files
       - /srv/drupal/data/private:/var/www/html/private
@@ -156,6 +161,11 @@ services:
         uid: '82'
         gid: '82'
         mode: 0400
+      - source: gemini_api_key
+        target: gemini_api_key
+        uid: '82'
+        gid: '82'
+        mode: 0400
     volumes:
       - /srv/drupal/data/public:/var/www/html/web/sites/default/files
       - /srv/drupal/data/private:/var/www/html/private
@@ -218,3 +228,6 @@ secrets:
   entra_client_secret:
     external: true
     name: ${ENTRA_CLIENT_SECRET_NAME:?Set ENTRA_CLIENT_SECRET_NAME}
+  gemini_api_key:
+    external: true
+    name: ${GEMINI_API_KEY_SECRET_NAME:?Set GEMINI_API_KEY_SECRET_NAME}

@@ -1,6 +1,8 @@
 _core:
   default_config_hash: 4GIX5Esnc_umpXUBj4IIocRX7Mt5fPhm4AgXfE3E56E
 module:
+  ai: 0
+  ai_translate: 0
   autosave_form: 0
   big_pipe: 0
   block: 0
@@ -8,6 +10,7 @@ module:
   breakpoint: 0
   canvas: 0
   canvas_translate: 0
+  canvas_translate_ai: 0
   ckeditor5: 0
   coffee: 0
   config: 0
@@ -26,8 +29,10 @@ module:
   file: 0
   filter: 0
   focal_point: 0
+  gemini_provider: 0
   help: 0
   image: 0
+  key: 0
   language: 0
   layout_builder: 0
   layout_discovery: 0

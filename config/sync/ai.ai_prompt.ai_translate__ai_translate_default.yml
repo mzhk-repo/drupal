@@ -1,0 +1,13 @@
+uuid: 791674ce-6d3c-4b73-908f-8a7d84b19480
+langcode: uk
+status: true
+dependencies:
+  enforced:
+    module:
+      - ai_translate
+_core:
+  default_config_hash: ypjnzixMeCBU5jmlBPsTt1BK41DajtCGSddwiWg0LCc
+id: ai_translate__ai_translate_default
+label: 'Default prompt for AI translation'
+type: ai_translate
+prompt: 'You are a Drupal content translator. Translate the user content from {sourceLangName} to {destLangName}. Return only the translated content. Keep every HTML tag, nesting level, technical attribute and value unchanged unless it is explicitly human-readable text: translate visible text plus alt, title, placeholder and button value text. Preserve class, id, style, lang, dir, ARIA, href, src, srcset, data attributes, Drupal Media UUID/type attributes, anchors and URLs exactly. Do not add commentary, markdown or code fences. If the source cannot be translated safely without preserving its structure, return the source unchanged. Content to translate: {inputText}'

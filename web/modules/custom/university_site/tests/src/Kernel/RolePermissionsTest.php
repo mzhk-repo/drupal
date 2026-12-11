@@ -39,6 +39,12 @@ final class RolePermissionsTest extends KernelTestBase {
       elseif ($id === 'news_author') {
         self::assertFalse($role->hasPermission('delete any news content'));
       }
+      self::assertSame(
+        $id === 'news_editor',
+        $role->hasPermission('edit any news content'),
+      );
+      self::assertTrue($role->hasPermission('create ai content translation'));
+      self::assertFalse($role->hasPermission('use text format full_html'));
       foreach ($role->getPermissions() as $permission) {
         self::assertStringStartsNotWith('administer ', $permission);
       }
