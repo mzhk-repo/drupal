@@ -33,6 +33,16 @@ final class TranslationHtmlStructureTest extends UnitTestCase {
   }
 
   /**
+   * Fails when a translation moves a child to a different parent.
+   */
+  public function testDetectsNestingDrift(): void {
+    $source = '<section><p><strong>Source</strong></p><ul><li>Item</li></ul></section>';
+    $translation = '<section><p>Source</p><ul><li><strong>Item</strong></li></ul></section>';
+
+    self::assertNotSame($this->signature($source), $this->signature($translation));
+  }
+
+  /**
    * Supplies representative Basic and Full HTML fixtures.
    *
    * @return array<string, array{string, string}>
@@ -41,8 +51,8 @@ final class TranslationHtmlStructureTest extends UnitTestCase {
   public static function htmlProvider(): array {
     return [
       'basic-html' => [
-        '<section class="editorial-section" id="study"><h2 id="heading">Навчальна інформація</h2><p class="note">Текст <img data-entity-uuid="file-1" data-entity-type="file" src="/files/image.png" alt="Зображення"><drupal-media data-entity-uuid="media-1" data-entity-type="media"></drupal-media></p></section>',
-        '<section class="editorial-section" id="study"><h2 id="heading">Study information</h2><p class="note">Text <img data-entity-uuid="file-1" data-entity-type="file" src="/files/image.png" alt="Image"><drupal-media data-entity-uuid="media-1" data-entity-type="media"></drupal-media></p></section>',
+        '<section class="editorial-section" id="study"><h2 id="heading">Навчальна інформація</h2><p class="note">Текст <img data-entity-uuid="file-1" data-entity-type="file" src="/files/image.png" alt="Зображення"><drupal-media data-entity-uuid="media-1" data-entity-type="media"></drupal-media></p><pre><code>literal &lt;sample&gt;</code></pre></section>',
+        '<section class="editorial-section" id="study"><h2 id="heading">Study information</h2><p class="note">Text <img data-entity-uuid="file-1" data-entity-type="file" src="/files/image.png" alt="Image"><drupal-media data-entity-uuid="media-1" data-entity-type="media"></drupal-media></p><pre><code>literal &lt;sample&gt;</code></pre></section>',
       ],
       'full-html' => [
         '<table class="table" style="width:75%" aria-label="Розклад"><caption>Заняття</caption><tr><th rowspan="2">День</th><td colspan="2"><a href="https://cloud.example.org/s/abc">Документ</a></td></tr></table>',
@@ -54,8 +64,8 @@ final class TranslationHtmlStructureTest extends UnitTestCase {
   /**
    * Builds a recursive signature that excludes human-readable attribute text.
    *
-   * @return list<array{string, array<string, string>}>
-   *   Element names and technical attributes.
+   * @return list<array{string, string, array<string, string>, string}>
+   *   Element paths, names, technical attributes and protected code text.
    */
   private function signature(string $html): array {
     $document = new \DOMDocument();
@@ -64,7 +74,7 @@ final class TranslationHtmlStructureTest extends UnitTestCase {
     libxml_clear_errors();
     libxml_use_internal_errors($previous);
     $signature = [];
-    $visit = static function (\DOMElement $element) use (&$visit, &$signature): void {
+    $visit = static function (\DOMElement $element, string $path) use (&$visit, &$signature): void {
       $attributes = [];
       foreach ($element->attributes as $attribute) {
         $attributes[$attribute->name] = in_array(
@@ -74,10 +84,14 @@ final class TranslationHtmlStructureTest extends UnitTestCase {
         ) ? '<translated>' : $attribute->value;
       }
       ksort($attributes);
-      $signature[] = [$element->tagName, $attributes];
+      $current = $path . '/' . $element->tagName;
+      $code = in_array($element->tagName, ['pre', 'code'], TRUE)
+        ? $element->textContent
+        : '';
+      $signature[] = [$current, $element->tagName, $attributes, $code];
       foreach ($element->childNodes as $child) {
         if ($child instanceof \DOMElement) {
-          $visit($child);
+          $visit($child, $current);
         }
       }
     };
@@ -85,7 +99,7 @@ final class TranslationHtmlStructureTest extends UnitTestCase {
     if ($body instanceof \DOMElement) {
       foreach ($body->childNodes as $child) {
         if ($child instanceof \DOMElement) {
-          $visit($child);
+          $visit($child, '/html/body');
         }
       }
     }

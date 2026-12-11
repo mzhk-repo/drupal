@@ -38,3 +38,7 @@ Per-string sequential calls mean a page may consume many requests and hit quota 
 ## Decision gate
 
 The owner accepted the PoC and reported no expenses; provider-side billing and permissions preventing billing changes were not independently verified. The owner accepted Google's unpaid data-processing terms and the uncovered Gemini provider for the isolated PoC with non-sensitive content. No AI package or provider was added to the repository or deployed to staging or production; reproducibility from Git and production eligibility were not established by the agent.
+
+## P2.5.3 staging implementation (2026-12-11)
+
+The repository and staging now use the same Gemini 3.1 Flash-Lite provider through Drupal AI's `chat_translation` proxy, with a file-backed Key from Docker Secret. Canvas remains on the dedicated `translate_text` preference and a real synthetic rich-text request preserved two external HTTP/HTTPS URLs, query/fragment encoding and a code block. The URL guard is translation-scoped: it runs before the request, retains the standard HostnameFilter/XSS stage, restores only the source URL sequence and rejects AI-added/reordered URLs. It does not enable global Full Trust. Missing/invalid keys and an unavailable provider fail in a controlled way; public/manual editing remains independent of the AI service. The final PHP/cron and Nginx images are deployed, but interactive Canvas editor acceptance is still open.

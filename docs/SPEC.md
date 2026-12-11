@@ -422,6 +422,8 @@ erDiagram
 
 * **Безпека контенту та SSRF:** безпечні Text Formats Drupal (без `Full HTML` для неперевірених ролей); для серверного парсингу OpenCloud — перевірка `https://` + точного хоста, таймаут 3–5 с, ліміт розміру відповіді, `Xss::filter()` / Twig auto-escaping `[PRD §6.2]`.
 
+* **AI-переклад і URL:** глобальний Drupal AI `HostnameFilter` лишається активним; перекладні запити не отримують глобальний Full Trust. Для Basic HTML, Full HTML, news і Canvas rich text HTTP/HTTPS URL із джерела захищаються request-scoped tokens, після штатної фільтрації відновлюються точно в початковому порядку, а додані або перепідставлені AI URL відхиляються. Link text може перекладатися; `href`, query parameters, fragments, encoding, Media UUID та небезпечні URL-схеми не обходять Drupal-фільтрацію. Окремий allowlist кожного зовнішнього домену не потрібен.
+
 * **Залежності та образи:** `composer audit` і `Trivy` у CI; патч-оновлення ядра й contrib за Security Advisories — не рідше разу на місяць `[ASSUMPTION]`.
 
 ### 6.2 Керування конфігурацією та секретами

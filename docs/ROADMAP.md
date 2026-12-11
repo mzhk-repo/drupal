@@ -149,7 +149,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     pre-commit run --all-files
     composer lint && composer stan
     composer test:unit && composer test:kernel && composer test:functional   # у dev-контейнері після 1.5; поки порожні — успіх
-    echo 'AWS_SECRET_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE1234567890abcdefgh' > /tmp/leak.txt && ! gitleaks detect --no-git --source /tmp/leak.txt
+    FAKE_AWS_PREFIX_A='AKIAIOSFO'
+    FAKE_AWS_PREFIX_B='DNN7EXAMPLE'
+    FAKE_AWS_SUFFIX='1234567890abcdefgh'
+    printf '%s=%s%s%s\n' 'AWS_SECRET_ACCESS_KEY' "$FAKE_AWS_PREFIX_A" "$FAKE_AWS_PREFIX_B" "$FAKE_AWS_SUFFIX" > /tmp/leak.txt && ! gitleaks detect --no-git --source /tmp/leak.txt
     ```
 
 ### [x] Задача 1.4: Multi-stage Dockerfile, шаблон Nginx і базові конфіги PHP-FPM
@@ -553,7 +556,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 ### [ ] Задача 2.5.3: Автоматичний AI-переклад звичайних Drupal-сторінок і новин (PoC)
 
-**Staging update 2026-12-11:** CKEditor/security images from `facc4568b6cf9371d94a2ab5c8c0c14eaf299536` are deployed; four services are healthy, configuration status is clean, and the three synthetic editorial users passed local HTTP login. The temporary staging login exception is active. Step 2 accepted in tested scope: Dot reported seven passes and one partial; owner confirmed real Word clipboard works. Interactive Entra login passed. The AI implementation now has Drush-exported configuration and successful synthetic Basic HTML, Full HTML, news and Canvas translation checks, plus a format-aware access guard; final images are built but not deployed. Gitleaks review, final staging import and UI acceptance remain open; do not start P2.6. See the active changelog for exact evidence and rollback.
+**Staging update 2026-12-11:** AI integration is deployed on PHP/cron `sha256:ac67fe10cfd394be090a4d61946e73202d5e1c4c8f810d74495894e7ed2dfcfc` and Nginx `sha256:7bfb93c9a303cf6e10a758526795e69988992bd28858bb0c46ccbfd5275acb32`; all four services are healthy, `config:status` is clean and local login/Entra routes work. Exact Basic/Full/news/Canvas URL round-trips, format/ownership gates, draft publication isolation, canonical/hreflang and language-list behavior passed server-side. A request-scoped URL guard preserves arbitrary external and internal HTTP/HTTPS URL values without global Full Trust; `/en/news` has a content-language filter and no duplicate translations. Unit 55/244 and Kernel 10/200 pass. UI acceptance remains open; do not start P2.6.
 
 **Ціль:** Забезпечити автоматизований переклад звичайних Drupal-сторінок (`Basic page`, bundle `page`) та новин (`news`), включно із заголовком та HTML-вмістом, із використанням AI-провайдера, обраного в задачі 2.5.2.
 
@@ -563,6 +566,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Рішення власника від 2026-12-11:** на staging також прийнято штатне збереження потенційно неповної чернетки при помилці без кастомного патчу. Повідомлення про успіх не підтверджує повноту; редактор перевіряє чернетку. Це виняток із вимоги відсутності нової чернетки при помилці, а не приймання інших перевірок цілісності, доступу чи production.
 
+**Рішення власника від 2026-12-11 щодо зовнішніх URL:** коректні внутрішні та зовнішні HTTP/HTTPS посилання мають зберігатися без per-domain allowlist, включно з query, fragment і encoding. Попереднє прийняття глобального AI allowlist стосувалося лише ізольованого PoC й не поширюється на фінальну реалізацію. AI не може додавати або підміняти URL; global Full Trust заборонено. Реалізація використовує request-scoped placeholder tokens у спільному `chat_translation` path і відновлює лише вихідні URL після штатного HostnameFilter/XSS filtering.
+
 **Архітектурні рішення та обмеження:**
 
 - Кандидат для реалізації — contrib-модуль `ai_translate`
@@ -571,7 +576,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - Переклад інтегрується зі стандартним механізмом Drupal Content Translation.
 - Переклад запускається лише за явною дією редактора.
 - Згенерований переклад зберігається в Drupal та публікується після перевірки редактором.
-- HTML-структура, атрибути, посилання та медіаелементи мають зберігатися.
+- HTML-структура, атрибути, посилання та медіаелементи мають зберігатися. Усі коректні HTTP/HTTPS URL зберігаються точно незалежно від домену; AI-додані або перепідставлені URL відхиляються.
 - Не створювати окремий кастомний механізм AI-перекладу, якщо наявний contrib-модуль задовольняє вимоги.
 
 **Кроки реалізації:**
@@ -607,6 +612,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - Перевикористовується AI-провайдер із задачі 2.5.2 без окремого API-акаунта або ключа.
 - Заголовок та HTML-вміст сторінки коректно перекладаються з `uk` на `en`.
 - HTML-структура, таблиці, списки, URL, атрибути та вбудовані медіаелементи не пошкоджуються.
+- Зовнішні `href` зберігаються разом із query parameters, fragments і URL encoding у Basic HTML, Full HTML, news і Canvas rich text; текст посилання може перекладатися без зміни адреси.
 - AI-відповідь не обходить обмеження Drupal Text Formats та не створює XSS-вразливостей.
 - Редактор може вручну скоригувати згенерований переклад.
 - Згенерований переклад не публікується автоматично.

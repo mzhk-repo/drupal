@@ -11,6 +11,7 @@ use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\ai\OperationType\Chat\ChatInput;
 use Drupal\path_alias\PathAliasInterface;
 use Drupal\university_site\Validator\CanvasAlias;
 
@@ -21,6 +22,17 @@ use Drupal\university_site\Validator\CanvasAlias;
  */
 function university_site_page_attachments(array &$attachments): void {
   $attachments['#attached']['library'][] = 'university_site/editorial';
+}
+
+/**
+ * Preserves source URLs during AI Translate provider requests.
+ */
+function university_site_ai_translate_translation_alter(
+  ChatInput $messages,
+  string &$provider_id,
+  string &$model_id,
+): void {
+  \Drupal::service('university_site.translation_url_guard')->protect($messages);
 }
 
 /**

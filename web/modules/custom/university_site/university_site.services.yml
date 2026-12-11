@@ -24,7 +24,16 @@ services:
   university_site.ai_translation_orchestrator:
     class: Drupal\university_site\Translation\FormatAwareTranslationOrchestrator
     decorates: ai_translate.translation_orchestrator
+    decoration_on_invalid: ignore
     arguments: ['@university_site.ai_translation_orchestrator.inner']
+  university_site.translation_url_guard:
+    class: Drupal\university_site\Translation\TranslationUrlGuard
+    arguments: ['@uuid']
+  university_site.translation_url_subscriber:
+    class: Drupal\university_site\Translation\TranslationUrlSubscriber
+    arguments: ['@university_site.translation_url_guard']
+    tags:
+      - {name: event_subscriber}
   university_site.reset_login_route_subscriber:
     class: Drupal\university_site\EventSubscriber\ResetLoginRouteSubscriber
     tags:
