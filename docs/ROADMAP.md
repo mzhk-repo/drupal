@@ -28,6 +28,8 @@
 
 ## 1. Стратегія імплементації та Definition of Done (DoD)
 
+**Контракт середовища:** значенню хоста `SERVER_ENV=dev` відповідає `DEPLOY_ENVIRONMENT=development`; `SERVER_ENV=production` відповідає `DEPLOY_ENVIRONMENT=production`. Майбутні перевірки рівності нижче мають порівнювати нормалізовані значення. Тимчасовий локальний парольний вхід дозволений лише на staging до завершення P4.5; перед Quality Gate фази 4 його необхідно вимкнути, заблокувати тестові акаунти та відкликати їхні сесії.
+
 ### 1.1 Стратегія
 
 Спершу піднімається Drupal Core 11.4 через профіль `standard` із вибірковими компонентами Drupal CMS 2.2 та Canvas локально на двох образах (`drupal-php`, `drupal-nginx`) із healthchecks; далі — ручний bring-up `drupal` за Cloudflare Tunnel → Traefik і PoC OIDC та Canvas із багатомовністю. Starter, Blank і повний набір CMS recipes не встановлюються. Після цього додаються модель даних і функціонал MVP, SSO, hardening, секрети, автоматизація, бекапи та приймання.
@@ -974,7 +976,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - Каталог секретів: `drupal_db_password`, `mariadb_root_password`, `drupal_db_backup_password`, `drupal_hash_salt`, `entra_client_secret` (п'ять Docker Secrets; окремого секрету для `d7_source` немає, див. 3.5); `BORG_PASSPHRASE` — поза Docker Secrets (D8).
 - Скрипти Категорії 1б не використовують `source`/`.` на зовнішніх env-файлах; читання — `grep`/`cut`/`sed`/`awk` або `sops --extract`.
 
-**Edge cases.** Користувач >200 груп (немає клейму `groups`) → ручна роль; email збігається з `uid=1` або з існуючим локальним акаунтом → заборонено авто-прив'язку; видалення користувача з адмін-групи відкликає роль при наступному вході; порожнє значення секрету / плейсхолдер `REPLACE_WITH_*` → відмова; plaintext env із правами ширшими за `owner-only` → відмова; `DEPLOY_ENVIRONMENT` ≠ `-environment` або ≠ `SERVER_ENV`.
+**Edge cases.** Користувач >200 груп (немає клейму `groups`) → ручна роль; email збігається з `uid=1` або з існуючим локальним акаунтом → заборонено авто-прив'язку; видалення користувача з адмін-групи відкликає роль при наступному вході; порожнє значення секрету / плейсхолдер `REPLACE_WITH_*` → відмова; plaintext env із правами ширшими за `owner-only` → відмова; `DEPLOY_ENVIRONMENT` ≠ `-environment` або нормалізованому `SERVER_ENV`.
 
 ### [ ] Задача 4.1: Інтеграція OIDC-модуля з Entra ID
 
@@ -1118,7 +1120,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Залежності:** 4.6
 - **Кроки реалізації:**
     1. Параметри: `--env-file` (SOPS-файл **або** підготовлений plaintext із правами `mode & 077 == 0`), `--environment`, `--mapping-file`, `--apply`, `--approval-context` (обов'язковий для `production` + `--apply`). Без `--apply` — dry-run: показує, що було б створено.
-    2. Валідація: `DEPLOY_ENVIRONMENT` = `--environment` = `SERVER_ENV` хоста; відхилення порожніх значень і `REPLACE_WITH_*`; обробляються лише ключі з каталогу (4.6) — `BORG_PASSPHRASE` ігнорується.
+    2. Валідація: `DEPLOY_ENVIRONMENT` = `--environment` = нормалізованому `SERVER_ENV` хоста; відхилення порожніх значень і `REPLACE_WITH_*`; обробляються лише ключі з каталогу (4.6) — `BORG_PASSPHRASE` ігнорується.
     3. Витяг секретів поштучно (`sops --extract` або безпечний `awk`; **без** `source`/`.`) у тимчасовий каталог у `/dev/shm/...` (`chmod 700`, файли `chmod 400`), гарантоване очищення через `trap … EXIT`.
     4. Ім'я `<project>_<logical_name>_v<hash16>` (SHA-256, 16 символів); `docker secret inspect` → створити, лише якщо немає; мапінг (`DRUPAL_DB_PASSWORD_SECRET_NAME=…` тощо) пишеться через `mktemp` + `cmp -s` + атомарний `mv`, без жодних значень.
     5. Переконатись (тестом), що значення не потрапляють у stdout/stderr, `ps` і мапінг.
@@ -1219,7 +1221,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Перевірки до роботи із секретами та після reconcile блокують небезпечний деплой.
 - **Залежності:** 5.2
 - **Кроки реалізації:**
-    1. `scripts/preflight-checks.sh` (**1а**): лише **передумови** — мітка ноди `drupal=primary`; існування й можливість запису в `/srv/drupal` (самі підкаталоги створює `init-volumes.sh`); вільне місце на диску (поріг у змінній); доступність Swarm і перевірка сумісності наявної ingress overlay; відсутність цієї мережі допускається до bootstrap; `SERVER_ENV` = `ENVIRONMENT_NAME`; наявність обох тегів образів у реєстрі. **Не** читає секрети, **без** блоку SOPS.
+    1. `scripts/preflight-checks.sh` (**1а**): лише **передумови** — мітка ноди `drupal=primary`; існування й можливість запису в `/srv/drupal` (самі підкаталоги створює `init-volumes.sh`); вільне місце на диску (поріг у змінній); доступність Swarm і перевірка сумісності наявної ingress overlay; відсутність цієї мережі допускається до bootstrap; нормалізований `SERVER_ENV` = `ENVIRONMENT_NAME`; наявність обох тегів образів у реєстрі. **Не** читає секрети, **без** блоку SOPS.
     2. `scripts/verify-policies.sh` (**1а**, post-reconcile): на відрендереному стеку — `mariadb`/`php` без `ports`, секрети лише `external` і лише імена з мапінгу, `drupal_internal` не `internal`, `failure_action: pause`, немає TLS-міток, ліміти пам'яті задані, образи мають однаковий тег/digest-пару; а також існування й права каталогів, створених `init-volumes.sh`. Значення секретів не читає.
     3. Негативні сценарії для обох; розділи в `docs/scripts_runbook.md`.
 - **Файли / Директорії:** `scripts/preflight-checks.sh`, `scripts/verify-policies.sh`, `docs/scripts_runbook.md`
@@ -1350,7 +1352,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Ручний staging із 1.7 переведено на оркестратор і версійовані секрети; деплой, відкат, блокування й Cloudflare-налаштування відпрацьовані на реальному Swarm.
 - **Залежності:** 5.7, 5.8
 - **Кроки реалізації:**
-    1. Підготувати host: `SERVER_ENV=development` у `/etc/environment`, age-ключ хоста; запустити оркестратор вручну (без CI) із plaintext-env у `/dev/shm` (права `600`); тимчасові ручні секрети з 1.7 замінити версійованими `_v<hash16>` і видалити; зафіксувати час початку деплою, час переходу кожного з 4 сервісів у `healthy` і тривалість до готовності всіх сервісів; для `cron` окремо зафіксувати час його ввімкнення після `drush deploy`. Зіставити виміри з AC-01 і зберегти докази: це відкладена перевірка з 1.7, а не доказ часу первинного запуску.
+    1. Підготувати host: `SERVER_ENV=dev` у `/etc/environment`, age-ключ хоста; запустити оркестратор вручну (без CI) із plaintext-env у `/dev/shm` (права `600`); тимчасові ручні секрети з 1.7 замінити версійованими `_v<hash16>` і видалити; зафіксувати час початку деплою, час переходу кожного з 4 сервісів у `healthy` і тривалість до готовності всіх сервісів; для `cron` окремо зафіксувати час його ввімкнення після `drush deploy`. Зіставити виміри з AC-01 і зберегти докази: це відкладена перевірка з 1.7, а не доказ часу первинного запуску.
     2. Drill: другий реліз зі зміною схеми (`updatedb`); паралельний запуск (відхилення lock); штучні збої на кроках 7, 9, 10 → автовідкат; ручний `rollback-drupal.sh`; ротація секрету (новий `_v<hash16>` → реліз виконується навіть за тим самим тегом образу); повторний реліз без змін → `exit 0`.
     3. Перевірити зовнішні вимоги: `forwardedHeaders.trustedIPs` для `cloudflared` (Entra-колбек працює, `https` в абсолютних URL), у Cloudflare для хоста — без «Cache Everything», Rocket Loader і Always Online вимкнені, Bypass Cache для `SESS*`/`SSESS*`; `503` у режимі `maintenance` перевіряється напряму на Nginx.
     4. Ручний сценарій SSO (AC-03): адмін-група → `administrator`, вилучення → відкликання; чужий tenant → відмова.
@@ -1408,7 +1410,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 **Скоуп.** Структуроване логування, перевірка healthchecks і `cron`, бекапи й відновлення (Категорія 2), навантажувальний тест, доступність і SEO-приймання, консервація `old.site.edu.ua`, production bring-up, фінальні Runbook-и, cut-over і прибирання міграційного коду. *Поза скоупом:* Valkey/Redis, HA, CDN, WAF, REST/JSON:API (spec Out of Scope).
 
 **Архітектурні рішення.**
-- Скрипти Категорії 2 запускаються поза CI (host cron / вручну); середовище — `resolve_environment()`: аргумент `$1` → `$SERVER_ENV` → `exit 1`; `development` ↔ `env.dev.enc`, `production` ↔ `env.prod.enc`.
+- Скрипти Категорії 2 запускаються поза CI (host cron / вручну); середовище — `resolve_environment()`: аргумент `$1` → нормалізований `$SERVER_ENV` → `exit 1`; `development` ↔ `env.dev.enc`, `production` ↔ `env.prod.enc`.
 - SOPS розшифровується лише в RAM: `mktemp /dev/shm/env-XXXXXX`, `chmod 600`, далі дозволено `set -a; source "${ENV_TMP}"; set +a`; знищення — `trap '_cleanup_env_tmp' EXIT` (`shred -u`, fallback `rm -f`).
 - Бекап: `mariadb-dump` лише БД Drupal (без `d7_source`) від read-only користувача `backup` через `docker exec`, потім Borg (`7/4/6`), зовнішній pull робить університет.
 - Cut-over — одноразовий; після нього міграційні модулі прибираються двома релізами (спершу деінсталяція при наявному коді, потім видалення коду й Composer-залежностей), а `d7_source` видаляється ручною командою після періоду стабілізації. Окремих скриптів міграції немає — лише команди в `docs/MIGRATION.md`.

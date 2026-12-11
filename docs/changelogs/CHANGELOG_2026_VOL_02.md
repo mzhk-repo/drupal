@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-11 — Simplify temporary staging login (P2.5.3, in progress)
+
+- **Context:** The owner accepted `SERVER_ENV=dev` and authorized standard Drupal password authentication on staging until the phase 4 gate.
+- **Change:** Replace the incomplete account-specific guard with an opt-in settings flag restricted to `DEPLOY_ENVIRONMENT=development`; restore the existing uid-1 authmap guard. Document the host mapping and temporary exception.
+- **Verification:** The unit suite passed 45 tests and 226 assertions with one deprecation using a synthetic secret; PHPStan, PHPCS on changed classes, Yamllint and `git diff --check` passed. All three requested synthetic usernames were absent from staging when checked. `.editorconfig` and `.gitattributes` are tracked by Git.
+- **Risks:** Enabling the exception permits password login for all local accounts with usable passwords. Final image scans, staging deployment, account provisioning, browser handoff and full acceptance remain pending. The staging login change has not yet been deployed.
+- **Rollback:** Set `DRUPAL_STAGING_LOCAL_LOGIN=0` and redeploy the PHP service; block test accounts and revoke sessions before the phase 4 gate.
+
 ## 2026-12-10 — Begin security remediation and staging login guard (P2.5.3, incomplete)
 
 - **Context:** The owner approved Guzzle 7.17.4, PSR-7 2.13.7 and PHP 8.5 Alpine security remediation.

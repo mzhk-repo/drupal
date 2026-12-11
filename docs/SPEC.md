@@ -396,6 +396,8 @@ erDiagram
 
 ### 6.1 AuthN / AuthZ та базові практики
 
+**Temporary staging exception:** With `DEPLOY_ENVIRONMENT=development` and `DRUPAL_STAGING_LOCAL_LOGIN=1`, standard Drupal password authentication is available to local accounts on the dedicated staging site. This includes all accounts with a usable local password. The default remains the uid-1-only policy. The exception is disabled during P4.1/P4.2 Entra checks and after P4.5, before the phase 4 Quality Gate; block test accounts and revoke their sessions at that gate. Production is not authorized to use this exception. The host environment mapping is `SERVER_ENV=dev` to `DEPLOY_ENVIRONMENT=development`, and `SERVER_ENV=production` to `DEPLOY_ENVIRONMENT=production`.
+
 * **Автентифікація:** Single-tenant SSO через Microsoft Entra ID (контракт — §5.2), JIT-створення користувачів із прив'язкою за `sub` у `authmap`. Захист від email account takeover (не прив'язувати автоматично до локального `uid=1` чи існуючого непідтвердженого акаунта). `uid=1` — локальний пароль у менеджері паролів, відновлення через `drush uli`, поза SSO.
 
 * **Реєстрація:** лише адміністративна (`admin_only`); самореєстрація вимкнена.

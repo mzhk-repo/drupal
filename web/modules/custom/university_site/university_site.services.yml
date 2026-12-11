@@ -20,7 +20,7 @@ services:
   university_site.local_user_authentication:
     class: Drupal\university_site\Authentication\LocalUserAuthentication
     decorates: user.auth
-    arguments: ['@university_site.local_user_authentication.inner', '@externalauth.authmap']
+    arguments: ['@university_site.local_user_authentication.inner']
   university_site.reset_login_route_subscriber:
     class: Drupal\university_site\EventSubscriber\ResetLoginRouteSubscriber
     tags:

@@ -6,7 +6,6 @@ namespace Drupal\Tests\university_site\Unit;
 
 use Drupal\Tests\UnitTestCase;
 use Drupal\Core\Site\Settings;
-use Drupal\externalauth\AuthmapInterface;
 use Drupal\university_site\Authentication\LocalUserAuthentication;
 use Drupal\user\UserAuthenticationInterface;
 use Drupal\user\UserAuthInterface;
@@ -20,30 +19,19 @@ use PHPUnit\Framework\Attributes\Group;
 final class LocalUserAuthenticationTest extends UnitTestCase {
 
   /**
-   * The staging exception is limited to explicitly named test users.
+   * Staging permits normal password authentication when enabled.
    */
-  public function testStagingLocalLoginIsExplicitlyGated(): void {
+  public function testStagingLocalAuthentication(): void {
     $inner = $this->createMockForIntersectionOfInterfaces([UserAuthenticationInterface::class, UserAuthInterface::class]);
     $account = $this->createMock(UserInterface::class);
     $account->method('id')->willReturn('42');
-    $account->method('getAccountName')->willReturn('ui-content-editor');
-    $inner->method('authenticateAccount')->willReturn(TRUE);
-    $authmap = $this->createMock(AuthmapInterface::class);
-    $authmap->method('getAll')->willReturn(['oidc:university_entra' => 'synthetic']);
-    $guard = new LocalUserAuthentication($inner, $authmap);
+    $inner->method('authenticateAccount')->willReturnCallback(static fn($user, $password): bool => $password === 'correct');
+    $guard = new LocalUserAuthentication($inner);
     new Settings([]);
-    self::assertFalse($guard->authenticateAccount($account, 'synthetic-password'));
-    new Settings(['university_staging_local_login' => TRUE, 'university_deploy_environment' => 'production']);
-    self::assertFalse($guard->authenticateAccount($account, 'synthetic-password'));
-    new Settings(['university_staging_local_login' => TRUE, 'university_deploy_environment' => 'development']);
-    self::assertFalse($guard->authenticateAccount($account, 'synthetic-password'));
-    $unmapped = $this->createMock(AuthmapInterface::class);
-    $unmapped->method('getAll')->willReturn([]);
-    self::assertTrue((new LocalUserAuthentication($inner, $unmapped))->authenticateAccount($account, 'synthetic-password'));
-    $entra = $this->createMock(UserInterface::class);
-    $entra->method('id')->willReturn('43');
-    $entra->method('getAccountName')->willReturn('ordinary-entra-user');
-    self::assertFalse((new LocalUserAuthentication($inner, $unmapped))->authenticateAccount($entra, 'synthetic-password'));
+    self::assertFalse($guard->authenticateAccount($account, 'correct'));
+    new Settings(['university_staging_local_login' => TRUE]);
+    self::assertTrue($guard->authenticateAccount($account, 'correct'));
+    self::assertFalse($guard->authenticateAccount($account, 'wrong'));
     new Settings([]);
   }
 
@@ -62,7 +50,7 @@ final class LocalUserAuthenticationTest extends UnitTestCase {
       ['missing', FALSE],
     ]);
     $inner->expects($this->exactly(2))->method('authenticateAccount')->with($emergency, 'synthetic-password')->willReturn(TRUE);
-    $guard = new LocalUserAuthentication($inner, $this->createMock(AuthmapInterface::class));
+    $guard = new LocalUserAuthentication($inner);
     self::assertFalse($guard->authenticateAccount($other, 'synthetic-password'));
     self::assertTrue($guard->authenticateAccount($emergency, 'synthetic-password'));
     self::assertFalse($guard->authenticate('other', 'synthetic-password'));

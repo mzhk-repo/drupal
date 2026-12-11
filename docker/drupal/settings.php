@@ -31,6 +31,8 @@ $settings['hash_salt'] = $readSecret('drupal_hash_salt');
 $settings['config_sync_directory'] = '../config/sync';
 $settings['file_private_path'] = '../private';
 $settings['university_oidc_poc'] = getenv('DRUPAL_OIDC_POC') === '1';
+$settings['university_staging_local_login'] = getenv('DEPLOY_ENVIRONMENT') === 'development'
+  && getenv('DRUPAL_STAGING_LOCAL_LOGIN') === '1';
 
 $entraTenant = getenv('ENTRA_TENANT_ID');
 $entraClient = getenv('ENTRA_CLIENT_ID');

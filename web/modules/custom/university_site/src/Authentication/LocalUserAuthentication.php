@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\university_site\Authentication;
 
 use Drupal\Core\Site\Settings;
-use Drupal\externalauth\AuthmapInterface;
 use Drupal\user\UserAuthenticationInterface;
 use Drupal\user\UserAuthInterface;
 use Drupal\user\UserInterface;
@@ -18,7 +17,7 @@ final class LocalUserAuthentication implements UserAuthenticationInterface, User
   /**
    * Constructs the authentication guard.
    */
-  public function __construct(private readonly UserAuthenticationInterface $inner, private readonly AuthmapInterface $authmap) {}
+  public function __construct(private readonly UserAuthenticationInterface $inner) {}
 
   /**
    * {@inheritdoc}
@@ -31,11 +30,8 @@ final class LocalUserAuthentication implements UserAuthenticationInterface, User
    * {@inheritdoc}
    */
   public function authenticateAccount(UserInterface $account, #[\SensitiveParameter] string $password): bool {
-    $staging = Settings::get('university_staging_local_login', FALSE) === TRUE
-      && Settings::get('university_deploy_environment') === 'development'
-      && in_array($account->getAccountName(), ['ui-content-editor', 'ui-news-editor', 'ui-news-author'], TRUE)
-      && $this->authmap->getAll((int) $account->id()) === [];
-    return ((string) $account->id() === '1' || $staging) && $this->inner->authenticateAccount($account, $password);
+    return ((string) $account->id() === '1' || Settings::get('university_staging_local_login', FALSE) === TRUE)
+      && $this->inner->authenticateAccount($account, $password);
   }
 
   /**
