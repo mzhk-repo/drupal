@@ -2,6 +2,16 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-11 — Preserve percent-encoded URLs on every Canvas bulk request (P2.5.3, final UI pending)
+
+- **Context:** The final Canvas UI pass confirmed bulk save, reload, manual edit and publish, but Meta description decoded a percent-encoded URL during AI bulk translation (`%D1%82...` became Cyrillic text).
+- **Root cause:** `TranslationUrlGuard` was attached in `hook_ai_translate_translation_alter()`, which `ChatTranslationProvider` runs only when it loads/reuses its real provider for the first bulk item. Later Canvas items reused that provider and bypassed the hook, so only the first request was token-protected.
+- **Change:** Protect every `ai_translate`-tagged chat request in a `PreGenerateResponseEvent` subscriber and copy the protection metadata into the event so `PostGenerateResponseEvent` can restore the exact source URL. The existing module alter and post-restore remain; repeated requests detect existing metadata and do not double-tokenize.
+- **Verification:** Added one focused regression test covering two sequential Canvas plain-text bulk requests with the exact percent-encoded Meta description URL; provider reuse no longer bypasses protection. PHPUnit 5 tests / 18 assertions, PHPCS and PHPStan passed. On staging, AI cache was cleared and a fresh seven-field page passed bulk 7, reload 7/7 and publish with the exact `%D1%82%D0%B5%D1%81%D1%82` value; title/external URL, Ukrainian source and translation status remained correct.
+- **Deployment:** PHP/cron `ghcr.io/mzhk-repo/drupal-php@sha256:6f58ca93a9abb0c0a6b9c3909a11c1c383dd4b3691e24a27d1cc92f891ea0a05` is deployed; the existing Nginx Canvas bundle remains unchanged. Four services are 1/1 and `drush config:status` is clean. Composer validate/audit, lint/static checks, Trivy and Gitleaks candidate-tree scan passed; only the five known Drupal 9.8 fake-site metadata findings remain.
+- **Final UI material:** Page 10 at `https://site.pinokew.buzz/page/10` is published only in Ukrainian with no English draft. Translation workspace: `https://site.pinokew.buzz/canvas/app/canvas_translate/page/10/en`. The Meta description contains `https://ui-two.canvas.example/docs?v=%D1%82%D0%B5%D1%81%D1%82&mode=full#chapter`.
+- **Remaining:** One operator check of AI translate empty, reload and publish on page 10 must confirm the exact percent-encoded URL. The non-blocking `Complete 0%` display defect is documented and intentionally not fixed.
+
 ## 2026-12-11 — Fix Canvas bulk-save and publish (P2.5.3, final Canvas UI pending)
 
 - **Context:** After page/news acceptance, UI testing reported Canvas `AI translate empty` showing 7/7 before reload but only 5/7 afterwards. A separate publish check on a fresh Canvas page then exposed loss of required component inputs with a valid `NULL` value.

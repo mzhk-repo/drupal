@@ -6,9 +6,11 @@ namespace Drupal\Tests\university_site\Unit;
 
 use Drupal\ai\OperationType\Chat\ChatInput;
 use Drupal\ai\OperationType\Chat\ChatMessage;
+use Drupal\ai\Event\PreGenerateResponseEvent;
 use Drupal\Component\Uuid\UuidInterface;
 use Drupal\Tests\UnitTestCase;
 use Drupal\university_site\Translation\TranslationUrlGuard;
+use Drupal\university_site\Translation\TranslationUrlSubscriber;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -16,6 +18,36 @@ use PHPUnit\Framework\Attributes\Group;
  */
 #[Group('university_site')]
 final class TranslationUrlGuardTest extends UnitTestCase {
+
+  /**
+   * Protects each Canvas bulk item when the provider is reused.
+   */
+  public function testProtectsPercentEncodedUrlOnEveryBulkRequest(): void {
+    $guard = $this->createGuard();
+    $subscriber = new TranslationUrlSubscriber($guard);
+    $url = 'https://ui-two.canvas.example/docs?v=%D1%82%D0%B5%D1%81%D1%82&mode=full#chapter';
+
+    foreach ([1, 2] as $request_id) {
+      $input = new ChatInput([new ChatMessage('user', "Canvas text $request_id $url")]);
+      $event = new PreGenerateResponseEvent(
+        requestThreadId: (string) $request_id,
+        providerId: 'gemini',
+        operationType: 'chat',
+        configuration: [],
+        input: $input,
+        modelId: 'models/gemini-3.1-flash-lite',
+        tags: ['ai_translate'],
+      );
+
+      $subscriber->protectUrls($event);
+      $metadata = $input->getRequestMetadataValue(TranslationUrlGuard::METADATA_KEY);
+
+      self::assertIsArray($metadata);
+      self::assertStringNotContainsString($url, $input->getMessages()[0]->getText());
+      self::assertSame([$url], $metadata['urls']);
+      self::assertSame($metadata, $event->getMetadata(TranslationUrlGuard::METADATA_KEY));
+    }
+  }
 
   /**
    * Preserves exact URLs while allowing surrounding text to change.

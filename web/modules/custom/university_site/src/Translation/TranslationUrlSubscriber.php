@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\university_site\Translation;
 
 use Drupal\ai\Event\PostGenerateResponseEvent;
+use Drupal\ai\Event\PreGenerateResponseEvent;
+use Drupal\ai\OperationType\Chat\ChatInput;
 use Drupal\ai\OperationType\Chat\ChatMessage;
 use Drupal\ai\OperationType\Chat\ChatOutput;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -22,7 +24,27 @@ final class TranslationUrlSubscriber implements EventSubscriberInterface {
    * {@inheritdoc}
    */
   public static function getSubscribedEvents(): array {
-    return [PostGenerateResponseEvent::EVENT_NAME => 'restoreUrls'];
+    return [
+      PreGenerateResponseEvent::EVENT_NAME => 'protectUrls',
+      PostGenerateResponseEvent::EVENT_NAME => 'restoreUrls',
+    ];
+  }
+
+  /**
+   * Protects every AI Translate chat request, including reused providers.
+   */
+  public function protectUrls(PreGenerateResponseEvent $event): void {
+    $input = $event->getInput();
+    if (!$input instanceof ChatInput
+      || !in_array('ai_translate', $event->getTags(), TRUE)
+      || $input->getRequestMetadataValue(TranslationUrlGuard::METADATA_KEY) !== NULL) {
+      return;
+    }
+    $this->guard->protect($input);
+    $metadata = $input->getRequestMetadataValue(TranslationUrlGuard::METADATA_KEY);
+    if ($metadata !== NULL) {
+      $event->setMetadata(TranslationUrlGuard::METADATA_KEY, $metadata);
+    }
   }
 
   /**
