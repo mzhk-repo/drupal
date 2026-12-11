@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-11 — Record CKEditor UI acceptance and extend AI translation to news
+
+- **Context:** Dot supplied final staging UI_RESULT; owner confirmed real Word clipboard works and requested AI translation of news alongside pages.
+- **Change:** Record step 2 acceptance in tested scope and extend SPEC, ROADMAP, AI_CONTEXT and PoC scope to optional news translations; retain Ukrainian-only D7 migration.
+- **Verification:** Reviewed final UI report and Git language/role settings. No runtime tests or deployment by ChatGPT.
+- **Risks:** AI integration, publication isolation, access, HTML and news SEO/listing checks pending. Gemini Provider lacks advisory coverage. No original news publication workflow change authorized.
+- **Rollback:** Revert documentation commit; no runtime changes.
+
 ## 2026-12-11 — Add temporary staging administrator
 
 - **Context:** The owner requested a separate local administrator for staging UI acceptance.

@@ -103,6 +103,12 @@ The owner accepts the narrow-screen Gin administrative sticky-header overflow as
 
 Codex owns reproducible build integration, CSS diagnosis/fix, configuration export, automated tests, staging deployment and preparation of synthetic PNG, approved OpenCloud test media and authorized role access. Operator or Dot owns manual browser acceptance; Codex should provide a UI_READY handoff with the tested SHA/image IDs, staging URL, fixture locations and role-access instructions, not duplicate the browser work. Do not transfer the isolated reset-login exception to staging. Keep AI translation disabled for these tests. Task 2.5.3 stays open.
 
+## Final staging UI acceptance (2026-12-11)
+
+Dot's final staging UI_RESULT reports seven passes and one partial; on 2026-12-11 the owner confirmed real Microsoft Word clipboard works. Step 2 accepted in tested scope. Basic HTML structure, PNG alt/caption/resize, Editorial note (3.33px border, 16px padding), Media embed, Full HTML table width and URL persistence, role access and interactive Entra login passed. External OpenCloud access, author save of own draft and format-specific Word evidence were not established. Formal P4.1/P4.2 remains separate.
+
+Build `facc4568b6cf9371d94a2ab5c8c0c14eaf299536`; PHP/cron digest `sha256:2ef23cd292ce5c4108a7e43623468965ca1416b0ee62dd4d4dbf17794a80463f`; Nginx digest `sha256:28655a4b1d563588b3c2fa745f7ef85abf600e62251320039182e58002ed560a`. Dot observed missing PHP OCI revision and differing Nginx revision; improve provenance in P5.1. News creation defaults to published; editorial roles lack status selector. No original publication workflow change authorized. No AI requests. Earlier isolated failures are historical; exact CSS failure cause unestablished. Gin limitation remains accepted.
+
 ## Handoff and boundaries
 
 Research completed in ChatGPT; Codex owns configuration and runtime validation directly on the existing ephemeral staging stack, Drush export and implementation commit; an additional isolated stack requires explicit owner instruction. Browser checks require authorized Dot/owner or the project's permitted fallback. No new dependencies, runtime changes, YAML export changes, or tests executed by this research. Task 2.5.3 remains open. Do not start 2.6 or alter production.

@@ -306,7 +306,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Архітектурні рішення.**
 - Усе — конфігурація в `config/sync` + код у `university_site`; жодних власних таблиць БД (spec §3.2).
-- Мова новин — лише `uk` (spec §0.1); `en` — для нових статичних сторінок і меню (Q1).
+- Мова оригіналів новин — `uk`; архів D7 мігрується лише українською. Рішення власника 2026-12-11: P2.5.3 включає опційний переклад новин `uk` → `en` за явною дією редактора.
 - Self-registration вимкнено (`admin_only`); права `administer *` редакторам не видаються (BR-06, spec §6.1).
 
 **Edge cases.** Власник об'єднав однакові ролі редактора й модератора в `news_editor`; окрема роль автора — `news_author`. Pathauto не повинен використовувати кириличні символи без транслітерації; `field_share_url` без валідатора не може потрапити в production.
@@ -551,11 +551,11 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Документація:** `docs/ROADMAP.md`, `docs/AI_CONTEXT.md`, `docs/SPEC.md`, `docs/poc/canvas-multilingual.md`, активний CHANGELOG.
 
-### [ ] Задача 2.5.3: Автоматичний AI-переклад звичайних Drupal-сторінок (PoC)
+### [ ] Задача 2.5.3: Автоматичний AI-переклад звичайних Drupal-сторінок і новин (PoC)
 
-**Staging update 2026-12-11:** CKEditor/security images from `facc4568b6cf9371d94a2ab5c8c0c14eaf299536` are deployed; four services are healthy, configuration status is clean, and the three synthetic editorial users passed local HTTP login. The temporary staging login exception is active. Operator UI acceptance, interactive Entra confirmation and the separately deferred AI-translation work remain open; do not start P2.6. See the active changelog for exact evidence and rollback.
+**Staging update 2026-12-11:** CKEditor/security images from `facc4568b6cf9371d94a2ab5c8c0c14eaf299536` are deployed; four services are healthy, configuration status is clean, and the three synthetic editorial users passed local HTTP login. The temporary staging login exception is active. Step 2 accepted in tested scope: Dot reported seven passes and one partial; owner confirmed real Word clipboard works. Interactive Entra login passed. AI integration for pages and news remains open; do not start P2.6. See the active changelog for exact evidence and rollback.
 
-**Ціль:** Забезпечити автоматизований переклад звичайних Drupal-сторінок (`Basic page`, bundle `page`), включно із заголовком та HTML-вмістом, із використанням AI-провайдера, обраного в задачі 2.5.2.
+**Ціль:** Забезпечити автоматизований переклад звичайних Drupal-сторінок (`Basic page`, bundle `page`) та новин (`news`), включно із заголовком та HTML-вмістом, із використанням AI-провайдера, обраного в задачі 2.5.2.
 
 **Залежності:** 2.5.1, 2.5.2.
 
@@ -576,10 +576,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 1. Перевірити актуальну стабільну версію `ai_translate`, сумісність із Drupal 11.4, наявним AI-стеком, Security Advisory coverage та транзитивні залежності.
 3. Встановити та налаштувати `ai_translate` безпосередньо на staging з перевикористанням Gemini Provider із задачі 2.5.2; окремий PoC-стек — лише за прямою вказівкою власника.
-4. Налаштувати AI-переклад для типу контенту `page` з української (`uk`) на англійську (`en`).
+4. Налаштувати AI-переклад для `page` та `news` з `uk` на `en` за явною дією; без масового перекладу архіву D7.
 5. Забезпечити переклад заголовка, поля `body` та його текстового резюме, якщо воно використовується.
 6. Налаштувати інструкції AI-перекладу для збереження HTML-структури, таблиць, списків, заголовків, CSS-класів, ID, URL, атрибутів та вбудованих медіаелементів Drupal.
-7. Налаштувати мінімально необхідні права `content_editor` для запуску AI-перекладу, ручного редагування та публікації перекладів без `administer *`.
+7. Налаштувати мінімальні права `content_editor` для page, `news_editor` для новин, `news_author` лише для власних новин; Full HTML тільки administrator. Перевірити bundle та ownership access на сервері, без `administer *`. Не розширювати права публікації без погодження.
 8. Забезпечити збереження згенерованого перекладу в неопублікованому стані до підтвердження редактором.
 9. Перевірити створення нового перекладу та повторну генерацію наявного перекладу без неконтрольованого перезапису ручних змін.
 10. Перевірити коректність перекладу сторінок із різними HTML-структурами:
@@ -600,7 +600,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Критерії прийняття (Acceptance Criteria):**
 
-- AI-переклад звичайних Drupal-сторінок доступний через редакційний інтерфейс.
+- AI-переклад звичайних Drupal-сторінок і новин доступний через редакційний інтерфейс.
+- Для news перекладаються заголовок і body; зберігаються медіа, категорії, автор, дати, український alias та статус оригіналу. Перевірити незалежність статусу перекладу, мовні URL, списки новин, відсутність дублікатів та витоку чернеток. Не змінювати workflow публікації оригіналів без рішення власника.
 - Перевикористовується AI-провайдер із задачі 2.5.2 без окремого API-акаунта або ключа.
 - Заголовок та HTML-вміст сторінки коректно перекладаються з `uk` на `en`.
 - HTML-структура, таблиці, списки, URL, атрибути та вбудовані медіаелементи не пошкоджуються.
