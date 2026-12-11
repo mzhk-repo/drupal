@@ -17,6 +17,20 @@ use PHPUnit\Framework\Attributes\Group;
 final class ProtectedAuthmapTest extends UnitTestCase {
 
   /**
+   * Test accounts cannot acquire external identity mappings.
+   */
+  public function testStagingTestAccountMappingIsRejected(): void {
+    $inner = $this->createMock(AuthmapInterface::class);
+    $inner->expects($this->never())->method('save');
+    $account = $this->createMock(UserInterface::class);
+    $account->method('id')->willReturn('42');
+    $account->method('getAccountName')->willReturn('ui-content-editor');
+    $guard = new ProtectedAuthmap($inner);
+    $this->expectException(\RuntimeException::class);
+    $guard->save($account, 'oidc:university_entra', 'synthetic-subject');
+  }
+
+  /**
    * Existing mappings to the emergency account must fail closed.
    */
   public function testExistingEmergencyMappingIsRejected(): void {

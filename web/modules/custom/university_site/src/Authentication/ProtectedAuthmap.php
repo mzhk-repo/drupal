@@ -27,6 +27,9 @@ final class ProtectedAuthmap implements AuthmapInterface {
     if ((string) $account->id() === '1') {
       throw new \RuntimeException('External mapping for the emergency account is forbidden.');
     }
+    if (in_array($account->getAccountName(), ['ui-content-editor', 'ui-news-editor', 'ui-news-author'], TRUE)) {
+      throw new \RuntimeException('External mapping for staging test accounts is forbidden.');
+    }
     return $this->inner->save($account, $provider, $authname, $data);
   }
 

@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-10 — Begin security remediation and staging login guard (P2.5.3, incomplete)
+
+- **Context:** The owner approved Guzzle 7.17.4, PSR-7 2.13.7 and PHP 8.5 Alpine security remediation.
+- **Change:** Update only the two approved packages in the lock file. Try PHP 8.5 on Alpine 3.24 with package upgrades in both build and runtime stages so Trivy can evaluate its OS packages. Begin a default-disabled staging login guard, including authmap checks; the environment settings and account lifecycle are not wired up.
+- **Verification:** Composer dry-run selected only the two approved lock updates, and a networked audit of the updated lock reported no advisories. Six guard unit tests passed with 27 assertions; PHPCS and PHPStan passed for the changed classes. Clean PHP-dev builds checked the Core patch, extensions and Composer platform requirements. The Alpine 3.24 images use PHP base digest `sha256:51414d5291758fe27f58a64c7e8a078465d32cc7dcef7bda803f5b36019802e0`; Trivy found no HIGH/CRITICAL OS findings in PHP, PHP-dev or Nginx with its 3.24 advisory repository.
+- **Risks:** Trivy 0.76.2 reports an empty Alpine 3.25 advisory repository, so its zero OS findings do not establish coverage. The scanned images are preliminary, not final release artifacts. The staging login implementation is incomplete and must not be enabled or deployed. Account provisioning, complete negative tests and staging deployment remain pending. The host has `SERVER_ENV=dev` while the roadmap contract specifies `development`; owner clarification is pending. Composer generated untracked `.editorconfig` and `.gitattributes`; review them before handling. Prior staging security findings remain unresolved.
+- **Rollback:** Revert the task-scoped lock and guard changes after review; no environment configuration was changed.
+
 ## 2026-12-10 — Integrate CKEditor validator patch on staging (P2.5.3, step 2, partial)
 
 - **Context:** The owner approved the local Core patch and requested staging-first verification, editorial CSS delivery and preparation for manual acceptance.
