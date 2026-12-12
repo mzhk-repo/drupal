@@ -2,6 +2,15 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-12 — Deploy Canvas completeness and source-identical value fix (P2.5.3, UI pending)
+
+- **Context:** The final UI confirmed AI save and publish while retaining two readback defects: Review queue completeness could report 0% despite a complete draft, and published source-identical Title/Meta description/URL values appeared empty after reopen.
+- **Change:** Make `ApiTranslateController::addPercentages()` use a current draft from `TranslationDraftStore` and count non-empty draft/stored values as complete even when identical to source. `targetText()` now distinguishes a missing translation from an existing translation whose value equals source; existing EN entities are therefore compatible without migration or extra keyvalue state.
+- **Verification:** A seven-row synthetic workflow passed: draft 7/7 reports 100% in the Review API, published workspace shows 7/7, source-identical Title/Meta description/URL remain present, a later one-field edit does not lose the other values, a partial draft reports 14%, and `TranslationDraftStore` is empty after publish. Canvas workflow suite passed 30 tests / 666 assertions; URL guard passed 5 tests / 18 assertions; PHPCS, PHPStan, strict Composer validation and locked audit passed. The expanded patch applies cleanly to pristine locked `canvas_translate` 1.0.0-beta1.
+- **Integration:** `patches/drupal/canvas-translate-save-queue.patch` contains the existing save-queue/publish fixes plus this backend-only change; Dockerfile checksum is `e96b5a9e6858c1ef4fb7a56d28d17104f19d26d2398b0b70703663098cfe134a`. The generated JS bundle is unchanged.
+- **Deployment:** Operator-built PHP/cron `ghcr.io/mzhk-repo/drupal-php@sha256:7696fd2e726003b0eabbc23ea9f841e1bbb1a75f3c30e12f3a3466740fb3d981` is deployed alongside unchanged Nginx `sha256:3136709ac1e00940606c578f76a42301e5c05541602e0a24b1ad418bad66c624`. Staging verified workspace `7/7`, queue percent `100`, four healthy services, maintenance off and clean `drush config:status`. Trivy retains only the five known Drupal 9.8 fake-site metadata findings; candidate-tree Gitleaks is clean. Production is unchanged.
+- **UI_READY state:** Page 10 remains a published UK-only test material with a clean EN workspace setup for operator verification of the final 7/7 display.
+
 ## 2026-12-11 — Preserve percent-encoded URLs on every Canvas bulk request (P2.5.3, final UI pending)
 
 - **Context:** The final Canvas UI pass confirmed bulk save, reload, manual edit and publish, but Meta description decoded a percent-encoded URL during AI bulk translation (`%D1%82...` became Cyrillic text).

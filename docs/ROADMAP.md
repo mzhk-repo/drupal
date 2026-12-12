@@ -558,6 +558,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Staging update 2026-12-11:** AI integration is deployed on PHP/cron `sha256:6f58ca93a9abb0c0a6b9c3909a11c1c383dd4b3691e24a27d1cc92f891ea0a05` and Nginx `sha256:b8ecbef6799f53b03e60fa70830784504442751b9722b2eb580b1ccfb0993ff0`; all four services are healthy and `config:status` is clean. Canvas bulk saves are serialized, publish preserves nullable component inputs, and URL protection now runs for every `ai_translate` provider request in a bulk batch. A forced-cache-miss seven-field Canvas page passed bulk AI, 7/7 reload and publish with an exact percent-encoded Meta description URL and unchanged source. Page/news acceptance remains accepted; only one final Canvas UI URL check remains. The unrelated `Complete 0%` display mismatch is a non-blocker. Do not start P2.6.
 
+**Staging update 2026-12-12:** backend completeness/readback fixes are deployed on PHP/cron `sha256:7696fd2e726003b0eabbc23ea9f841e1bbb1a75f3c30e12f3a3466740fb3d981`; Nginx remains unchanged. The Canvas workspace reports 7/7 and Review queue percent 100, with clean config and healthy services. Only final operator UI confirmation remains before closing P2.5.3.
+
 **Ціль:** Забезпечити автоматизований переклад звичайних Drupal-сторінок (`Basic page`, bundle `page`) та новин (`news`), включно із заголовком та HTML-вмістом, із використанням AI-провайдера, обраного в задачі 2.5.2.
 
 **Залежності:** 2.5.1, 2.5.2.
