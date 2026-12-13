@@ -174,3 +174,7 @@ A minimal upstream patch would add hooks or request context for a session-bound 
 | `oauth_login_oauth2` 3.1.1 | Different email-centric flow and possible paid features. | Fails R2 and verified `sub` contract; unsuitable without replacing major parts of the client. Not recommended. |
 
 **Proposed next step for approval:** implement and test the first option as a bounded development PoC with synthetic identities and tokens, without deploying it to staging until its security review passes. Confirm the route guard and uid-1 authmap strategy before implementation, apply the approved role policy, and require negative tests for token signature/alg/issuer/audience/azp/expiry/tenant/nonce, replay and PKCE, UserInfo overwrite, identity collision, existing uid-1 mappings, reset bypass and `drush uli`. Reassess if the plugin requires copying a full token-processing client or adding custom cryptography; prefer an upstream-supported fix in that case. Task 1.8 and Phase 1 Quality Gate remain open.
+
+## Follow-up for P4.1 (2026-12-13)
+
+During the 2026-12-11 P2.5.3 UI test, a browser with a previous Entra session returned a generic error on login/content routes; PHP logged `TypeError: Drupal\oidc\JsonWebTokens::getRefreshToken(): ... null returned` (`JsonWebTokens.php:173`). Clean browser local login worked. Root cause not established; investigate missing refresh token/session lifecycle in P4.1 with temporary staging local login disabled, preserving single-tenant policy and no `offline_access` unless separately approved.

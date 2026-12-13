@@ -554,11 +554,11 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Документація:** `docs/ROADMAP.md`, `docs/AI_CONTEXT.md`, `docs/SPEC.md`, `docs/poc/canvas-multilingual.md`, активний CHANGELOG.
 
-### [ ] Задача 2.5.3: Автоматичний AI-переклад звичайних Drupal-сторінок і новин (PoC)
+### [x] Задача 2.5.3: Автоматичний AI-переклад звичайних Drupal-сторінок і новин (PoC)
 
 **Staging update 2026-12-11:** AI integration is deployed on PHP/cron `sha256:6f58ca93a9abb0c0a6b9c3909a11c1c383dd4b3691e24a27d1cc92f891ea0a05` and Nginx `sha256:b8ecbef6799f53b03e60fa70830784504442751b9722b2eb580b1ccfb0993ff0`; all four services are healthy and `config:status` is clean. Canvas bulk saves are serialized, publish preserves nullable component inputs, and URL protection now runs for every `ai_translate` provider request in a bulk batch. A forced-cache-miss seven-field Canvas page passed bulk AI, 7/7 reload and publish with an exact percent-encoded Meta description URL and unchanged source. Page/news acceptance remains accepted; only one final Canvas UI URL check remains. The unrelated `Complete 0%` display mismatch is a non-blocker. Do not start P2.6.
 
-**Staging update 2026-12-12:** backend completeness/readback fixes are deployed on PHP/cron `sha256:7696fd2e726003b0eabbc23ea9f841e1bbb1a75f3c30e12f3a3466740fb3d981`; Nginx remains unchanged. The Canvas workspace reports 7/7 and Review queue percent 100, with clean config and healthy services. Only final operator UI confirmation remains before closing P2.5.3.
+**Staging update 2026-12-12:** backend completeness/readback fixes are deployed on PHP/cron `sha256:7696fd2e726003b0eabbc23ea9f841e1bbb1a75f3c30e12f3a3466740fb3d981`; Nginx remains unchanged. The Canvas workspace reports 7/7 and Review queue percent 100, with clean config and healthy services. Final operator UI confirmation passed on 2026-12-13; owner accepted and closed P2.5.3.
 
 **Ціль:** Забезпечити автоматизований переклад звичайних Drupal-сторінок (`Basic page`, bundle `page`) та новин (`news`), включно із заголовком та HTML-вмістом, із використанням AI-провайдера, обраного в задачі 2.5.2.
 
@@ -653,6 +653,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 Якщо `ai_translate` не забезпечує безпечний переклад HTML, збереження медіаелементів, контроль публікації або сумісність із наявним AI-стеком, задокументувати обмеження та погодити подальше рішення з власником. Не додавати альтернативні модулі або кастомні механізми без погодження.
 
 Додати приймання задачі 2.5.3 до Quality Gate Фази 2 та актуалізувати мапінг AC-14 у додатку A.
+
+**Приймання 2026-12-13:** власник остаточно прийняв P2.5.3 та підтвердив відсутність витрат Gemini. Canvas UI_RESULT 8/8 на `2736bf6`; обидва дефекти completeness/readback усунено. Часткова чернетка 1/7 = 14% покрита Kernel-тестом, не окремим UI-тестом. Basic/Full HTML і news прийнято в перевіреному обсязі. Деталі та залишкові обмеження — `docs/poc/page-ai-translation.md`, `docs/poc/canvas-multilingual.md` і активний CHANGELOG. Production не погоджено. Quality Gate фази 2 залишається відкритим до P2.6.
 
 ### [ ] Задача 2.6: `scripts/smoke.sh` — режим `config` (чистота конфігурації)
 
@@ -992,6 +994,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 **Edge cases.** Користувач >200 груп (немає клейму `groups`) → ручна роль; email збігається з `uid=1` або з існуючим локальним акаунтом → заборонено авто-прив'язку; видалення користувача з адмін-групи відкликає роль при наступному вході; порожнє значення секрету / плейсхолдер `REPLACE_WITH_*` → відмова; plaintext env із правами ширшими за `owner-only` → відмова; `DEPLOY_ENVIRONMENT` ≠ `-environment` або нормалізованому `SERVER_ENV`.
 
 ### [ ] Задача 4.1: Інтеграція OIDC-модуля з Entra ID
+
+- **Відомий дефект із P2.5.3 (2026-12-11):** попередня Entra-сесія спричинила загальну помилку Drupal; `JsonWebTokens::getRefreshToken()` повернув `null` (TypeError, рядок 173). У чистому браузері локальний вхід працював. Дослідити lifecycle сесії без refresh token, перевірити повторний вхід/вихід і застарілу сесію; не додавати `offline_access` без погодження. На час P4.1/P4.2 вимкнути тимчасовий локальний вхід. Деталі в `docs/poc/oidc.md`.
 
 - **Ціль:** Співробітник входить через single-tenant Entra ID, а локальний вхід лишається лише для `uid=1`, самореєстрація вимкнена.
 - **Залежності:** 1.8, 2.1
