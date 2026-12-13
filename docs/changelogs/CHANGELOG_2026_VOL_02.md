@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-13 — Approve mandatory Webform dependency (P2.5.4 Q11)
+
+- **Decision:** Webform 6.3.2 погоджено рішенням Q11 від 2026-12-13 виключно як обов'язкову технічну залежність Canvas Palette 1.0.6. Не створювати та не публікувати форми, не налаштовувати SMTP/email handlers, не надавати редакторам прав керування Webform, не активувати необов'язкові Webform submodules; приховати Webform і Webform Popup у бібліотеці Canvas підтримуваним способом, перевірити маршрути та права анонімних користувачів, включити Webform до регулярного security-аудиту. Якщо підтримуваного способу приховування немає або потрібні додаткові залежності/права, зупинитися для рішення власника. Це погодження не є дозволом почати етап B.
+- **Evidence:** Agent-reported Composer 2.11.4 / PHP 8.5.13 dry-run on temporary copies from planning SHA a6f2008, with --no-plugins --no-scripts, exit 0: 14 additions, 0 updates/removals; input checksums unchanged. Selected drupal/mercury 1.0.6, drupal/canvas_palette 1.0.6, drupal/cva 1.0.2, drupal/webform 6.3.2; levmyshkin/accordion 3.4.1, coloris 1.0.0, count-up.js 2.8.0, glightbox 3.3.1, jquery-mb-ytplayer 3.3.10, parallaxjs v1.5.1, splide 4.1.3, sticky-js 1.3.0, tiny-slider 2.9.5, vidbg 2.1.0. Palette Composer and Drupal manifests require Webform. Audit skipped; metadata freshness, plugin-enabled resolution, CVA advisory coverage, JS package provenance/licenses/advisories and Node compatibility across Mercury lock remain unverified. No independent dry-run/log inspection by ChatGPT.
+- **Next:** Finish Stage A and obtain explicit implementation approval. P2.5.3 remains closed; P2.6 blocked by P2.5.4.
+- **Verification:** Documentation only; no packages installed, no configuration or staging changes.
+
 ## 2026-12-13 — Plan P2.5.4 Canvas component library and theme foundation
 
 - **Context:** Owner approved Mercury StarterKit, Palette, independent university theme, local editorial styling, reproducible frontend builds and five representative UI components before P2.6.
