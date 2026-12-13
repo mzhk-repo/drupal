@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-13 — Plan P2.5.4 Canvas component library and theme foundation
+
+- **Context:** Owner approved Mercury StarterKit, Palette, independent university theme, local editorial styling, reproducible frontend builds and five representative UI components before P2.6.
+- **Change:** Document planned P2.5.4 in SPEC, ROADMAP and AI_CONTEXT; add Phase 2 gate and traceability. Preserve P2.5.3 acceptance.
+- **Research:** Current Git lock has Drupal 11.4.14, Canvas 1.13.0 and Canvas Translate 1.0.0-beta1; Dockerfile applies checksum-pinned Canvas patches. Mercury and Palette 1.0.6 are release candidates, not verified Composer resolutions. Mercury recommends StarterKit rather than subtheme; Palette Webform dependency needs exact release verification and separate approval if mandatory. Sources: https://www.drupal.org/project/mercury and https://www.drupal.org/project/canvas_palette.
+- **Verification:** Documentation-only planning; no Composer install, build, deployment or UI checks performed. New package versions and dependency changes require owner approval after read-only review.
+- **Rollback:** Revert planning documentation if scope changes; no runtime changes.
+
 ## 2026-12-13 — Accept and close P2.5.3
 
 - **Context:** Owner explicitly accepted P2.5.3 and confirmed zero Gemini costs after final Canvas UI_RESULT 8/8.

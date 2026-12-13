@@ -656,10 +656,43 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Приймання 2026-12-13:** власник остаточно прийняв P2.5.3 та підтвердив відсутність витрат Gemini. Canvas UI_RESULT 8/8 на `2736bf6`; обидва дефекти completeness/readback усунено. Часткова чернетка 1/7 = 14% покрита Kernel-тестом, не окремим UI-тестом. Basic/Full HTML і news прийнято в перевіреному обсязі. Деталі та залишкові обмеження — `docs/poc/page-ai-translation.md`, `docs/poc/canvas-multilingual.md` і активний CHANGELOG. Production не погоджено. Quality Gate фази 2 залишається відкритим до P2.6.
 
+### [ ] Задача 2.5.4: Canvas Component Library & Theme Foundation
+
+**Ціль:** редактори отримують широкий набір готових Canvas SDC і відтворювану основу власної теми, без фінального дизайну порталу.
+
+**Залежності:** 2.5.3 (закрито). P2.6 починати після приймання P2.5.4.
+
+**Рішення власника 2026-12-13:** Q1–Q10 погоджено: Mercury StarterKit → `university_theme`, Gin для admin, Palette для додаткових SDC, локальна свобода оформлення редактора при обмеженні глобального дизайну, окремий frontend build stage, Webform поза скоупом без додаткового погодження, репрезентативне UI-приймання п'яти компонентів.
+
+**Кроки реалізації:**
+
+1. Read-only dependency review: фактичний branch/SHA, `composer.lock`, офіційні метадані релізів [Mercury](https://www.drupal.org/project/mercury) і [Canvas Palette](https://www.drupal.org/project/canvas_palette), точні Composer constraints, `.info.yml` dependencies, npm package/lock, build scripts, licenses та SA coverage; dry-run без зміни tracked files. Кандидати 1.0.6 обох пакетів потребують підтвердження: індексовані сторінки мають різні дати. Документація Palette вказує Webform для форм; стороння інструкція встановлення вказує його як залежність усього модуля. Перевірити точний реліз. Повернути повний перелік add/update/remove, сумісність Drupal 11.4.14 / PHP 8.5 / Canvas 1.13.0 / Canvas Translate beta1, вплив на патчі та rollback. Зупинитися для погодження власника; не встановлювати пакети до цього.
+2. Після погодження згенерувати `university_theme` із Mercury StarterKit, задокументувати походження, ліцензію та команду генерації. Не створювати subtheme; видалити тимчасовий Mercury із Composer лише після підтвердження незалежності та збереження необхідних залежностей. Gin лишити admin theme. Інвентаризувати наявні Canvas entities, component IDs/versions, blocks, regions, settings; не видаляти використовувані компоненти. Підготувати безпечне перемикання frontend-теми через Drupal.
+3. Додати ізольований Docker frontend build stage з фіксованим Node.js, `npm ci` та затвердженим build script. Готові CSS/JS і потрібні статичні ресурси копіювати з єдиного джерела до PHP/cron та Nginx, не переносити Node/npm/node_modules або секрети в runtime. Перевірити Docker context, build cache та read-only runtime; не змінювати vendor.
+4. Підключити погоджений Palette, сформувати інвентар дозволених SDC і дублікатів; приховати зайві варіанти лише підтримуваним механізмом, не ламати існуючі component dependencies. Перевірити JS/CSS, URL та Media policy, локальні ресурси, Views access (без витоку unpublished/restricted data) і права редакторів без `administer *`. Не розширювати глобальні права та не додавати довільний код/форми. Експорт конфігурації тільки Drush.
+5. Перевірити збірку та регресії P2.5.3: Canvas save queue, nullable inputs, URL guard, completeness/readback, Basic/Full HTML, news, ручний переклад при недоступності AI. Перевірити існуючі сторінки/новини, меню, мовний перемикач, ресурси CSS/JS, безпечний rollback (пара образів + config/DB). Тривалі build/push/deploy/scans виконує оператор за командами агента, якщо прямо не дозволено інше.
+6. Staging-first: після погодження підготувати одну синтетичну UK/EN демонстраційну Canvas-сторінку, без зміни наявного контенту. Оператор перевіряє Section/Container (вкладеність/фон/відступи), Columns (desktop/mobile), Hero (текст/Media/button/exact URL), Rich Text (HTML/Media/manual + AI), Accordion (JS/keyboard та вкладений текст). Перевірити reload, explicit EN publish, незмінність UK, локальні стилі/нетекстові props, права редактора і анонімний frontend. Для решти — лише реєстрація/доступність, не повне UI-приймання.
+7. Задокументувати фактичні результати, версії та обмеження, оновити SPEC, AI_CONTEXT, ROADMAP, активний CHANGELOG і документацію теми. Закрити задачу тільки після власницького приймання.
+
+**Критерії прийняття (Acceptance Criteria):**
+
+- Погоджений dependency diff без непогоджених змін; `university_theme` незалежна від Mercury, Gin admin theme; Palette та корисні SDC доступні, непотрібні дублікати не заважають редактору, існуючі компоненти збережені.
+- Редактор компонує сторінки та локально оформлює їх без адміністративних прав; глобальний дизайн і код недоступні для неавторизованих змін.
+- Чиста відтворювана frontend-збірка; PHP/cron та Nginx мають однакові готові ресурси; немає Node/npm у runtime, непогоджених CDN та нових непогоджених security exceptions.
+- Наявні Canvas-сторінки, news і звичайні сторінки працюють; P2.5.3 regressions пройдені. Ручний та AI-переклад зберігають HTML, URL, Media, нетекстові props, UK та publication isolation.
+- П'ять погоджених компонентів пройшли репрезентативне UI-приймання на staging; решта перевірені на доступність/реєстрацію. Desktop/mobile і базова keyboard accessibility перевірені в межах вибірки, не замінюють AC-15 у P6.6.
+- Чистий `drush config:status`, глобальний DoD, документація, відтворюваний rollback, явне приймання власника; production не погоджено.
+
+**Validation:** `composer validate --strict`, `composer audit --locked`, SA/ліцензії нових залежностей та npm audit (класифікувати результати), чистий `npm ci` + build, PHPCS/PHPStan/PHPUnit за застосовністю, існуючі Canvas/URL regression suites, Hadolint/Yamllint/Gitleaks/Trivy, порівняння хешів ресурсів у парі образів, відсутність Node/npm у runtime, HTTP/status/assets smoke та clean config, ручний UI-чекліст. Не спрямовувати руйнівні тести на активну БД.
+
+**Файли / Директорії:** `composer.json`, `composer.lock`, `web/themes/custom/university_theme/`, `Dockerfile`, `.dockerignore`, `config/sync/` (Drush), документація теми, `docs/SPEC.md`, `docs/ROADMAP.md`, `docs/AI_CONTEXT.md`, активний CHANGELOG.
+
+**Поза скоупом:** фінальний дизайн/брендинг, повний CMS Starter/Blank, Webform/SMTP, масове оновлення залежностей, переписування Canvas/AI, міграція існуючих компонентів без окремого рішення, повне ручне тестування кожного SDC, production.
+
 ### [ ] Задача 2.6: `scripts/smoke.sh` — режим `config` (чистота конфігурації)
 
 - **Ціль:** Заводиться єдиний скрипт перевірок `scripts/smoke.sh` з диспетчером режимів; перший режим `config` перевіряє, що `config/sync` збігається з активною конфігурацією й не містить секретів.
-- **Залежності:** 2.2
+- **Залежності:** 2.2, 2.5.4
 - **Кроки реалізації:**
     1. Створити `scripts/smoke.sh` (**Категорія 1а**: без доступу до значень секретів, без SOPS) із підкомандами; далі режими додаються: `seo` (3.1), `security` (4.4), `maintenance` і `public` (5.8), `old-site` (6.7). Невідомий режим → `exit 2` з довідкою.
     2. Режим `config`: `drush config:status` має бути порожнім; `grep`-перевірка заборонених ключів (`client_secret`, `password`, `hash_salt`) у `config/sync`; ненульовий код при розбіжностях.
@@ -685,6 +718,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 3. Є два звіти PoC (`docs/poc/oidc.md`, `docs/poc/canvas-multilingual.md`) із явними рішеннями.
 4. Ручне приймання задачі 2.5.1 завершене, результати задокументовані, остаточний редакційний варіант затверджений власником.
 5. Ручне приймання задачі 2.5.3 завершене, результати задокументовані, остаточний варіант затверджений власником.
+6. P2.5.4 прийнято в погодженому обсязі, frontend-збірка відтворюється, регресії P2.5.3 пройдені; P2.6 завершено.
 
 ---
 
@@ -1713,8 +1747,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 | AC-11 | Негативні security-тести, XSS, `composer audit`, Trivy, Gitleaks | 4.4, 4.5, 5.1, 5.8 | до cut-over | не перевірено |
 | AC-12 | `cron` під `www-data`, `/tmp/cron_ok`, `dblog` ліміт | 4.3, 6.2 | до cut-over | не перевірено |
 | AC-13 | Навантажувальний тест без OOM/5xx, RSS PHP-FPM | 6.5 | до cut-over | не перевірено |
-| AC-14 | `uk`/`en`, `canonical`, `hreflang`, `sitemap.xml`, `DC.*`, JSON-LD; консервація `old.site.edu.ua` | 2.5.1, 2.5.3, 3.1, 6.6, 6.7, 6.10 | після cut-over | не перевірено |
-| AC-15 | Адаптивність і WCAG 2.1 AA (Lighthouse/axe), редакційний чекліст | 6.6 | до cut-over | не перевірено |
+| AC-14 | `uk`/`en`, `canonical`, `hreflang`, `sitemap.xml`, `DC.*`, JSON-LD; консервація `old.site.edu.ua` | 2.5.1, 2.5.3, 2.5.4, 3.1, 6.6, 6.7, 6.10 | після cut-over | не перевірено |
+| AC-15 | Адаптивність і WCAG 2.1 AA (Lighthouse/axe), редакційний чекліст | 2.5.4, 6.6 | до cut-over | не перевірено |
 
 ## Додаток B. Що варто закрити на першому `/grill-with-docs`
 
