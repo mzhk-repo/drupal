@@ -2,6 +2,12 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-15 — Accept P2.5.4 Stage A and authorize Stage B
+
+- **Decision:** Owner authorized Stage B, initial +14/0/0: Mercury 1.0.6, Palette 1.0.6, CVA 1.0.2, Webform 6.3.2 (Q11), ten JS libraries; Node 26.15.0 LTS candidate.
+- **Evidence:** [Dependency register](../poc/canvas-component-library.md) contains exact refs, upstream mapping, vidbg hashes and evidence limits. Actual audit, plugin loading, frontend build, Canvas disable persistence and P2.5.3 regressions pending.
+- **Change:** SPEC, ROADMAP, AI_CONTEXT and evidence updated; documentation only, no install/runtime changes. P2.5.4 remains open, P2.6 waits, production not authorized.
+
 ## 2026-12-13 — Approve mandatory Webform dependency (P2.5.4 Q11)
 
 - **Decision:** Webform 6.3.2 погоджено рішенням Q11 від 2026-12-13 виключно як обов'язкову технічну залежність Canvas Palette 1.0.6. Не створювати та не публікувати форми, не налаштовувати SMTP/email handlers, не надавати редакторам прав керування Webform, не активувати необов'язкові Webform submodules; приховати Webform і Webform Popup у бібліотеці Canvas підтримуваним способом, перевірити маршрути та права анонімних користувачів, включити Webform до регулярного security-аудиту. Якщо підтримуваного способу приховування немає або потрібні додаткові залежності/права, зупинитися для рішення власника. Це погодження не є дозволом почати етап B.
