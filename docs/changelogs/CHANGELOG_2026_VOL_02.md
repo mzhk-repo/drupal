@@ -2,6 +2,29 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-15 — Deploy staging images; pause before Webform enablement (P2.5.4 B3)
+
+- **Deployment:** Operator deployed PHP/cron `sha256:e1ace690d3b2ac5874e9de7c58a18dc0a2fbd168c8fbf3e64586d311595afd1d` and Nginx `sha256:eb641627594f57cc4d8dc0f6e95f9f19a376191a4d146da4074b78e35706c70b`. Operator observed maintenance HTTP 503 and public HTTP 200. Independent read-only checks confirmed all four services healthy, maintenance off and clean config status. Owner waived backup and rollback for this staging task.
+- **Blocker:** Webform 6.3.2 includes default `webform.webform.contact` configuration with `status: open`, anonymous/authenticated create access and two enabled email handlers. Normal module enablement would create this form, conflicting with Q11's prohibition on creating or publishing forms and configuring email handlers. Webform and Palette remain disabled, the Contact config does not exist, and Olivero remains default.
+- **Next:** Obtain an owner decision or prove a supported installation path that avoids creating the form, before enabling Webform/Palette. Finish Q11, theme, config export and Stage B acceptance without changing production.
+
+## 2026-12-15 — Publish P2.5.4 staging candidate images
+
+- **Evidence:** Operator pushed the checked PHP image as `ghcr.io/mzhk-repo/drupal-php@sha256:e1ace690d3b2ac5874e9de7c58a18dc0a2fbd168c8fbf3e64586d311595afd1d` and Nginx image as `ghcr.io/mzhk-repo/drupal-nginx@sha256:eb641627594f57cc4d8dc0f6e95f9f19a376191a4d146da4074b78e35706c70b`. Local tag inspection confirmed those registry digests correspond to the scanned image IDs.
+- **Decision:** Owner waived backup and rollback for this staging task. Staging data and configuration are not to be deleted.
+- **State:** Staging still runs the earlier image pair, four services are 1/1, maintenance is off and configuration status is clean. Operator deployment and P2.5.4 configuration remain pending.
+
+## 2026-12-15 — Scan committed runtime images (P2.5.4 B4 partial)
+
+- **Verification:** Operator Trivy reports identify PHP `sha256:a1dac3195573a903b6f1c1dd4743cf557066acfdce021bd3f4c220f722c712e2` and Nginx `sha256:323372500805f32b8cf50accebf3ed7d3194baac9ca9472aefdad44e2710b2f7`. Each report contains five HIGH/CRITICAL findings solely in the known fake-site Drupal 9.8.0 fixture metadata; no other findings were listed. Composer locked audit found no advisories. PHPCS and PHPStan passed on PHP-dev `sha256:3572f7effb79c8fdc041c240cc21471474b063dc19bd1b78ef1e6f61e11c6883`.
+- **Next:** Push the checked image pair and prepare staging deployment and Q11 controls using the existing runbook; record immutable registry digests. No push or deployment has yet occurred.
+
+## 2026-12-15 — Rebuild committed runtime images (P2.5.4 B2 partial)
+
+- **Evidence:** Operator Trivy reports for the prior image pair each listed only five HIGH/CRITICAL findings in the known Drupal 9.8.0 fake-site fixture metadata. Those scans predated the Git attributes change.
+- **Change and verification:** Built PHP `sha256:a1dac3195573a903b6f1c1dd4743cf557066acfdce021bd3f4c220f722c712e2` and Nginx `sha256:323372500805f32b8cf50accebf3ed7d3194baac9ca9472aefdad44e2710b2f7` from clean commit `ca1e459d0ab0931d15a602f09e1959337b58c1d5`. Their CSS/JS hashes match prior builds and neither has Node/npm or node_modules under the application tree.
+- **Next:** Scan the new image IDs before staging; prepare the existing stack's backup, release and Q11 configuration workflow. No image push or staging changes occurred.
+
 ## 2026-12-15 — Preserve binary Git diffs in generated theme
 
 - **Change:** Override the repository's forced text diff for generated JPG, PNG and WOFF2 assets in the theme's Git attributes. Binary contents remain unchanged.
