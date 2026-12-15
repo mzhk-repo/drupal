@@ -1,0 +1,15 @@
+name: 'University Theme'
+type: theme
+'base theme': false
+libraries:
+  - university_theme/global
+logo: logo-dark.svg
+description: 'University portal theme'
+core_version_requirement: ^11
+generator: 'mercury:1.0.6'
+regions:
+  content: Content
+  header: Header
+  footer: Footer
+dependencies:
+  - 'canvas:canvas'

@@ -2,6 +2,74 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-15 — Preserve binary Git diffs in generated theme
+
+- **Change:** Override the repository's forced text diff for generated JPG, PNG and WOFF2 assets in the theme's Git attributes. Binary contents remain unchanged.
+- **Verification:** Staged `git diff --check` passes. Existing local images predate this attributes-only change and must be rebuilt and scanned from the committed tree before staging deployment.
+
+## 2026-12-15 — Verify Canvas AI and extension regressions (P2.5.4 B4 partial)
+
+- **Verification:** On current PHP-dev image `sha256:3572f7effb79c8fdc041c240cc21471474b063dc19bd1b78ef1e6f61e11c6883`, operator ran Canvas AI controller suite (8 tests/131 assertions) and AI translator suite (3 tests/15 assertions). A temporary copy of the Canvas Translate extension passed 40 Vitest tests across four files. npm warned about two esbuild install scripts; no staging data or secrets were used.
+- **Next:** Scan the current PHP/Nginx images, then prepare staging release with verified backup and rollback, Q11 controls and Drush configuration export. Existing project kernel and Canvas workflow results used the previous PHP-dev image; intervening theme YAML changes preserve parsed values.
+
+## 2026-12-15 — Validate kernel workflows and normalize generated YAML (P2.5.4 B4 partial)
+
+- **Verification:** Operator ran project kernel suite, 10 tests/200 assertions, and CanvasTranslateWorkflowTest, 30 tests/666 assertions, successfully on PHP-dev `sha256:c441f10cf9f02961a2f794447c5a7ac5c93433b07c8a02b5b754eac0042a8f4c`. Unit suite evidence remains 56 tests/252 assertions, one deprecation.
+- **Change:** Fix Yamllint errors in ten generated theme YAML files. Parsed values match the generated originals. Yamllint on the theme, Hadolint and `git diff --check` pass. Rebuild local PHP, Nginx and PHP-dev; current image IDs are respectively `sha256:6879733937f34da5c191d8f520ff896305d0421c4ae09f3fece0bbe842e67e68`, `sha256:7c8820d88c37bef55c079157b6c38a97496bc914dae4cb46c05e2b3931f00402`, and `sha256:3572f7effb79c8fdc041c240cc21471474b063dc19bd1b78ef1e6f61e11c6883`. PHP/Nginx asset hashes remain identical to the earlier frontend build and neither contains Node/npm or application node_modules.
+- **Limits:** PHPUnit and Trivy evidence above was obtained on previous image IDs. Rescan the rebuilt images and finish remaining AI/extension regression tests before staging deployment. No staging changes.
+
+## 2026-12-15 — Correct synthetic Entra test fixture (P2.5.4 B4 partial)
+
+- **Finding:** The second test command used a synthetic Entra secret that differed from the literal expected by `testOldCallbackDoesNotConsumeNewTransaction`. This caused the one remaining failure; it was a test-setup error, not evidence of a runtime defect.
+- **Verification:** With `/run/secrets/entra_client_secret` set to the test's expected synthetic value, that focused test passed (1 test, 11 assertions) and the complete unit suite passed (56 tests, 252 assertions, one deprecation). No real secrets were used.
+- **Next:** The preceding command stopped before kernel and Canvas workflow suites. Run these with the corrected synthetic fixture and an isolated SQLite test database; staging remains unchanged.
+
+## 2026-12-15 — Review image scans and PHPUnit test setup (P2.5.4 B4 partial)
+
+- **Evidence:** Operator Trivy HIGH/CRITICAL scans completed; both runtime images list five findings, all from `web/core/modules/package_manager/tests/fixtures/fake_site/vendor/composer/installed.json` with Drupal 9.8.0 fixture metadata. No other findings were listed in these reports. These retained fixture findings remain scheduled for P4.4; scan exit 0 alone is not a clean result.
+- **PHPUnit:** Unit suite reported 56 tests, 210 assertions and 24 failures, all in EntraRealmTest. The supplied command omitted synthetic `/run/secrets/entra_client_secret`; failures included `Client secret is unavailable`. One focused test passed with that synthetic file (1 test, 2 assertions). The full unit suite and subsequent kernel and Canvas workflow suites have not yet been rerun; the prior shell stopped after the unit failure.
+- **Next:** Repeat the suites with the synthetic Entra secret and separate network-disabled PHPUnit SQLite database; classify any remaining failures. No staging state changed.
+
+## 2026-12-15 — Build local runtime images (P2.5.4 B2 partial)
+
+- **Change:** Build local PHP, Nginx and PHP-dev images from the in-progress working tree. No push or deployment.
+- **Verification:** PHP `sha256:bac93b73b3a6a1961c94ff1cb11da3659bdc99079bd81decd836561ae27b8e48` and Nginx `sha256:e9a27af7b6ff9dd858c54866a5f30bcb276b6a259db5b7696240e92424dc9803` contain matching frontend CSS/JS hashes `c436251d1c1d17babbf4141b5130b43ab52456f1e63d8c2a2bd83ebb2db03353` and `89de96b769505620355e5ffad36a269703cd728b14235d21b2af55612436dd00`. Neither has Node/npm executable or node_modules under `/var/www/html`. PHP contains the approved packages and versions; build-time checksum-pinned patches applied successfully. PHP-dev image is `sha256:c441f10cf9f02961a2f794447c5a7ac5c93433b07c8a02b5b754eac0042a8f4c`.
+- **Baseline:** Read-only staging checks: four services 1/1, clean config status, default Olivero, admin Gin, five Canvas pages, and `sdc.olivero.teaser` enabled. Palette Webform components are not yet installed. Staging was not changed.
+- **Limits:** Image scans and tests, actual Drupal enablement, image push/deploy, frontend theme switch, Q11 and P2.5.3 regressions are pending. npm's install-script and deprecation warnings remain as recorded below.
+
+## 2026-12-15 — Rebuild frontend after npm lock remediation (P2.5.4 B2 partial)
+
+- **Verification:** Operator clean-built frontend image `sha256:e78451db481b4aef39d38915517f483c9f33ec5777966bba49b3cf8bb9582a09`; Node 26.15.0, npm 11.21.3, full npm audit zero advisories. Independently inspected the audit and image: esbuild 0.28.2 ran, Tailwind's Linux x64 native binary exists, and CSS/JS hashes match the prior build (`c436251d1c1d17babbf4141b5130b43ab52456f1e63d8c2a2bd83ebb2db03353` and `89de96b769505620355e5ffad36a269703cd728b14235d21b2af55612436dd00`).
+- **Limits:** npm warned that `@parcel/watcher` and esbuild install scripts are not covered by `allowScripts`; Node emitted a `module.register()` deprecation. Runtime image parity, staging deployment, Drupal configuration and Stage B acceptance remain pending.
+
+## 2026-12-15 — Update frontend lock after audit (P2.5.4 B2 partial)
+
+- **Context:** The owner approved the npm lock-only remediation and six optional WASM entries after the findings below.
+- **Change:** Update esbuild 0.28.0 to 0.28.2 and its 26 platform packages, lodash 4.17.21 to 4.18.1, picomatch 2.3.1 to 2.3.2 and source-map-js 1.2.1 to 1.3.0; add six nested optional WASM-related lock entries. Package manifest is unchanged.
+- **Verification:** Resolution in a disposable container completed with zero reported npm advisories; the lock diff matched the approved trial. A checksum-verified Palette 1.0.6 archive has 39 component definitions, including `webform` and `webform_popup`; the exported configuration contains an enabled `sdc.olivero.teaser` depending on Olivero. These observations do not establish live component usage or disabled-state behavior.
+- **Next:** Operator clean frontend rebuild and npm audit are pending; compare new asset hashes and repeat subsequent image and staging checks. No Drupal configuration or staging change was made.
+
+## 2026-12-15 — Verify frontend build and classify npm audit (P2.5.4 B2 partial)
+
+- **Evidence:** Operator built frontend target successfully, image `sha256:3565f4f1f7e23774d4868b27663888f3664e04c085ebfd6920a425393b8e3705`, Node 26.15.0 and npm 11.21.3. Built `main.min.css` SHA-256 `c436251d1c1d17babbf4141b5130b43ab52456f1e63d8c2a2bd83ebb2db03353`; `motion.js` SHA-256 `89de96b769505620355e5ffad36a269703cd728b14235d21b2af55612436dd00`.
+- **Audit:** Full npm audit exit 1: low esbuild 0.28.0 and high lodash 4.17.21, picomatch 2.3.1 and source-map-js 1.2.1. `npm ls` identifies all as dev dependencies. A lock-only remediation in a disposable container selected esbuild 0.28.2 (including 26 platform packages), lodash 4.18.1, picomatch 2.3.2 and source-map-js 1.3.0, adding six optional WASM-related lock entries; the command reported exit 0. No repository lock was changed by that trial.
+- **Next:** Obtain owner decision on npm dependency updates and optional lock additions, then repeat the frontend build and audit if approved. PHP/cron and Nginx build, asset parity, Drupal configuration and staging validation remain pending.
+
+## 2026-12-15 — Begin P2.5.4 theme and frontend build (B1/B2 partial)
+
+- **Context:** The owner approved the additional `composer/installers` update to 2.4.0 following the HIGH advisory recorded below.
+- **Change:** Record 14 approved package additions and the single installer update in Composer files. Generate `university_theme` from the checksum-verified Mercury 1.0.6 distribution; omit upstream agent instructions and remove its CVA-uninstall post-update pending dependency verification. Add an amd64 digest-pinned Node 26.15.0 frontend stage and copy its built assets into the common Composer stage for PHP/cron and Nginx. Exclude theme node_modules and environment files from build context.
+- **Verification:** Composer resolution reported no advisories; strict validation passed. The 14 additions and ten JS source/dist references match the register, with no other locked package changes. Drupal's theme generator completed in a temporary container; the generated info file declares no base theme. The frontend stage, package installation, plugin loading, Drupal configuration and staging have not been verified.
+- **Risks:** Mercury and CVA remain in the lock; generated theme dependencies, build, asset parity, Q11 controls and P2.5.3 regressions remain pending. The pinned Node image digest is amd64-specific. Stage B is incomplete.
+- **Rollback:** Revert task-scoped Composer, theme, Docker and documentation changes after review; no staging state changed.
+
+## 2026-12-15 — Pause P2.5.4 B1 for Composer installer advisory
+
+- **Context:** Stage B started from `5769bb4f857823a5ae16f3287f9baef8d9f049f3`. A temporary Composer resolution produced the approved 14 additions and no changes to existing locked packages; the ten library source and dist references match the dependency register.
+- **Finding:** Composer audit reported HIGH `PKSA-34nn-8jjm-w4x3` / `GHSA-cq4x-wmwc-7frq` for existing `composer/installers` 2.3.0, affecting versions below 2.4.0. A temporary dry-run of 2.4.0 selected one update and reported no advisories. This update is outside the approved dependency diff and requires an owner decision.
+- **State:** Resolution and dry-run used temporary copies; no repository Composer files, packages, Drupal configuration or staging were changed. Theme generation, plugin-loading verification, runtime build and all Stage B acceptance remain pending.
+- **Next:** Obtain an explicit decision on the installer update; review the final dependency diff and resume B1. Preserve the existing production and staging boundaries.
+
 ## 2026-12-15 — Accept P2.5.4 Stage A and authorize Stage B
 
 - **Decision:** Owner authorized Stage B, initial +14/0/0: Mercury 1.0.6, Palette 1.0.6, CVA 1.0.2, Webform 6.3.2 (Q11), ten JS libraries; Node 26.15.0 LTS candidate.

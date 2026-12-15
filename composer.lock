@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "de352e0616b23288ac4a9892bf5be860",
+    "content-hash": "7b7b1a28fb94b5644631f7883b0f0269",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -386,16 +386,16 @@
         },
         {
             "name": "composer/installers",
-            "version": "v2.3.0",
+            "version": "v2.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/installers.git",
-                "reference": "12fb2dfe5e16183de69e784a7b84046c43d97e8e"
+                "reference": "d4ed731e9e1a7c13de31273d536a718f3dffcb16"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/installers/zipball/12fb2dfe5e16183de69e784a7b84046c43d97e8e",
-                "reference": "12fb2dfe5e16183de69e784a7b84046c43d97e8e",
+                "url": "https://api.github.com/repos/composer/installers/zipball/d4ed731e9e1a7c13de31273d536a718f3dffcb16",
+                "reference": "d4ed731e9e1a7c13de31273d536a718f3dffcb16",
                 "shasum": ""
             },
             "require": {
@@ -403,12 +403,12 @@
                 "php": "^7.2 || ^8.0"
             },
             "require-dev": {
-                "composer/composer": "^1.10.27 || ^2.7",
-                "composer/semver": "^1.7.2 || ^3.4.0",
-                "phpstan/phpstan": "^1.11",
-                "phpstan/phpstan-phpunit": "^1",
-                "symfony/phpunit-bridge": "^7.1.1",
-                "symfony/process": "^5 || ^6 || ^7"
+                "composer/composer": "^1.10.27 || ^2.7.8",
+                "composer/semver": "^1.7.2 || ^3.4.2",
+                "phpstan/phpstan": "^1.11.11",
+                "phpstan/phpstan-phpunit": "^1.4",
+                "phpunit/phpunit": "^8.5.39 || ^9.6.20",
+                "symfony/process": "^5 || ^6 || ^7.1.3"
             },
             "type": "composer-plugin",
             "extra": {
@@ -435,7 +435,6 @@
                 }
             ],
             "description": "A multi-framework Composer library installer",
-            "homepage": "https://composer.github.io/installers/",
             "keywords": [
                 "Dolibarr",
                 "Eliasis",
@@ -512,7 +511,7 @@
             ],
             "support": {
                 "issues": "https://github.com/composer/installers/issues",
-                "source": "https://github.com/composer/installers/tree/v2.3.0"
+                "source": "https://github.com/composer/installers/tree/v2.4.0"
             },
             "funding": [
                 {
@@ -522,14 +521,10 @@
                 {
                     "url": "https://github.com/composer",
                     "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/composer/composer",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2024-06-24T20:46:46+00:00",
-            "published-time": "2024-06-24T21:01:36+00:00"
+            "time": "2026-12-14T08:57:49+00:00",
+            "published-time": "2026-12-14T08:58:49+00:00"
         },
         {
             "name": "composer/metadata-minifier",
@@ -2294,6 +2289,63 @@
             "published-time": "2026-11-18T22:27:30+00:00"
         },
         {
+            "name": "drupal/canvas_palette",
+            "version": "1.0.6",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/canvas_palette.git",
+                "reference": "1.0.6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/canvas_palette-1.0.6.zip",
+                "reference": "1.0.6",
+                "shasum": "4c50db5423ea3b060b8ab4c8795fe7c0cdf6d05c"
+            },
+            "require": {
+                "drupal/canvas": "^1.8",
+                "drupal/core": "^10.3 || ^11",
+                "drupal/webform": "^6.3",
+                "levmyshkin/accordion": "^3.4",
+                "levmyshkin/coloris": "^1.0",
+                "levmyshkin/count-up.js": "^2.8",
+                "levmyshkin/glightbox": "^3.3",
+                "levmyshkin/jquery-mb-ytplayer": "^3.3",
+                "levmyshkin/parallaxjs": "^1.5",
+                "levmyshkin/splide": "^4.1",
+                "levmyshkin/sticky-js": "^1.3",
+                "levmyshkin/tiny-slider": "^2.9",
+                "levmyshkin/vidbg": "^2.1"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "1.0.6",
+                    "datestamp": "1792937426",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "levmyshkin",
+                    "homepage": "https://www.drupal.org/user/1079574"
+                }
+            ],
+            "description": "Provides custom Single Directory Components for the Canvas Palette project.",
+            "homepage": "https://www.drupal.org/project/canvas_palette",
+            "support": {
+                "source": "https://git.drupalcode.org/project/canvas_palette"
+            },
+            "published-time": "2026-10-25T14:09:05+00:00"
+        },
+        {
             "name": "drupal/canvas_translate",
             "version": "1.0.0-beta1",
             "source": {
@@ -3082,6 +3134,60 @@
                 "issues": "https://www.drupal.org/project/issues/ctools"
             },
             "published-time": "2026-11-24T01:01:20+00:00"
+        },
+        {
+            "name": "drupal/cva",
+            "version": "1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/cva.git",
+                "reference": "1.0.2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/cva-1.0.2.zip",
+                "reference": "1.0.2",
+                "shasum": "22686b107ed6e0f775f36de7f66509489a700fd7"
+            },
+            "require": {
+                "drupal/core": ">=11",
+                "twig/html-extra": "^3.12"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "1.0.2",
+                    "datestamp": "1793730319",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "lauriii",
+                    "homepage": "https://www.drupal.org/user/1078742"
+                },
+                {
+                    "name": "pameeela",
+                    "homepage": "https://www.drupal.org/user/1431110"
+                },
+                {
+                    "name": "phenaproxima",
+                    "homepage": "https://www.drupal.org/user/205645"
+                }
+            ],
+            "description": "Provides html_cva Twig function for managing component variants using Class Variance Authority pattern.",
+            "homepage": "https://www.drupal.org/project/cva",
+            "support": {
+                "source": "https://git.drupalcode.org/project/cva"
+            },
+            "published-time": "2026-11-03T18:24:57+00:00"
         },
         {
             "name": "drupal/dashboard",
@@ -4215,6 +4321,91 @@
             "published-time": "2026-10-08T14:10:00+00:00"
         },
         {
+            "name": "drupal/mercury",
+            "version": "1.0.6",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/mercury.git",
+                "reference": "1.0.6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/mercury-1.0.6.zip",
+                "reference": "1.0.6",
+                "shasum": "941bf33af292de5ac6a9674e7e25d76cee3ae9b9"
+            },
+            "require": {
+                "drupal/canvas": "^1",
+                "drupal/core": "^11.4 || ^12",
+                "drupal/cva": "^1"
+            },
+            "conflict": {
+                "drupal/experience_builder": "*"
+            },
+            "type": "drupal-theme",
+            "extra": {
+                "drupal": {
+                    "version": "1.0.6",
+                    "datestamp": "1796778197",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "balintbrews",
+                    "homepage": "https://www.drupal.org/user/613760"
+                },
+                {
+                    "name": "ckrina",
+                    "homepage": "https://www.drupal.org/user/1206650"
+                },
+                {
+                    "name": "galactus86",
+                    "homepage": "https://www.drupal.org/user/1203916"
+                },
+                {
+                    "name": "jurgenhaas",
+                    "homepage": "https://www.drupal.org/user/168924"
+                },
+                {
+                    "name": "lanny heidbreder",
+                    "homepage": "https://www.drupal.org/user/19794"
+                },
+                {
+                    "name": "pameeela",
+                    "homepage": "https://www.drupal.org/user/1431110"
+                },
+                {
+                    "name": "penyaskito",
+                    "homepage": "https://www.drupal.org/user/959536"
+                },
+                {
+                    "name": "phenaproxima",
+                    "homepage": "https://www.drupal.org/user/205645"
+                },
+                {
+                    "name": "thejimbirch",
+                    "homepage": "https://www.drupal.org/user/2507260"
+                }
+            ],
+            "description": "A scalable, modern Drupal CMS prototype theme, integrating cutting-edge front-end tools and a flexible, component-based design system.",
+            "homepage": "https://www.drupal.org/project/mercury",
+            "keywords": [
+                "Actively maintained"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/mercury"
+            },
+            "published-time": "2026-12-09T01:02:57+00:00"
+        },
+        {
             "name": "drupal/metatag",
             "version": "2.2.8",
             "source": {
@@ -5121,6 +5312,119 @@
                 "source": "https://git.drupalcode.org/project/trash"
             },
             "published-time": "2026-11-26T17:52:55+00:00"
+        },
+        {
+            "name": "drupal/webform",
+            "version": "6.3.2",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/webform.git",
+                "reference": "6.3.2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/webform-6.3.2.zip",
+                "reference": "6.3.2",
+                "shasum": "0109781672699a81ac30ddc8ab2d500050e6fed5"
+            },
+            "require": {
+                "drupal/core": "^10.3 || ^11.0"
+            },
+            "require-dev": {
+                "drupal/address": "^2.0",
+                "drupal/captcha": "^2.0",
+                "drupal/chosen": "^4.0",
+                "drupal/clientside_validation": "^4.0",
+                "drupal/clientside_validation_jquery": "*",
+                "drupal/devel": "^5.0",
+                "drupal/entity": "^1.0",
+                "drupal/entity_print": "^2.0",
+                "drupal/hal": "^2.0",
+                "drupal/honeypot": "^2.0",
+                "drupal/jquery_ui": "^1.0",
+                "drupal/jquery_ui_button": "^2.0",
+                "drupal/jquery_ui_checkboxradio": "^2.0",
+                "drupal/jquery_ui_datepicker": "^2.0",
+                "drupal/mailsystem": "^4.0",
+                "drupal/metatag": "^2.0",
+                "drupal/paragraphs": "^1.0",
+                "drupal/select2": "^1.0 || ^2.0",
+                "drupal/smtp": "^1.0",
+                "drupal/styleguide": "^2.0",
+                "drupal/telephone_validation": "^2.0",
+                "drupal/token": "^1.0",
+                "drupal/webform_access": "*",
+                "drupal/webform_attachment": "*",
+                "drupal/webform_clientside_validation": "*",
+                "drupal/webform_devel": "*",
+                "drupal/webform_entity_print": "*",
+                "drupal/webform_node": "*",
+                "drupal/webform_options_limit": "*",
+                "drupal/webform_scheduled_email": "*",
+                "drupal/webform_share": "*",
+                "drupal/webform_ui": "*"
+            },
+            "suggest": {
+                "drupal/jquery_ui_buttons": "Provides jQuery UI Checkboxradio library. Required by the Webform jQueryUI Buttons module. The Webform jQueryUI Buttons module is deprecated because jQueryUI is no longer maintained.",
+                "drupal/jquery_ui_datepicker": "Provides jQuery UI Datepicker library. Required to support datepickers. The Webform jQueryUI Datepicker module is deprecated because jQueryUI is no longer maintained."
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "6.3.2",
+                    "datestamp": "1796837556",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                },
+                "drush": {
+                    "services": {
+                        "drush.services.yml": ">=11"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Jacob Rockowitz (jrockowitz)",
+                    "homepage": "https://www.drupal.org/u/jrockowitz",
+                    "role": "Maintainer"
+                },
+                {
+                    "name": "Contributors",
+                    "homepage": "https://www.drupal.org/node/7404/committers",
+                    "role": "Contributor"
+                },
+                {
+                    "name": "liam morland",
+                    "homepage": "https://www.drupal.org/user/493050"
+                },
+                {
+                    "name": "mandclu",
+                    "homepage": "https://www.drupal.org/user/52136"
+                },
+                {
+                    "name": "quicksketch",
+                    "homepage": "https://www.drupal.org/user/35821"
+                }
+            ],
+            "description": "Enables the creation of webforms and questionnaires.",
+            "homepage": "https://drupal.org/project/webform",
+            "keywords": [
+                "Actively maintained",
+                "Integrations"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/webform",
+                "issues": "https://www.drupal.org/project/issues/webform?version=8.x",
+                "docs": "https://www.drupal.org/docs/8/modules/webform",
+                "forum": "https://drupal.stackexchange.com/questions/tagged/webform"
+            },
+            "published-time": "2026-12-09T17:30:35+00:00"
         },
         {
             "name": "drush/drush",
@@ -6451,6 +6755,310 @@
             ],
             "time": "2026-12-05T14:26:48+00:00",
             "published-time": "2026-12-05T14:26:55+00:00"
+        },
+        {
+            "name": "levmyshkin/accordion",
+            "version": "3.4.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/Accordion.git",
+                "reference": "6b315b81f2bd74c3400c8bcb9a59d635825b3286"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/Accordion/zipball/6b315b81f2bd74c3400c8bcb9a59d635825b3286",
+                "reference": "6b315b81f2bd74c3400c8bcb9a59d635825b3286",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "(MIT)"
+            ],
+            "description": "Lightweight and accessible accordion module with an extensible API.",
+            "homepage": "https://michu2k.github.io/Accordion/",
+            "keywords": [
+                "canvas",
+                "drupal"
+            ],
+            "support": {
+                "source": "https://github.com/levmyshkin/Accordion/tree/3.4.1"
+            },
+            "time": "2026-07-12T08:22:54+00:00",
+            "published-time": "2026-07-12T08:25:06+00:00"
+        },
+        {
+            "name": "levmyshkin/coloris",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/coloris.git",
+                "reference": "886dac4616f13706d1b5e93c217d8bccef579b49"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/coloris/zipball/886dac4616f13706d1b5e93c217d8bccef579b49",
+                "reference": "886dac4616f13706d1b5e93c217d8bccef579b49",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "A lightweight and elegant JavaScript color picker written in vanilla ES6.",
+            "support": {
+                "source": "https://github.com/levmyshkin/coloris/tree/1.0.0"
+            },
+            "time": "2026-07-15T18:39:44+00:00",
+            "published-time": "2026-07-15T18:41:38+00:00"
+        },
+        {
+            "name": "levmyshkin/count-up.js",
+            "version": "2.8.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/count-up.js.git",
+                "reference": "880f524af8cf7206a1984fc69f56fa42fd613883"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/count-up.js/zipball/880f524af8cf7206a1984fc69f56fa42fd613883",
+                "reference": "880f524af8cf7206a1984fc69f56fa42fd613883",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "CountUp.js is a dependency-free, lightweight Javascript class that can be used to quickly create animations that display numerical data in a more interesting way",
+            "support": {
+                "source": "https://github.com/levmyshkin/count-up.js/tree/2.8.0"
+            },
+            "time": "2024-06-16T18:03:37+00:00",
+            "published-time": "2024-06-16T18:05:45+00:00"
+        },
+        {
+            "name": "levmyshkin/glightbox",
+            "version": "3.3.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/glightbox.git",
+                "reference": "46fc2b518538f8f7a10e42ccc0dc4b1eb8096a46"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/glightbox/zipball/46fc2b518538f8f7a10e42ccc0dc4b1eb8096a46",
+                "reference": "46fc2b518538f8f7a10e42ccc0dc4b1eb8096a46",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "GLightbox is a pure javascript lightbox",
+            "support": {
+                "source": "https://github.com/levmyshkin/glightbox/tree/3.3.1"
+            },
+            "funding": [
+                {
+                    "url": "https://buy.stripe.com/9AQbK2gPC5o73Fm7sz",
+                    "type": "custom"
+                }
+            ],
+            "time": "2025-04-30T06:00:42+00:00",
+            "published-time": "2025-04-30T06:03:53+00:00"
+        },
+        {
+            "name": "levmyshkin/jquery-mb-ytplayer",
+            "version": "3.3.10",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/jquery.mb.YTPlayer.git",
+                "reference": "037f9d56dc2efb986e4ea89609d7edf2aa0ff438"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/jquery.mb.YTPlayer/zipball/037f9d56dc2efb986e4ea89609d7edf2aa0ff438",
+                "reference": "037f9d56dc2efb986e4ea89609d7edf2aa0ff438",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "(MIT)"
+            ],
+            "description": "jquery.mb.YTPlayer plugin as drupal-library. Fork from https://github.com/pupunzi/jquery.mb.YTPlayer.",
+            "homepage": "https://pupunzi.com/#mb.components/mb.YTPlayer/YTPlayer.html",
+            "keywords": [
+                "EBT",
+                "drupal",
+                "jquery.mb.YTPlayer"
+            ],
+            "support": {
+                "source": "https://github.com/levmyshkin/jquery.mb.YTPlayer/tree/3.3.10"
+            },
+            "time": "2021-12-24T14:45:07+00:00",
+            "published-time": "2021-12-24T14:48:24+00:00"
+        },
+        {
+            "name": "levmyshkin/parallaxjs",
+            "version": "v1.5.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/parallax.js.git",
+                "reference": "bed64e1ad39cabe1130505010f5aaaeb50d4cf86"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/parallax.js/zipball/bed64e1ad39cabe1130505010f5aaaeb50d4cf86",
+                "reference": "bed64e1ad39cabe1130505010f5aaaeb50d4cf86",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "(MIT)"
+            ],
+            "description": "Parallax.js pluging as drupal-library. Fork from pixelcog/parallax.js.",
+            "homepage": "https://pixelcog.github.io/parallax.js/",
+            "keywords": [
+                "EBT",
+                "drupal",
+                "parallax.js"
+            ],
+            "support": {
+                "source": "https://github.com/levmyshkin/parallax.js/tree/v1.5.1"
+            },
+            "time": "2021-12-12T14:41:01+00:00",
+            "published-time": "2021-12-12T14:42:10+00:00"
+        },
+        {
+            "name": "levmyshkin/splide",
+            "version": "4.1.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/splide.git",
+                "reference": "ec37afb431c299f53e3be244b70b5c2f0ecc40dc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/splide/zipball/ec37afb431c299f53e3be244b70b5c2f0ecc40dc",
+                "reference": "ec37afb431c299f53e3be244b70b5c2f0ecc40dc",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "(MIT)"
+            ],
+            "description": "Lightweight and accessible accordion module with an extensible API.",
+            "homepage": "https://splidejs.com/",
+            "keywords": [
+                "canvas",
+                "carousel",
+                "drupal",
+                "slider",
+                "slideshow"
+            ],
+            "support": {
+                "source": "https://github.com/levmyshkin/splide/tree/4.1.3"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/NaotoshiFujita",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-07-17T17:47:46+00:00",
+            "published-time": "2026-07-17T17:48:51+00:00"
+        },
+        {
+            "name": "levmyshkin/sticky-js",
+            "version": "1.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/sticky-js.git",
+                "reference": "cf12b0b3a99d692413db701e068cd21369746d7b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/sticky-js/zipball/cf12b0b3a99d692413db701e068cd21369746d7b",
+                "reference": "cf12b0b3a99d692413db701e068cd21369746d7b",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Sticky-js is a library for sticky elements written in vanilla javascript",
+            "support": {
+                "source": "https://github.com/levmyshkin/sticky-js/tree/1.3.0"
+            },
+            "time": "2025-06-16T08:24:15+00:00",
+            "published-time": "2025-06-16T08:25:34+00:00"
+        },
+        {
+            "name": "levmyshkin/tiny-slider",
+            "version": "2.9.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/tiny-slider.git",
+                "reference": "b98d3f95ff42f6c10d78135ee6c0008415231e1d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/tiny-slider/zipball/b98d3f95ff42f6c10d78135ee6c0008415231e1d",
+                "reference": "b98d3f95ff42f6c10d78135ee6c0008415231e1d",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Fork from ganlanyuan/tiny-slider. Tiny slider for all purposes, inspired by Owl Carousel.",
+            "support": {
+                "source": "https://github.com/levmyshkin/tiny-slider/tree/2.9.5"
+            },
+            "time": "2021-11-28T11:04:51+00:00",
+            "published-time": "2021-11-28T11:12:26+00:00"
+        },
+        {
+            "name": "levmyshkin/vidbg",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/levmyshkin/vidbg.git",
+                "reference": "29ba2e3bc55f2b238e9a74b6997bbd67630c653e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/levmyshkin/vidbg/zipball/29ba2e3bc55f2b238e9a74b6997bbd67630c653e",
+                "reference": "29ba2e3bc55f2b238e9a74b6997bbd67630c653e",
+                "shasum": ""
+            },
+            "type": "drupal-library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "An HTML5 video player.",
+            "homepage": "https://drupalbook.org/",
+            "keywords": [
+                "HTML5",
+                "player",
+                "video",
+                "video background"
+            ],
+            "support": {
+                "source": "https://github.com/levmyshkin/vidbg/tree/2.1.0"
+            },
+            "time": "2024-05-03T09:32:29+00:00",
+            "published-time": "2024-05-03T09:33:28+00:00"
         },
         {
             "name": "marc-mabe/php-enum",

@@ -1,0 +1,13 @@
+{
+    "name": "drupal/university_theme",
+    "type": "drupal-theme",
+    "description": "A scalable, modern Drupal CMS prototype theme, integrating cutting-edge front-end tools and a flexible, component-based design system.",
+    "conflict": {
+        "drupal/experience_builder": "*"
+    },
+    "require": {
+        "drupal/canvas": "^1",
+        "drupal/cva": "^1"
+    },
+    "license": "GPL-2.0-or-later"
+}

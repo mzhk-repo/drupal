@@ -1,0 +1,6 @@
+/.gitlab-ci.yml export-ignore
+/RELEASE-PROCESS.md export-ignore
+/tests export-ignore
+*.jpg -diff
+*.png -diff
+*.woff2 -diff

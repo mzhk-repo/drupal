@@ -25,6 +25,13 @@ FROM composer:2.11 AS composer-bin
 RUN mkdir -m 700 /tmp/composer-home \
     && COMPOSER_HOME=/tmp/composer-home composer self-update 2.11.4 --no-interaction
 
+FROM node:26.15.0-bookworm-slim@sha256:da84d761a68a1237f1305159c7230fb84b9b8f9c1ad14b59be8042c853902a40 AS frontend-build
+WORKDIR /theme
+COPY web/themes/custom/university_theme/package.json web/themes/custom/university_theme/package-lock.json ./
+RUN npm ci
+COPY web/themes/custom/university_theme/ ./
+RUN npm run build
+
 FROM php-base AS composer-deps
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 COPY --from=composer-bin /usr/bin/composer /usr/local/bin/composer
@@ -34,6 +41,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts
 COPY . ./
+COPY --from=frontend-build /theme/build/ /app/web/themes/custom/university_theme/build/
 RUN composer dump-autoload --no-dev --optimize --no-interaction
 # Apply after the project copy so later build steps cannot replace the patch.
 COPY patches/drupal/ckeditor5-empty-disabled-plugins.patch /tmp/ckeditor5.patch

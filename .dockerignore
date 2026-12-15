@@ -23,6 +23,9 @@
 !web/themes/
 !web/themes/custom/
 !web/themes/custom/**
+web/themes/custom/**/node_modules/
+web/themes/custom/**/.env*
+web/themes/custom/**/.git/
 web/core/
 web/libraries/
 web/modules/contrib/

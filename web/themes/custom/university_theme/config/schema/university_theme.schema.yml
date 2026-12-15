@@ -1,0 +1,13 @@
+university_theme.settings:
+  type: theme_settings
+  label: "UniversityTheme settings"
+  mapping:
+    scheme:
+      type: string
+      label: Color scheme
+      constraints:
+        Choice:
+          choices:
+            # @see \Drupal\university_theme\Hook\ThemeHooks::themeSettingsFormAlter()
+            - light
+            - dark
