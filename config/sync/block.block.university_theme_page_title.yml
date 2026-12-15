@@ -1,0 +1,20 @@
+uuid: b9c1fe7e-1004-4c96-9c58-ba5c062047eb
+langcode: uk
+status: false
+dependencies:
+  theme:
+    - university_theme
+_core:
+  default_config_hash: 6aOgWsNTXjqrDm98TXSAjP6qd2nCijD1xw45MrnbK-Y
+id: university_theme_page_title
+theme: university_theme
+region: content
+weight: -5
+provider: null
+plugin: page_title_block
+settings:
+  id: page_title_block
+  label: 'Заголовок сторінки'
+  label_display: '0'
+  provider: core
+visibility: {  }

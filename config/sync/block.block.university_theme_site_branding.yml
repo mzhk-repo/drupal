@@ -1,0 +1,25 @@
+uuid: 55658ab4-af4e-4673-a335-627790e79ed6
+langcode: uk
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - university_theme
+_core:
+  default_config_hash: '-OAAZDw1OR_UyAEPEKX0Hu4LaZD149vW9PmMnIC-v0o'
+id: university_theme_site_branding
+theme: university_theme
+region: header
+weight: -10
+provider: null
+plugin: system_branding_block
+settings:
+  id: system_branding_block
+  label: 'Брендування сайту'
+  label_display: '0'
+  provider: system
+  use_site_logo: true
+  use_site_name: true
+  use_site_slogan: true
+visibility: {  }

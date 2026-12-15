@@ -1,0 +1,11 @@
+uuid: 8c15f10a-1de1-4ca1-843e-b043d538043c
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.block.webform_block
+name: Вебформа
+configEntityTypeId: component
+weight: 0
+items:
+  - block.webform_block

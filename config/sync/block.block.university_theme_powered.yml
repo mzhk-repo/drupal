@@ -1,0 +1,22 @@
+uuid: 104667df-d76c-46bf-b181-92cd63a5c673
+langcode: uk
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - university_theme
+_core:
+  default_config_hash: eYL19CLDyinGTWYQfBD1DswWzglEotE_kHnHx3AxTXM
+id: university_theme_powered
+theme: university_theme
+region: footer
+weight: 0
+provider: null
+plugin: system_powered_by_block
+settings:
+  id: system_powered_by_block
+  label: 'Працює на Drupal'
+  label_display: '0'
+  provider: system
+visibility: {  }

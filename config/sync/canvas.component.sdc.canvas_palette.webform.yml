@@ -1,0 +1,55 @@
+uuid: 2ac767cd-7dba-4c98-af75-1d861c3b0ced
+langcode: uk
+status: false
+dependencies:
+  config:
+    - filter.format.canvas_html_block
+  module:
+    - canvas_palette
+    - text
+active_version: 2b1f90aa2839f0cb
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        webform_id:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        title:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        text:
+          required: false
+          field_type: text_long
+          field_storage_settings: {  }
+          field_instance_settings:
+            allowed_formats:
+              - canvas_html_block
+          field_widget: text_textarea
+          default_value: null
+          expression: ℹ︎text_long␟processed
+          derived_schema_metadata:
+            string_shape:
+              contentMediaType: text/html
+              x-formatting-context: block
+    fallback_metadata:
+      slot_definitions: {  }
+label: Webform
+id: sdc.canvas_palette.webform
+provider: canvas_palette
+source: sdc
+source_local_id: 'canvas_palette:webform'

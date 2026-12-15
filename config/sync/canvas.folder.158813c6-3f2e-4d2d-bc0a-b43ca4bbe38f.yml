@@ -1,0 +1,23 @@
+uuid: 158813c6-3f2e-4d2d-bc0a-b43ca4bbe38f
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.university_theme.accordion
+    - canvas.component.sdc.university_theme.accordion-container
+    - canvas.component.sdc.university_theme.footer
+    - canvas.component.sdc.university_theme.grid
+    - canvas.component.sdc.university_theme.group
+    - canvas.component.sdc.university_theme.navbar
+    - canvas.component.sdc.university_theme.section
+name: Layout
+configEntityTypeId: component
+weight: 0
+items:
+  - sdc.university_theme.accordion
+  - sdc.university_theme.accordion-container
+  - sdc.university_theme.footer
+  - sdc.university_theme.grid
+  - sdc.university_theme.group
+  - sdc.university_theme.navbar
+  - sdc.university_theme.section

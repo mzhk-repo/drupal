@@ -1,0 +1,19 @@
+uuid: 6409b9cd-d569-44a7-bb6d-4f1d5dda13b3
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.university_theme.card
+    - canvas.component.sdc.university_theme.card-icon
+    - canvas.component.sdc.university_theme.card-logo
+    - canvas.component.sdc.university_theme.card-pricing
+    - canvas.component.sdc.university_theme.card-testimonial
+name: Card
+configEntityTypeId: component
+weight: 0
+items:
+  - sdc.university_theme.card
+  - sdc.university_theme.card-icon
+  - sdc.university_theme.card-logo
+  - sdc.university_theme.card-pricing
+  - sdc.university_theme.card-testimonial

@@ -1,0 +1,21 @@
+uuid: 409f1d7b-c246-4b4c-8515-c97a05860c65
+langcode: uk
+status: true
+dependencies:
+  theme:
+    - university_theme
+active_version: 6d6367123c15a82a
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions: {  }
+    fallback_metadata:
+      slot_definitions:
+        accordion_content:
+          title: 'Accordion content'
+          description: 'Only one of collapsible sections added can be open at a time.'
+label: 'Accordion container'
+id: sdc.university_theme.accordion-container
+provider: university_theme
+source: sdc
+source_local_id: 'university_theme:accordion-container'

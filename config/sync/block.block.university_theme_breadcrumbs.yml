@@ -1,0 +1,22 @@
+uuid: 96e9b34a-d41e-4489-8e6b-721bfdeb073d
+langcode: uk
+status: false
+dependencies:
+  module:
+    - system
+  theme:
+    - university_theme
+_core:
+  default_config_hash: VhBzWb7lMRtIOg9G7VSw_0uopi-7zXeHq4vXqqV1HFE
+id: university_theme_breadcrumbs
+theme: university_theme
+region: content
+weight: 0
+provider: null
+plugin: system_breadcrumb_block
+settings:
+  id: system_breadcrumb_block
+  label: 'Рядки навіґації'
+  label_display: '0'
+  provider: system
+visibility: {  }

@@ -1,0 +1,15 @@
+uuid: f2718020-e18a-4ec4-8a7c-a578ccc33cfc
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.university_theme.cta
+    - canvas.component.sdc.university_theme.hero-billboard
+    - canvas.component.sdc.university_theme.hero-side-by-side
+name: Hero
+configEntityTypeId: component
+weight: 0
+items:
+  - sdc.university_theme.cta
+  - sdc.university_theme.hero-billboard
+  - sdc.university_theme.hero-side-by-side

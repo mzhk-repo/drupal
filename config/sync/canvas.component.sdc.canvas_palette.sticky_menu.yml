@@ -1,0 +1,118 @@
+uuid: 27262440-7a73-470a-a56b-b0d7140a8031
+langcode: uk
+status: true
+dependencies:
+  module:
+    - canvas_palette
+active_version: b1d93556d6bf15f0
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        title:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        background_color:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        enable_sticky:
+          required: false
+          field_type: boolean
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: boolean_checkbox
+          default_value:
+            -
+              value: true
+          expression: ℹ︎boolean␟value
+          derived_schema_metadata: {  }
+        respect_admin_toolbar:
+          required: false
+          field_type: boolean
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: boolean_checkbox
+          default_value:
+            -
+              value: false
+          expression: ℹ︎boolean␟value
+          derived_schema_metadata: {  }
+        margin_top:
+          required: false
+          field_type: integer
+          field_storage_settings: {  }
+          field_instance_settings:
+            min: 0
+            max: null
+          field_widget: number
+          default_value:
+            -
+              value: 0
+          expression: ℹ︎integer␟value
+          derived_schema_metadata: {  }
+        sticky_for:
+          required: false
+          field_type: integer
+          field_storage_settings: {  }
+          field_instance_settings:
+            min: 0
+            max: null
+          field_widget: number
+          default_value:
+            -
+              value: 960
+          expression: ℹ︎integer␟value
+          derived_schema_metadata: {  }
+        sticky_class:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: is-stuck
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        sticky_wrap:
+          required: false
+          field_type: boolean
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: boolean_checkbox
+          default_value:
+            -
+              value: false
+          expression: ℹ︎boolean␟value
+          derived_schema_metadata: {  }
+    fallback_metadata:
+      slot_definitions:
+        logo:
+          title: Logo
+          description: 'Optional branding shown on the left of the menu — e.g. an Image or Basic button component.'
+        links:
+          title: Links
+          description: 'Place one Sticky menu link component per top-level item.'
+        cta:
+          title: 'CTA / phone number'
+          description: 'Optional call to action shown on the right — e.g. a Basic button, CTA, or a Text component with a phone number.'
+label: 'Sticky menu'
+id: sdc.canvas_palette.sticky_menu
+provider: canvas_palette
+source: sdc
+source_local_id: 'canvas_palette:sticky_menu'

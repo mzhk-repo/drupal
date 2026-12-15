@@ -1,0 +1,22 @@
+uuid: ccbf6eb2-c3c6-4aa7-be79-2b054a2e5acf
+langcode: uk
+status: true
+dependencies:
+  module:
+    - help
+  theme:
+    - university_theme
+_core:
+  default_config_hash: VfPFqqxfkomud5CO8DUijw85QIl9GIxh_nIxLOYESxg
+id: university_theme_help
+theme: university_theme
+region: content
+weight: -6
+provider: null
+plugin: help_block
+settings:
+  id: help_block
+  label: Довідка
+  label_display: '0'
+  provider: help
+visibility: {  }

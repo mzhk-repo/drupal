@@ -1,0 +1,22 @@
+uuid: 6d695a5d-c4fb-483c-8c71-b9001a9d2181
+langcode: uk
+status: true
+dependencies:
+  theme:
+    - university_theme
+_core:
+  default_config_hash: nGE3EoPQQaQCuqTUtZgw0-KIzmrqdKDzdNQf2JyPUt4
+id: university_theme_primary_local_tasks
+theme: university_theme
+region: content
+weight: -8
+provider: null
+plugin: local_tasks_block
+settings:
+  id: local_tasks_block
+  label: 'Основні вкладки'
+  label_display: '0'
+  provider: core
+  primary: true
+  secondary: false
+visibility: {  }

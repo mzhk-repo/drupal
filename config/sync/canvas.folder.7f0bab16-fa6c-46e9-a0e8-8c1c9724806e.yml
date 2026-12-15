@@ -1,0 +1,87 @@
+uuid: 7f0bab16-fa6c-46e9-a0e8-8c1c9724806e
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.canvas_palette.accordion
+    - canvas.component.sdc.canvas_palette.accordion_section
+    - canvas.component.sdc.canvas_palette.basic_button
+    - canvas.component.sdc.canvas_palette.carousel
+    - canvas.component.sdc.canvas_palette.carousel_item
+    - canvas.component.sdc.canvas_palette.columns
+    - canvas.component.sdc.canvas_palette.countdown
+    - canvas.component.sdc.canvas_palette.counter
+    - canvas.component.sdc.canvas_palette.counter_item
+    - canvas.component.sdc.canvas_palette.cta
+    - canvas.component.sdc.canvas_palette.hero
+    - canvas.component.sdc.canvas_palette.image
+    - canvas.component.sdc.canvas_palette.image_gallery
+    - canvas.component.sdc.canvas_palette.image_gallery_item
+    - canvas.component.sdc.canvas_palette.images
+    - canvas.component.sdc.canvas_palette.images_item
+    - canvas.component.sdc.canvas_palette.modal
+    - canvas.component.sdc.canvas_palette.quote
+    - canvas.component.sdc.canvas_palette.section
+    - canvas.component.sdc.canvas_palette.slider
+    - canvas.component.sdc.canvas_palette.slider_item
+    - canvas.component.sdc.canvas_palette.stats
+    - canvas.component.sdc.canvas_palette.stats_item
+    - canvas.component.sdc.canvas_palette.sticky_menu
+    - canvas.component.sdc.canvas_palette.sticky_menu_link
+    - canvas.component.sdc.canvas_palette.sticky_menu_sublink
+    - canvas.component.sdc.canvas_palette.tabs
+    - canvas.component.sdc.canvas_palette.tabs_item
+    - canvas.component.sdc.canvas_palette.text
+    - canvas.component.sdc.canvas_palette.tiles
+    - canvas.component.sdc.canvas_palette.tiles_item
+    - canvas.component.sdc.canvas_palette.timeline
+    - canvas.component.sdc.canvas_palette.timeline_item
+    - canvas.component.sdc.canvas_palette.video
+    - canvas.component.sdc.canvas_palette.video_gallery
+    - canvas.component.sdc.canvas_palette.video_gallery_item
+    - canvas.component.sdc.canvas_palette.views
+    - canvas.component.sdc.canvas_palette.webform
+    - canvas.component.sdc.canvas_palette.webform_popup
+name: Palette
+configEntityTypeId: component
+weight: 0
+items:
+  - sdc.canvas_palette.accordion
+  - sdc.canvas_palette.accordion_section
+  - sdc.canvas_palette.basic_button
+  - sdc.canvas_palette.carousel
+  - sdc.canvas_palette.carousel_item
+  - sdc.canvas_palette.columns
+  - sdc.canvas_palette.countdown
+  - sdc.canvas_palette.counter
+  - sdc.canvas_palette.counter_item
+  - sdc.canvas_palette.cta
+  - sdc.canvas_palette.hero
+  - sdc.canvas_palette.image
+  - sdc.canvas_palette.image_gallery
+  - sdc.canvas_palette.image_gallery_item
+  - sdc.canvas_palette.images
+  - sdc.canvas_palette.images_item
+  - sdc.canvas_palette.modal
+  - sdc.canvas_palette.quote
+  - sdc.canvas_palette.section
+  - sdc.canvas_palette.slider
+  - sdc.canvas_palette.slider_item
+  - sdc.canvas_palette.stats
+  - sdc.canvas_palette.stats_item
+  - sdc.canvas_palette.sticky_menu
+  - sdc.canvas_palette.sticky_menu_link
+  - sdc.canvas_palette.sticky_menu_sublink
+  - sdc.canvas_palette.tabs
+  - sdc.canvas_palette.tabs_item
+  - sdc.canvas_palette.text
+  - sdc.canvas_palette.tiles
+  - sdc.canvas_palette.tiles_item
+  - sdc.canvas_palette.timeline
+  - sdc.canvas_palette.timeline_item
+  - sdc.canvas_palette.video
+  - sdc.canvas_palette.video_gallery
+  - sdc.canvas_palette.video_gallery_item
+  - sdc.canvas_palette.views
+  - sdc.canvas_palette.webform
+  - sdc.canvas_palette.webform_popup

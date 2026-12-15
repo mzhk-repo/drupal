@@ -1,0 +1,37 @@
+uuid: e31e0061-a565-4211-bb87-6a19a733e598
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.canvas_palette.accordion
+    - canvas.component.sdc.canvas_palette.accordion_section
+    - filter.format.canvas_html_block
+  module:
+    - text
+_core:
+  default_config_hash: KzJNvVWST08yaIlBh1x7ZwZEtCSvkC_bYkB864doHfU
+id: accordion
+label: 'Accordion (with one section)'
+component_tree:
+  '0:e7030d4e-b5ee-4a3f-b42e-5daac3d3c45b':
+    uuid: e7030d4e-b5ee-4a3f-b42e-5daac3d3c45b
+    component_id: sdc.canvas_palette.accordion
+    component_version: b28f520aa34ce110
+    inputs:
+      title: 'Frequently asked questions'
+      text: ''
+      duration: 500
+      collapse: true
+      show_multiple: false
+      aria_enabled: true
+      only_child_nodes: true
+      open_on_init: 0
+  '0:sections:0:f7a5620d-2437-4a11-bd08-31c796fa1e7a':
+    parent_uuid: e7030d4e-b5ee-4a3f-b42e-5daac3d3c45b
+    slot: sections
+    uuid: f7a5620d-2437-4a11-bd08-31c796fa1e7a
+    component_id: sdc.canvas_palette.accordion_section
+    component_version: 8b60a6570aa5363a
+    inputs:
+      title: 'How do I get started?'
+      text: '<p>Install the module and place the component.</p>'

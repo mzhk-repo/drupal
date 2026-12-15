@@ -9,6 +9,7 @@ module:
   block_content: 0
   breakpoint: 0
   canvas: 0
+  canvas_palette: 0
   canvas_translate: 0
   canvas_translate_ai: 0
   ckeditor5: 0
@@ -69,6 +70,7 @@ module:
   update: 0
   user: 0
   views_ui: 0
+  webform: 0
   workflows: 0
   pathauto: 1
   content_translation: 10
@@ -80,4 +82,5 @@ theme:
   claro: 0
   gin: 0
   canvas_stark: 0
+  university_theme: 0
 profile: standard

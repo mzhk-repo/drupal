@@ -1,0 +1,27 @@
+uuid: 5003887d-e231-477d-9ca4-07db2b3ad9a1
+langcode: uk
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.university_theme.anchor
+    - canvas.component.sdc.university_theme.badge
+    - canvas.component.sdc.university_theme.blockquote
+    - canvas.component.sdc.university_theme.button
+    - canvas.component.sdc.university_theme.heading
+    - canvas.component.sdc.university_theme.icon
+    - canvas.component.sdc.university_theme.image
+    - canvas.component.sdc.university_theme.text
+    - canvas.component.sdc.university_theme.video
+name: Base
+configEntityTypeId: component
+weight: 0
+items:
+  - sdc.university_theme.anchor
+  - sdc.university_theme.badge
+  - sdc.university_theme.blockquote
+  - sdc.university_theme.button
+  - sdc.university_theme.heading
+  - sdc.university_theme.icon
+  - sdc.university_theme.image
+  - sdc.university_theme.text
+  - sdc.university_theme.video

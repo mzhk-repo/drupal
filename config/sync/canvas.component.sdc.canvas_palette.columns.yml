@@ -1,0 +1,105 @@
+uuid: ea63eb28-7740-40e8-aef2-6d4cfb55a124
+langcode: uk
+status: true
+dependencies:
+  config:
+    - filter.format.canvas_html_block
+  module:
+    - canvas_palette
+    - options
+    - text
+active_version: 8215086c1f725bca
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        title:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        text:
+          required: false
+          field_type: text_long
+          field_storage_settings: {  }
+          field_instance_settings:
+            allowed_formats:
+              - canvas_html_block
+          field_widget: text_textarea
+          default_value: null
+          expression: ℹ︎text_long␟processed
+          derived_schema_metadata:
+            string_shape:
+              contentMediaType: text/html
+              x-formatting-context: block
+        layout:
+          required: false
+          field_type: list_string
+          field_storage_settings:
+            allowed_values_function: canvas_load_allowed_values_for_component_prop
+          field_instance_settings: {  }
+          field_widget: options_select
+          default_value:
+            -
+              value: '2'
+          expression: ℹ︎list_string␟value
+          derived_schema_metadata: {  }
+        column_width_two:
+          required: false
+          field_type: list_string
+          field_storage_settings:
+            allowed_values_function: canvas_load_allowed_values_for_component_prop
+          field_instance_settings: {  }
+          field_widget: options_select
+          default_value:
+            -
+              value: 50-50
+          expression: ℹ︎list_string␟value
+          derived_schema_metadata: {  }
+        column_width_three:
+          required: false
+          field_type: list_string
+          field_storage_settings:
+            allowed_values_function: canvas_load_allowed_values_for_component_prop
+          field_instance_settings: {  }
+          field_widget: options_select
+          default_value:
+            -
+              value: 33-34-33
+          expression: ℹ︎list_string␟value
+          derived_schema_metadata: {  }
+        equal_height:
+          required: false
+          field_type: boolean
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: boolean_checkbox
+          default_value:
+            -
+              value: false
+          expression: ℹ︎boolean␟value
+          derived_schema_metadata: {  }
+    fallback_metadata:
+      slot_definitions:
+        column_1:
+          title: 'Column 1'
+        column_2:
+          title: 'Column 2'
+        column_3:
+          title: 'Column 3'
+        column_4:
+          title: 'Column 4'
+        column_5:
+          title: 'Column 5'
+        column_6:
+          title: 'Column 6'
+label: Columns
+id: sdc.canvas_palette.columns
+provider: canvas_palette
+source: sdc
+source_local_id: 'canvas_palette:columns'

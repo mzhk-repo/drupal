@@ -1,0 +1,20 @@
+uuid: f4e82dc2-6066-4592-be93-1ed02b1e3a23
+langcode: uk
+status: true
+dependencies:
+  theme:
+    - university_theme
+_core:
+  default_config_hash: Q9_2whdOj1YIomfvsIfopROW4FT_X5pY0DjdOiOaQ5U
+id: university_theme_primary_admin_actions
+theme: university_theme
+region: content
+weight: -9
+provider: null
+plugin: local_actions_block
+settings:
+  id: local_actions_block
+  label: 'Основні адміністративні дії'
+  label_display: '0'
+  provider: core
+visibility: {  }

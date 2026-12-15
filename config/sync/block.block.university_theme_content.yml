@@ -1,0 +1,22 @@
+uuid: b709096c-18f1-4f9e-9527-330cbca5c782
+langcode: uk
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - university_theme
+_core:
+  default_config_hash: erQSEZF2XUjNmgTl0uNRBzmg18ZGXwUcw2FhApoeuHk
+id: university_theme_content
+theme: university_theme
+region: content
+weight: 0
+provider: null
+plugin: system_main_block
+settings:
+  id: system_main_block
+  label: 'Основний вміст сторінки'
+  label_display: '0'
+  provider: system
+visibility: {  }

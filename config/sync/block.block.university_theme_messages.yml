@@ -1,0 +1,22 @@
+uuid: f345deb2-feb6-4968-a6bf-7c29e7ba26fb
+langcode: uk
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - university_theme
+_core:
+  default_config_hash: BZ5tpW7H8X4PVGRm3MImTIHd2tN0eF7zOtp4SpRYUA0
+id: university_theme_messages
+theme: university_theme
+region: content
+weight: -10
+provider: null
+plugin: system_messages_block
+settings:
+  id: system_messages_block
+  label: 'Повідомлення про стан'
+  label_display: '0'
+  provider: system
+visibility: {  }
