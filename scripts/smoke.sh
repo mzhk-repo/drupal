@@ -62,15 +62,20 @@ EOF'
         if docker exec "$containers" php -d display_errors=0 -d log_errors=0 -r '
             try {
                 require "/var/www/html/vendor/autoload.php";
-                $hasCredential = static function (mixed $data) use (&$hasCredential): bool {
+                $hasCredential = static function (mixed $data, string $filePath, array $path = []) use (&$hasCredential): bool {
                     if (!is_array($data)) {
                         return false;
                     }
                     foreach ($data as $key => $value) {
-                        if (in_array(strtolower((string) $key), ["client_secret", "password", "hash_salt"], true) && $value !== null) {
+                        $keyPath = [...$path, $key];
+                        // Webform excludes the password element plugin by its ID.
+                        $isWebformElement = $filePath === "/var/www/html/config/sync/webform.settings.yml"
+                            && $keyPath === ["element", "excluded_elements", "password"]
+                            && $value === "password";
+                        if (!$isWebformElement && in_array(strtolower((string) $key), ["client_secret", "password", "hash_salt"], true) && $value !== null) {
                             return true;
                         }
-                        if ($hasCredential($value)) {
+                        if ($hasCredential($value, $filePath, $keyPath)) {
                             return true;
                         }
                     }
@@ -86,7 +91,7 @@ EOF'
                     }
                     ++$count;
                     $data = Symfony\Component\Yaml\Yaml::parseFile($file->getPathname(), Symfony\Component\Yaml\Yaml::PARSE_EXCEPTION_ON_INVALID_TYPE);
-                    if ($hasCredential($data)) {
+                    if ($hasCredential($data, $file->getPathname())) {
                         exit(3);
                     }
                 }

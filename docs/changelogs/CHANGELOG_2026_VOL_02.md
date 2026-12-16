@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Narrow Webform element exception in config smoke (P2.6)
+
+- **Finding:** Agent reports ShellCheck/Bash syntax, unknown-mode exit 2 and recursive export parity passed on staging at `58c5313`; the real Symfony scan returned 3 on the Webform excluded-element ID. Git inspection confirmed `webform.settings.yml` contains `element.excluded_elements.password: password`, not a credential.
+- **Change:** Permit exactly that root file, key path and string value. Other non-null credential keys, including another file, path, value or language override, still fail. Clarify ROADMAP and runbook.
+- **Verification:** Independent PHP syntax and 16 synthetic array-level cases of the modified recursive predicate passed, including rejection of altered exceptions and other credential keys. Full Symfony YAML and staging retest of this revision are pending.
+- **Blockers:** Agent reports active drift including Canvas/Webform, Gin, core.extension, AI prompt and user.mail; active `canvas_page_template_component` is absent from the export. Two unpublished Canvas pages (12 and 13) are reported; autosave and import impact are not established. Preserve both and complete read-only reconciliation/rollback audit before owner-approved import. No live import, export or deployment performed.
+- **Rollback:** Revert this script/documentation commit; no staging state changed.
+
 ## 2026-12-16 — Align remaining roadmap tasks with Swarm-only workflow
 
 - **Decision:** Owner requires all remaining tasks from P2.6 onward to use Swarm, not Compose. Retain completed task history, existing staging and separate production approval.
