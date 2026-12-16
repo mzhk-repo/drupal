@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Align remaining roadmap tasks with Swarm-only workflow
+
+- **Decision:** Owner requires all remaining tasks from P2.6 onward to use Swarm, not Compose. Retain completed task history, existing staging and separate production approval.
+- **Change:** Define service-label-based container selection, direct ingress/HTTPS endpoints and safe php-dev test conventions; convert P3–P6 validation, migration paths, Nginx drills and stack rendering to Swarm. Keep image-only probes and static/CI checks; no new stack or dependencies.
+- **Verification:** Documentation review; future task headers/statuses preserved and no remaining Docker Compose execution commands or name-based container discovery in P3–P6. Runtime commands, test runner wiring and external shared workflow integration are not executed or verified here.
+- **Rollback:** Revert this documentation commit; no runtime, configuration export or code changes.
+
 ## 2026-12-16 — Harden Swarm config smoke (P2.6, acceptance pending)
 
 - **Decision:** Owner selected Swarm-only P2.6 and reported creating a Canvas page draft; preserve the draft and accepted P2.5.3/P2.5.4 behavior when resolving staging drift.

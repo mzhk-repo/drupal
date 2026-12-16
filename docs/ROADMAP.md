@@ -14,7 +14,7 @@
 | D2 | Специфікація згадує `shared-ci-cd.yml`, стандарт — `shared-ci-cd-swarm.yml@main` | Використовується `mzhk-repo/shared-workflows/.github/workflows/shared-ci-cd-swarm.yml@main` |
 | D3 | Специфікація: Swarm Secrets `<name>_vN`; стандарт: `<project>_<logical_name>_v<hash16>` | Діє стандарт (SHA-256, 16 символів) — ротація атомарна й ідемпотентна |
 | D4 | 10-кроковий деплой (spec §6.3) не збігається з порядком `deploy_swarm` оркестратора | Оркестратор зберігає суворий порядок стандарту; його крок 5 (`docker stack deploy`) виконує `scripts/release-drupal.sh`, який реалізує кроки 1–10 зі специфікації (maintenance → зупинка cron → дамп БД → деплой пари образів → `drush deploy` → smoke → cron → відкриття трафіку) |
-| D5 | Staging зі специфікації vs середовища `development`/`production` shared workflow | Обидва середовища використовують однакові назви стеку `drupal`, мереж, змінних і секретів та однакові маніфести; різняться значення і дані. Потрібні окремі Swarm-кластери. Наявний staging `drupal-stg` ще не мігровано; локальний `docker compose` — інструмент розробки. |
+| D5 | Staging зі специфікації vs середовища `development`/`production` shared workflow | Обидва середовища використовують однакові назви стеку `drupal`, мереж, змінних і секретів та однакові маніфести; різняться значення і дані. Потрібні окремі Swarm-кластери. Staging мігровано на `drupal` 04.12.2026. З P2.6 всі наступні задачі — Swarm-only; Compose лишається необов'язковим інструментом локальної розробки, не передумовою приймання. |
 | D6 | Тулчейн §0.3 — закритий перелік, але AC-13 (навантаження) і AC-15 (Lighthouse/axe) потребують інструментів поза ним | Дозволяються лише як тестові інструменти поза збіркою образів: `k6`, `lighthouse` і `axe-core` (через `npx`, без Lighthouse CI) `[ASSUMPTION — потрібне затвердження]` |
 | D7 | CI/CD — «остання фаза», але специфікація активує його на cut-over | Workflow створюється в кінці P5 (задача P5.10) і деплоїть `development`; прод-деплой вмикається наповненням секретів GitHub Environment `production` у P6.10 |
 | D8 | `Borg passphrase` — «хост, поза стеком» | Зберігається в `env.<env>.enc`, але **не** є Docker Secret (виключений із каталогу reconcile); читається лише скриптами Категорії 2 через `/dev/shm` `[ASSUMPTION]` |
@@ -35,6 +35,31 @@
 Спершу піднімається Drupal Core 11.4 через профіль `standard` із вибірковими компонентами Drupal CMS 2.2 та Canvas локально на двох образах (`drupal-php`, `drupal-nginx`) із healthchecks; далі — ручний bring-up `drupal` за Cloudflare Tunnel → Traefik і PoC OIDC та Canvas із багатомовністю. Starter, Blank і повний набір CMS recipes не встановлюються. Після цього додаються модель даних і функціонал MVP, SSO, hardening, секрети, автоматизація, бекапи та приймання.
 
 **Політика staging-first (рішення власника 10.12.2026).** Наявний staging `drupal` — ефемерне середовище, призначене для тестування. Усі зміни за замовчуванням тестуються безпосередньо на staging; додатковий ізольований стек, копію сайту або окреме Compose-середовище для тестів розгортати лише за прямою вказівкою власника. Звичайний тестовий деплой у межах погодженої задачі не потребує окремого погодження вибору середовища. Автоматичні перевірки, службові тестові БД PHPUnit, синтетичні фікстури, перевірки деплою та rollback залишаються обов'язковими за відповідними критеріями. Не спрямовувати руйнівні тести на активну БД сайту й не видаляти наявні дані або секрети без явного дозволу. Production — лише за окремим дозволом. Якщо тест неможливо безпечно виконати на staging, повідомити блокер і отримати пряму вказівку замість самостійного розгортання іншого стеку.
+
+**Swarm-only з P2.6 (рішення власника 16.12.2026).** Усі наступні задачі реалізуються й приймаються на наявному staging Swarm `drupal`; production — окремий кластер і окремий дозвіл. Compose, локальний Drupal та додаткові стеки не є передумовами. Збірка образів, статичні перевірки, одноразові image-only probes та PHPUnit у службовому тестовому контейнері/CI залишаються дозволеними без розгортання іншого сайту. Зберігати імутабельність runtime, наявні дані, Canvas-драфти та прийняті обмеження P2.5.3/P2.5.4.
+
+**Контракт Validation P3–P6.** Перед кожним блоком перевірити Docker context, цільовий кластер, реліз і стан сервісів (`docker stack services drupal`, `docker stack ps drupal` на manager). Виконувати `docker exec` на ноді відповідної репліки. Визначити в Bash-сесії документаційні скорочення (не спільна бібліотека скриптів):
+
+```bash
+swarm_id() {
+    local ids
+    ids=$(docker ps --filter "label=com.docker.swarm.service.name=drupal_$1" --format '{{.ID}}') || return 1
+    [[ "$ids" =~ ^[[:xdigit:]]+$ ]] || { echo "Expected one local drupal_$1 container" >&2; return 1; }
+    printf '%s\n' "$ids"
+}
+swarm_exec() {
+    local service=$1 id
+    shift
+    id=$(swarm_id "$service") || return 1
+    docker exec "$id" "$@"
+}
+D() { swarm_exec php vendor/bin/drush "$@"; }
+M() { swarm_exec mariadb sh -c "$@"; }
+```
+
+- `SWARM_BASE_URL` — погоджена пряма адреса ingress цільового Swarm, без Cloudflare, з коректним Host і схемою; не припускати опублікований localhost-порт і не відкривати нових портів. `STAGING_URL` — фактичний зовнішній HTTPS-домен staging; `NEWS_URL` і `CANVAS_URL` — погоджені опубліковані тестові URL на цьому домені. Для maintenance використовувати не-loopback ingress, щоб не потрапити під виняток прапорця; перевірку чужого Host виконувати напряму на Nginx, минаючи маршрутизацію Traefik.
+- `test_php` — позначення погодженого запуску команди в `php-dev` з того самого коміту; точну команду запуску, image ID/digest, синтетичні налаштування, окрему службову БД PHPUnit та тестовий HTTP endpoint для Functional визначити й задокументувати перед тестом. Не запускати PHPUnit на активній БД, не підміняти runtime-сервіс `drupal_php` dev-образом. За відсутності безпечного способу — повідомити блокер.
+- Мутації, міграції, drills та відновлення — лише в погодженому порядку, із захистом даних і rollback. Помилки Docker/Drush не є успішним негативним тестом. Збірка й CI не потребують Compose.
 
 ### 1.2 Глобальний Definition of Done
 
@@ -745,14 +770,14 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 ## Фаза 3: Ядро бізнес-логіки (Core MVP)
 
-**Скоуп.** SEO-стек, `/doc/{mid}`, функціональний Nginx-роутинг (F5 кроки 1–3), `LegacyFallbackSubscriber`, повний ETL новин D7 (файли, медіа, новини, токени, пасивний артефакт редиректів, `legacy_paths.php`) і його репетиція на повному дампі. *Поза скоупом:* SSO, hardening Nginx, CSP, Swarm-деплой, `old.site.edu.ua` (P6.7).
+**Скоуп.** SEO-стек, `/doc/{mid}`, функціональний Nginx-роутинг (F5 кроки 1–3), `LegacyFallbackSubscriber`, повний ETL новин D7 (файли, медіа, новини, токени, пасивний артефакт редиректів, `legacy_paths.php`) і його репетиція на повному дампі. *Поза скоупом:* SSO, hardening Nginx, CSP, автоматизація Swarm-деплою (P5), `old.site.edu.ua` (P6.7).
 
 **Архітектурні рішення.**
 - BR-02: у рантаймі активні лише два `302` — `/doc/{mid}` і 404-fallback; модуль `redirect` не вмикається, таблиця `redirect` не опитується.
 - Усі відповіді `302` мають `Cache-Control: no-store, max-age=0` + `page_cache_kill_switch`; `LegacyFallbackSubscriber` спрацьовує лише на `NotFoundHttpException` з пріоритетом вищим за HTML-підписники виключень ядра.
 - Міграція ідемпотентна (`migration_lookup`, `high_water_property: changed`); `public://` зберігається 1:1 (BR-05); `d7_source` — тимчасова схема тієї самої MariaDB (Q2), доступна користувачу `drupal` із привілеєм `SELECT` на `d7_source.*` (окремого секрету немає).
 - Артефакт 301-редиректів — пасивний (CSV/JSON і готовий nginx `map`-include у `migration/reports/`), у D11 не імпортується (BR-03). Ні в ньому, ні в `legacy_paths.php` немає неопублікованих новин (`status = 1` лише); експорт повторюється в кожному дельта-запуску.
-- `legacy_paths.php` лежить у приватному томі `/srv/drupal/data/private/` (поза образом, D14): оновлення під час cut-over триває секунди й не потребує релізу, але потребує `docker kill -s USR2` для `php`, бо OPcache працює з `validate_timestamps=0`.
+- `legacy_paths.php` лежить у приватному томі `/srv/drupal/data/private/` (поза образом, D14): оновлення під час cut-over триває секунди й не потребує релізу, але потребує `docker kill -s USR2` для перевіреного контейнера `drupal_php` (ID через `swarm_id php`), бо OPcache працює з `validate_timestamps=0`.
 - Політика кешування статики (3.3): довгий TTL лише для версійованих CSS/JS і `/core`, `/modules`, `/themes`; завантажені зображення — помірний TTL; документи — revalidation; `/doc/{mid}` і fallback — `no-store`.
 
 **Edge cases.** Нормалізація шляху (регістр, URL-декодування, `?query`, кінцевий `/`, мовні префікси); `HEAD` так само, як `GET`; службові маршрути не потрапляють у fallback; файли поза `file_managed` (IMCE); медіа-токени D7 `[[{...}]]` із нестандартними атрибутами; новини зі статусом «неопубліковано»; redirect loops між `site.edu.ua` і `old.site.edu.ua`; дублікати `nid`; відсутній `legacy_paths.php` (= порожній список, без помилки); новина, знята з публікації між прогонами (рядок має зникнути з артефакту); оновлений файл не підхоплюється OPcache без reload.
@@ -773,9 +798,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    shellcheck scripts/smoke.sh && scripts/smoke.sh seo http://localhost:8080
-    curl -s http://localhost:8080/sitemap.xml | grep -q 'hreflang'
-    docker compose exec php vendor/bin/drush config:status
+    shellcheck scripts/smoke.sh && scripts/smoke.sh seo "${SWARM_BASE_URL:?}"
+    curl -s "${SWARM_BASE_URL:?}/sitemap.xml" | grep -q 'hreflang'
+    scripts/smoke.sh config
     ```
 
 ### [ ] Задача 3.2: `DocRedirectController` — маршрут `/doc/{mid}`
@@ -793,10 +818,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker compose exec php vendor/bin/phpunit -c phpunit.xml.dist --testsuite functional --filter DocRedirect
-    curl -sI http://localhost:8080/doc/1 | grep -Ei '^(HTTP|location|cache-control)'
-    curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/doc/999999
-    composer lint && composer stan
+    test_php vendor/bin/phpunit -c phpunit.xml.dist --testsuite functional --filter DocRedirect
+    curl -sI "${SWARM_BASE_URL:?}/doc/1" | grep -Ei '^(HTTP|location|cache-control)'
+    curl -s -o /dev/null -w '%{http_code}\n' "${SWARM_BASE_URL:?}/doc/999999"
+    test_php composer lint && test_php composer stan
     ```
 
 ### [ ] Задача 3.3: Функціональний роутинг, політика кешування та maintenance-прапорець Nginx (F5 кроки 1–3)
@@ -807,8 +832,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     1. У `docker/nginx/templates/default.conf.template` описати `location`-и: `try_files $uri @rewrite;` для `/sites/default/files/{styles,css,js}/`; для відсутнього файлу в `/sites/default/files/` поза `styles|css|js` — `302` на `https://${NGX_OLD_SITE_DOMAIN}$request_uri` без PHP; явно дозволені `/robots.txt`, `/.well-known/`, `/core/assets/`.
     2. Кешування статики (замість безумовного `expires max`): `/core/`, `/modules/`, `/themes/` та агреговані `css|js` (версійовані) — `public, max-age=31536000, immutable`; завантажені зображення — `public, max-age=86400, must-revalidate`; PDF та офісні документи — `public, no-cache` (revalidation за `ETag`/`Last-Modified`) `[ASSUMPTION]`; HTML — заголовки Drupal без втручання Nginx; `/doc/{mid}` і fallback — `no-store` (відповідальність Drupal). `sendfile on`, `tcp_nopush on`, `tcp_nodelay on`.
     3. Maintenance-прапорець: якщо існує файл `/etc/nginx/flags/maintenance` (read-only bind mount `/srv/drupal/run`, 5.2), усі запити повертають `503` з `Retry-After`, окрім `/healthz` і запитів із loopback (для контрольного smoke); перевірка на кожен запит, без reload. Drupal maintenance mode лишається другим шаром (5.6).
-    4. Змінні `NGX_OLD_SITE_DOMAIN`, `NGX_PROXY_CIDR`, `NGX_OPENCLOUD_HOST` задаються в `environment:` compose/стеку; окремого рендер-скрипта чи `entrypoint` немає.
-- **Файли / Директорії:** `docker/nginx/templates/default.conf.template`, `docker-compose.yml`
+    4. Змінні `NGX_OLD_SITE_DOMAIN`, `NGX_PROXY_CIDR`, `NGX_OPENCLOUD_HOST` задаються в `environment:` `docker-stack.yml`; окремого рендер-скрипта чи `entrypoint` немає.
+- **Файли / Директорії:** `docker/nginx/templates/default.conf.template`, `docker-stack.yml`
 - **Критерії прийняття (Acceptance Criteria):**
     - Відсутній `/sites/default/files/old/doc.pdf` → `302` на старий домен; відсутній `/sites/default/files/styles/x/y.jpg` → передається в Drupal; існуючий файл віддається Nginx без PHP.
     - `Cache-Control` статики відповідає політиці (версійована — `immutable`, PDF — `no-cache`).
@@ -817,14 +842,17 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     ```bash
     C='curl -s -o /dev/null -w %{http_code}'
-    docker compose exec -T nginx nginx -t
-    test "$($C http://localhost:8080/sites/default/files/old/missing.pdf)" = 302
-    curl -sI http://localhost:8080/sites/default/files/old/missing.pdf | grep -qi '^location: https://'
-    test "$($C http://localhost:8080/robots.txt)" = 200
-    curl -sI http://localhost:8080/core/misc/drupal.js | grep -qi 'cache-control:.*immutable'
-    touch data/run/maintenance
-    test "$($C http://localhost:8080/)" = 503 && test "$($C http://localhost:8080/healthz)" = 200
-    rm -f data/run/maintenance && test "$($C http://localhost:8080/)" = 200
+    swarm_exec nginx nginx -t
+    test "$($C "${SWARM_BASE_URL:?}/sites/default/files/old/missing.pdf")" = 302
+    curl -sI "${SWARM_BASE_URL:?}/sites/default/files/old/missing.pdf" | grep -qi '^location: https://'
+    test "$($C "${SWARM_BASE_URL:?}/robots.txt")" = 200
+    curl -sI "${SWARM_BASE_URL:?}/core/misc/drupal.js" | grep -qi 'cache-control:.*immutable'
+    # Погоджений drill; прапорець не повинен існувати до тесту.
+    test ! -e /srv/drupal/run/maintenance || exit 1
+    touch /srv/drupal/run/maintenance || exit 1
+    rc=0; { test "$($C "${SWARM_BASE_URL:?}/")" = 503 && test "$($C "${SWARM_BASE_URL:?}/healthz")" = 200; } || rc=$?
+    rm -f /srv/drupal/run/maintenance || exit 1
+    test "$rc" -eq 0 && test "$($C "${SWARM_BASE_URL:?}/")" = 200
     ```
 
 ### [ ] Задача 3.4: `LegacyFallbackSubscriber` і `legacy_paths.php` у приватному томі
@@ -835,7 +863,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     1. Спершу тести (TDD). **Unit:** нормалізація шляху (`?query`, кінцевий `/`, регістр, URL-декодування, мовний префікс). **Functional (AC-06):** `GET`/`HEAD` шляху зі списку → `302` + `no-store, max-age=0`; невідомий → `404`; нова сторінка з тим самим шляхом → `200` без очищення кешу (BR-01); службові маршрути (`/admin`, `/user`, `/doc`, `/core`) не йдуть у fallback; **відсутній файл мапи → стандартна `404` без помилки**; пріоритет підписника вищий за HTML-підписники виключень ядра.
     2. Реалізувати підписник на `NotFoundHttpException` і нормалізатор (окремий клас без залежностей від Drupal — для Unit); мапа — перевернутий PHP-масив з `include` файлу `legacy_paths.php`, шлях до якого задається в `settings.php` (приватний том `/var/www/private/legacy_paths.php`); `page_cache_kill_switch`.
     3. Створити фікстурний `tests/fixtures/legacy_paths.php`; реальний файл генерується в 3.10 і кладеться в приватний том, **не** в образ.
-    4. Описати в `docs/MIGRATION.md`: після оновлення файлу потрібен `docker kill -s USR2` для `php` (graceful reload скидає OPcache при `validate_timestamps=0`).
+    4. Описати в `docs/MIGRATION.md`: після оновлення файлу потрібен `docker kill -s USR2` для перевіреного контейнера `drupal_php` (ID через `swarm_id php`) (graceful reload скидає OPcache при `validate_timestamps=0`).
 - **Файли / Директорії:** `web/modules/custom/university_site/src/EventSubscriber/LegacyFallbackSubscriber.php`, `src/Service/LegacyPathNormalizer.php`, `university_site.services.yml`, `tests/src/{Unit,Functional}/`, `tests/fixtures/legacy_paths.php`, `docs/MIGRATION.md`
 - **Критерії прийняття (Acceptance Criteria):**
     - Усі пункти AC-06 покриті тестами; запит до таблиці `redirect` відсутній.
@@ -843,11 +871,11 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker compose exec -T php vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --filter LegacyPath
-    docker compose exec -T php vendor/bin/phpunit -c phpunit.xml.dist --testsuite functional --filter LegacyFallback
-    test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/old-page-from-fixture)" = 302
-    test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/definitely-unknown-path)" = 404
-    composer lint && composer stan
+    test_php vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --filter LegacyPath
+    test_php vendor/bin/phpunit -c phpunit.xml.dist --testsuite functional --filter LegacyFallback
+    test "$(curl -s -o /dev/null -w '%{http_code}' "${SWARM_BASE_URL:?}/old-page-from-fixture")" = 302
+    test "$(curl -s -o /dev/null -w '%{http_code}' "${SWARM_BASE_URL:?}/definitely-unknown-path")" = 404
+    test_php composer lint && test_php composer stan
     ```
 
 ### [ ] Задача 3.5: Інфраструктура міграції та джерела D7 (без окремих скриптів)
@@ -866,12 +894,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    D="docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush"
-    $D migrate:status
-    M="docker exec $(docker ps -qf name=drupal_mariadb) sh -c"
-    $M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"d7_source\""' | awk '$1>0{ok=1} END{exit !ok}'
-    $M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR drupal@\"%\""' | grep -q 'SELECT.*d7_source'
-    ! $M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR drupal@\"%\""' | grep -E 'd7_source.*(INSERT|UPDATE|DELETE)'
+    D migrate:status
+    M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=\"d7_source\""' | awk '$1>0{ok=1} END{exit !ok}'
+    M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR drupal@\"%\""' | grep -q 'SELECT.*d7_source'
+    ! M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR drupal@\"%\""' | grep -E 'd7_source.*(INSERT|UPDATE|DELETE)'
     ```
 
 ### [ ] Задача 3.6: Міграція файлів і медіа (`d7_news_files`, `d7_news_media_*`)
@@ -889,11 +915,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    D="docker compose exec -T php vendor/bin/drush"
-    $D migrate:import d7_news_files,d7_news_media_image,d7_news_media_document --limit=100
-    A=$($D sql:query "SELECT COUNT(*) FROM migrate_map_d7_news_files")
-    $D migrate:import d7_news_files --update --limit=100
-    B=$($D sql:query "SELECT COUNT(*) FROM migrate_map_d7_news_files"); test "$A" = "$B"
+    D migrate:import d7_news_files,d7_news_media_image,d7_news_media_document --limit=100
+    A=$(D sql:query "SELECT COUNT(*) FROM migrate_map_d7_news_files")
+    D migrate:import d7_news_files --update --limit=100
+    B=$(D sql:query "SELECT COUNT(*) FROM migrate_map_d7_news_files"); test "$A" = "$B"
     yamllint web/modules/custom/university_migrate/migrations/
     ```
 
@@ -912,9 +937,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker compose exec php vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --filter MediaToken
-    docker compose exec php vendor/bin/phpunit -c phpunit.xml.dist --testsuite kernel --filter MediaTokenReplace
-    composer lint && composer stan
+    test_php vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --filter MediaToken
+    test_php vendor/bin/phpunit -c phpunit.xml.dist --testsuite kernel --filter MediaTokenReplace
+    test_php composer lint && test_php composer stan
     ```
 
 ### [ ] Задача 3.8: Міграція новин `d7_news`
@@ -932,9 +957,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker compose exec php vendor/bin/drush migrate:import d7_news --limit=100
-    docker compose exec php vendor/bin/drush migrate:import d7_news --update --limit=100
-    docker compose exec php vendor/bin/drush sql:query "SELECT status, COUNT(*) FROM node_field_data WHERE type='news' GROUP BY status"
+    D migrate:import d7_news --limit=100
+    D migrate:import d7_news --update --limit=100
+    D sql:query "SELECT status, COUNT(*) FROM node_field_data WHERE type='news' GROUP BY status"
     ```
 
 ### [ ] Задача 3.9: PoC-прогін на 100 новинах і аудит IMCE
@@ -942,8 +967,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Є підтверджена на вибірці якість ETL і звіт про файли поза `file_managed`.
 - **Залежності:** 3.8
 - **Кроки реалізації:**
-    1. Прогнати міграцію на 100 новинах (включно з інлайн-картинками й токенами) на локальному середовищі.
-    2. Написати dev-скрипт аудиту `scripts/dev/audit-unmanaged-files.php` (`drush php:script`): знаходить файли в `sites/default/files`, відсутні в `file_managed`, і посилання на них у тілах; виводить звіт CSV у `migration/reports/`.
+    1. Прогнати міграцію на 100 новинах (включно з інлайн-картинками й токенами) на наявному staging Swarm.
+    2. Написати dev-скрипт аудиту `scripts/dev/audit-unmanaged-files.php` (`drush php:script` через погоджену тимчасову копію поза webroot на staging, не включати у runtime-образ; видалити після виконання): знаходить файли в `sites/default/files`, відсутні в `file_managed`, і посилання на них у тілах; виводить звіт CSV у `migration/reports/`.
     3. Перенести знайдені файли в `public://` 1:1, оновити звіт, повторити аудит до нуля незакритих позицій.
     4. Зафіксувати зауваження в `docs/MIGRATION.md`.
 - **Файли / Директорії:** `scripts/dev/audit-unmanaged-files.php`, `migration/reports/`, `docs/MIGRATION.md`
@@ -953,9 +978,17 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker compose exec php vendor/bin/drush php:script scripts/dev/audit-unmanaged-files.php
-    ls migration/reports/
-    docker compose exec php vendor/bin/drush sql:query "SELECT COUNT(*) FROM migrate_message_d7_news"
+    # Погоджений одноразовий аудит: передати перевірений скрипт у тимчасовий
+    # каталог контейнера поза webroot, виконати Drush та прибрати копію.
+    php_id=$(swarm_id php) || exit 1
+    audit_file=$(docker exec "$php_id" mktemp /tmp/audit-unmanaged.XXXXXX.php) || exit 1
+    rc=0
+    docker exec -i "$php_id" sh -c 'cat > "$1"' sh "$audit_file" < scripts/dev/audit-unmanaged-files.php &&
+        docker exec "$php_id" vendor/bin/drush php:script "$audit_file" || rc=$?
+    docker exec "$php_id" rm -f "$audit_file" || exit 1
+    test "$rc" -eq 0 || exit 1
+    ls /srv/drupal/migration/reports/
+    D sql:query "SELECT COUNT(*) FROM migrate_message_d7_news"
     ```
 
 ### [ ] Задача 3.10: Пасивний артефакт 301-редиректів, nginx-мапа та `legacy_paths.php` (лише опубліковані)
@@ -965,7 +998,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Залежності:** 3.8, 3.4
 - **Кроки реалізації:**
     1. Drush-команда `university-migrate:export-redirects`: джерела `old_source` (`/node/{old_nid}`, старі аліаси, історичні 301 D7) → `target_url` (`/news/YYYY-MM-DD/slug`), `status_code=301`; **лише новини зі `status = 1`**; виходи у `migration/reports/`: CSV, JSON і nginx `map`-include для старого сайту (окремого генератора-скрипта немає, 6.7).
-    2. Генератор `legacy_paths.php` (нормалізовані адреси D7 за форматом 3.4; лише `status = 1`): запис атомарно (`.tmp` + `rename`) у `/srv/drupal/data/private/legacy_paths.php`; після запису — `docker kill -s USR2` для контейнера `php` (graceful reload, OPcache).
+    2. Генератор `legacy_paths.php` (нормалізовані адреси D7 за форматом 3.4; лише `status = 1`): запис атомарно (`.tmp` + `rename`) у `/srv/drupal/data/private/legacy_paths.php`; після запису — `docker kill -s USR2` для перевіреного контейнера `drupal_php` (ID через `swarm_id php`) (graceful reload, OPcache).
     3. Команда `university-migrate:validate-redirects`: унікальність `old_source`, відсутність колізій `nid`, відсутні цілі, redirect loops. **Інваріант:** кількість рядків артефакту = незалежний SQL-підрахунок `DISTINCT` джерельних URL опублікованих новин із `d7_source`; жодного рядка для `status = 0`.
     4. Експорт і генерація повторюються в кожному дельта-запуску (новина, опублікована чи знята пізніше).
     5. Описати формат і порядок у `docs/MIGRATION.md`.
@@ -976,12 +1009,11 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    D="docker compose exec -T php vendor/bin/drush"
-    $D university-migrate:export-redirects
-    $D university-migrate:validate-redirects
-    ! $D pm:list --status=enabled --format=list | grep -qx redirect
-    test -s data/private/legacy_paths.php
-    ! grep -q 'status=0' migration/reports/redirects.csv
+    D university-migrate:export-redirects
+    D university-migrate:validate-redirects
+    ! D pm:list --status=enabled --format=list | grep -qx redirect
+    test -s /srv/drupal/data/private/legacy_paths.php
+    ! grep -q 'status=0' /srv/drupal/migration/reports/redirects.csv
     ```
 
 ### [ ] Задача 3.11: Репетиція повної міграції на staging та перевірка AC-04/AC-05
@@ -1000,11 +1032,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    D="docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush"
-    $D migrate:import --all --update
-    $D migrate:status
-    $D sql:query "SELECT status, COUNT(*) FROM node_field_data WHERE type='news' GROUP BY status"
-    $D university-migrate:validate-redirects
+    D migrate:import --all --update
+    D migrate:status
+    D sql:query "SELECT status, COUNT(*) FROM node_field_data WHERE type='news' GROUP BY status"
+    D university-migrate:validate-redirects
     df -h /srv/drupal | tail -n 1
     ```
 
@@ -1026,7 +1057,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker compose exec -T php vendor/bin/phpunit -c phpunit.xml.dist --filter OpenCloudParser
+    test_php vendor/bin/phpunit -c phpunit.xml.dist --filter OpenCloudParser
     ```
 
 **Quality Gate Фази 3.**
@@ -1038,7 +1069,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 ## Фаза 4: Автентифікація, безпека та секрети
 
-**Скоуп.** SSO Entra ID, синхронізація ролі `administrator`, hardening `settings.php` і Nginx, CSP, каталог секретів, SOPS-файли, перший скрипт Категорії 1б — `reconcile-sops-secrets.sh`. *Поза скоупом:* Swarm-стек, оркестратор, CI/CD (Фаза 5).
+**Скоуп.** SSO Entra ID, синхронізація ролі `administrator`, hardening `settings.php` і Nginx, CSP, каталог секретів, SOPS-файли, перший скрипт Категорії 1б — `reconcile-sops-secrets.sh`. *Поза скоупом:* фіналізація Swarm-стеку, оркестратор, CI/CD (Фаза 5); поточний staging Swarm використовується.
 
 **Архітектурні рішення.**
 - SSO: single-tenant, Authorization Code, `state` + `nonce` (+ PKCE S256, якщо дозволяє модуль із PoC 1.8); клейм `groups` — з ID token (`user_data`); прив'язка за `sub` у `authmap`; `uid=1` — лише локально.
@@ -1067,10 +1098,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    test -z "$(docker compose exec -T php vendor/bin/drush config:status --format=list)"
+    scripts/smoke.sh config
     php -r 'require "vendor/autoload.php"; $check = function ($data) use (&$check) { foreach ($data as $key => $value) { if ($key === "client_secret" && $value !== null && $value !== "") return false; if (is_array($value) && !$check($value)) return false; } return true; }; foreach (glob("config/sync/*.yml") as $file) { if (!$check(\Symfony\Component\Yaml\Yaml::parseFile($file))) exit(1); }'
     ! grep -rqF "$ENTRA_TENANT_ID" config/sync
-    R=$(curl -s -o /dev/null -w '%{redirect_url}' "https://stg.site.edu.ua/openid-connect/<client_id>")
+    R=$(curl -s -o /dev/null -w '%{redirect_url}' "${STAGING_URL:?}/openid-connect/<client_id>")
     echo "$R" | grep -q "login.microsoftonline.com/$ENTRA_TENANT_ID/" && echo "$R" | grep -q 'state=' && echo "$R" | grep -q 'nonce='
     gitleaks detect --source .
     # ручна перевірка (AC-03): повний цикл входу/виходу з тестовими обліковками на staging
@@ -1092,9 +1123,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker compose exec php vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --filter EntraGroup
-    docker compose exec php vendor/bin/phpunit -c phpunit.xml.dist --testsuite kernel --filter EntraGroupSync
-    composer lint && composer stan
+    test_php vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --filter EntraGroup
+    test_php vendor/bin/phpunit -c phpunit.xml.dist --testsuite kernel --filter EntraGroupSync
+    test_php composer lint && test_php composer stan
     ```
 
 ### [ ] Задача 4.3: Hardening `settings.php` і Drupal-конфігурації
@@ -1115,9 +1146,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: evil.example' http://localhost:8080/
-    docker compose exec php vendor/bin/drush cget dblog.settings row_limit
-    docker compose exec php vendor/bin/drush config:status
+    # Прямий запит до Nginx, минаючи Traefik; підтвердити Drupal HTTP 400.
+    test "$(swarm_exec nginx curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8080/)" = 400
+    D cget dblog.settings row_limit
+    scripts/smoke.sh config
     ```
 
 ### [ ] Задача 4.4: Security-налаштування Nginx (збалансований deny-list)
@@ -1138,9 +1170,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker compose exec nginx nginx -t
-    shellcheck scripts/smoke.sh && scripts/smoke.sh security http://localhost:8080
-    for p in /update.php /vendor/autoload.php /composer.json /core/CHANGELOG.txt /sites/default/files/php/x /sites/default/files/x.php; do c=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$p"); case "$c" in 403|404) ;; *) echo "FAIL $p -> $c"; exit 1;; esac; done
+    swarm_exec nginx nginx -t
+    shellcheck scripts/smoke.sh && scripts/smoke.sh security "${SWARM_BASE_URL:?}"
+    for p in /update.php /vendor/autoload.php /composer.json /core/CHANGELOG.txt /sites/default/files/php/x /sites/default/files/x.php; do c=$(curl -s -o /dev/null -w '%{http_code}' "${SWARM_BASE_URL:?}$p"); case "$c" in 403|404) ;; *) echo "FAIL $p -> $c"; exit 1;; esac; done
     ```
 
 ### [ ] Задача 4.5: CSP/CORS allowlist, Text Formats і аудит прав
@@ -1159,9 +1191,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    curl -sI http://localhost:8080/ | grep -i 'content-security-policy'
-    ! curl -sI http://localhost:8080/ | grep -i 'content-security-policy' | grep -F '*'
-    docker compose exec php vendor/bin/phpunit -c phpunit.xml.dist --testsuite kernel --filter TextFormatXss
+    curl -sI "${SWARM_BASE_URL:?}/" | grep -i 'content-security-policy'
+    ! curl -sI "${SWARM_BASE_URL:?}/" | grep -i 'content-security-policy' | grep -F '*'
+    test_php vendor/bin/phpunit -c phpunit.xml.dist --testsuite kernel --filter TextFormatXss
     ```
 
 ### [ ] Задача 4.6: Каталог секретів, `.sops.yaml`, `env.*.enc`, `verify-env.sh`
@@ -1228,7 +1260,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Архітектурні рішення.**
 - Образи імутабельні: код — в образі, `validate_timestamps=0`; пара `drupal-php:<release>` + `drupal-nginx:<release>` збирається з одного коміту. Конфіг Nginx — шаблон образу з `environment:` (без хостового рендера); `legacy_paths.php` — у томі (D14), не в образі.
-- Порядок `deploy_swarm` (суворий): **flock** (єдиний власник — оркестратор, на весь прогін) → Категорія 1а (`preflight-checks.sh`) → Категорія 1б (`init-volumes.sh`) → Secrets Reconciliation (`reconcile-sops-secrets.sh … --apply` → `--mapping-file`) → фінальна верифікація політик (`verify-policies.sh`) → `docker compose --env-file … config` → `scripts/release-drupal.sh` (усередині — `docker stack deploy`, D4).
+- Порядок `deploy_swarm` (суворий): **flock** (єдиний власник — оркестратор, на весь прогін) → Категорія 1а (`preflight-checks.sh`) → Категорія 1б (`init-volumes.sh`) → Secrets Reconciliation (`reconcile-sops-secrets.sh … --apply` → `--mapping-file`) → `docker stack config --compose-file docker-stack.yml` (allowlisted env-змінні) → фінальна верифікація політик (`verify-policies.sh`) → `scripts/release-drupal.sh` (усередині — `docker stack deploy`, D4).
 - Мережі, потрібні стеку, готуються автоматично під час деплою: Swarm створює внутрішню мережу стеку, а bootstrap ідемпотентно створює відсутню виділену ingress overlay (`drupal-net` в обох середовищах), перевіряє параметри наявної мережі та завершується з помилкою при несумісності. Спільні мережі Traefik і Cloudflare мають власника; не змінювати їх і не підключати Traefik автоматично без узгодженого механізму. Перехід на нову ingress-мережу потребує узгодженого підключення Traefik і перевірки маршруту.
 - `release-drupal.sh` і `rollback-drupal.sh` самі не беруть блокування, якщо його вже тримає оркестратор (`DEPLOY_LOCK_HELD=1`); при ручному запуску беруть той самий lock — конкуренції двох незалежних блокувань немає.
 - Стан релізу (D11): `/srv/drupal/releases/<stack>/<release>.stack.yml` (образи за digest, імена версійованих секретів, без значень) + `<release>.state` (`STATUS=started|deployed|failed|rolled_back`, `PREV_RELEASE`, `DB_DUMP`, `UPDATEDB_RAN`, `STACK_SHA256`) + файл `CURRENT`; усе пишеться через `.tmp` + `mv`. Окремої БД для керування релізами немає.
@@ -1236,7 +1268,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - Заморозка запису на час міграції схеми — прапорець Nginx `/srv/drupal/run/maintenance` (повертає `503` усім, крім `/healthz` і loopback), Drupal maintenance mode — другий шар: він не зупиняє привілейованих користувачів.
 - Cloudflare Tunnel (D10): на Traefik немає TLS-міток; `503`-перевірка ходить напряму на Nginx/Traefik; вимоги до Cloudflare й `trustedIPs` перевіряються в 5.9.
 
-**Edge cases.** Перший деплой на порожню ноду (немає стеку, немає схеми БД → гілка «first install» без maintenance/дампу, `cron` стартує з 0 реплік і масштабується після `drush deploy`, інакше `unhealthy` до 15 хв); паралельний запуск; відсутній тег одного з двох образів; мало місця на диску; збій на будь-якому кроці 2–10 (повний відкат); повторний запуск того самого релізу (пропуск лише при `STATUS=deployed` і тому ж `STACK_SHA256`, інакше — перевірка стану або `--force`); зміна секрету чи стек-файлу без зміни тегу; `docker compose config` змінює/нормалізує стек-файл (контролює `verify-policies.sh`); `SERVER_ENV` ≠ `ENVIRONMENT_NAME`; користувач `backup` відсутній у вже ініціалізованій БД.
+**Edge cases.** Перший деплой на порожню ноду (немає стеку, немає схеми БД → гілка «first install» без maintenance/дампу, `cron` стартує з 0 реплік і масштабується після `drush deploy`, інакше `unhealthy` до 15 хв); паралельний запуск; відсутній тег одного з двох образів; мало місця на диску; збій на будь-якому кроці 2–10 (повний відкат); повторний запуск того самого релізу (пропуск лише при `STATUS=deployed` і тому ж `STACK_SHA256`, інакше — перевірка стану або `--force`); зміна секрету чи стек-файлу без зміни тегу; `docker stack config` змінює/нормалізує стек-файл (контролює `verify-policies.sh`); `SERVER_ENV` ≠ `ENVIRONMENT_NAME`; користувач `backup` відсутній у вже ініціалізованій БД.
 
 ### [ ] Задача 5.1: Production-таргети Dockerfile (non-root, імутабельність, digest)
 
@@ -1276,13 +1308,14 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     6. Образи — `${IMAGE_PHP}`, `${IMAGE_NGINX}` (`image@sha256` із 5.6); кількість реплік `cron` — `${CRON_REPLICAS:-1}` (first install ставить 0).
 - **Файли / Директорії:** `docker-stack.yml`, `.env.example`
 - **Критерії прийняття (Acceptance Criteria):**
-    - `docker compose --env-file … -f docker-stack.yml config` проходить; `yamllint` чистий.
+    - `docker stack config --compose-file docker-stack.yml` проходить; `yamllint` чистий.
     - У відрендереному файлі: `failure_action: pause`, немає `tls`/`certresolver`, немає опублікованих портів `mariadb`/`php`, немає значень секретів.
 - **Перевірка (Validation):**
 
     ```bash
     yamllint docker-stack.yml
-    R=$(docker compose --env-file /dev/shm/drupal.env -f docker-stack.yml config)
+    # Попередньо завантажити лише дозволені змінні маніфесту без source.
+    R=$(docker stack config --compose-file docker-stack.yml) || exit 1
     echo "$R" | grep -q 'failure_action: pause'
     ! echo "$R" | grep -Eqi 'certresolver|\.tls'
     ! echo "$R" | grep -E 'published' | grep -Ev '^\s*#'
@@ -1314,7 +1347,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Каталоги даних, прапорців і релізів готуються ідемпотентно перед деплоєм; рендера конфігів немає (Nginx-конфіг рендерить сам образ).
 - **Залежності:** 5.2
 - **Кроки реалізації:**
-    1. `scripts/init-volumes.sh` (**1б**): `mkdir -p` для `/srv/drupal/{data/{mariadb,public,private,run},migration/{source,reports},backups/{db,borg},releases}`, власник/права (`www-data`, `mariadb`-UID, `private/` поза webroot), `migration/source` — read-only; ідемпотентно створює відсутню виділену ingress overlay, перевіряє її driver/scope і не змінює несумісну наявну мережу; параметри читає з `$ORCHESTRATOR_ENV_FILE` через `grep`/`cut`, без `source`.
+    1. `scripts/init-volumes.sh` (**1б**): `mkdir -p` для `/srv/drupal/{data/{mariadb,public,private},run,migration/{source,reports},backups/{db,borg},releases}`, власник/права (`www-data`, `mariadb`-UID, `private/` поза webroot), `migration/source` — read-only; ідемпотентно створює відсутню виділену ingress overlay, перевіряє її driver/scope і не змінює несумісну наявну мережу; параметри читає з `$ORCHESTRATOR_ENV_FILE` через `grep`/`cut`, без `source`.
     2. Негативні сценарії: відсутній env-файл, відсутня змінна → `exit != 0`.
     3. Розділ у `docs/scripts_runbook.md`.
 - **Файли / Директорії:** `scripts/init-volumes.sh`, `docs/scripts_runbook.md`
@@ -1385,8 +1418,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Кроки реалізації:**
     1. Отримує `ORCHESTRATOR_ENV_FILE`, `ENVIRONMENT_NAME` (`development` | `production`), `ORCHESTRATOR_MODE=swarm`, `STACK_NAME`; відмовляється працювати за іншого `ORCHESTRATOR_MODE`.
     2. Бере `flock` на `/var/lock/drupal-deploy-<stack>.lock` на весь прогін (охоплює reconcile секретів, `init-volumes`, release і rollback), виставляє `DEPLOY_LOCK_HELD=1` для дочірніх скриптів.
-    3. Порядок `deploy_swarm`: 1а (`preflight-checks.sh`) → 1б (`init-volumes.sh`, з bootstrap ingress-мережі) → `reconcile-sops-secrets.sh … --apply --mapping-file …` → `verify-policies.sh` → `docker compose --env-file … config` → `release-drupal.sh`; до релізу перевірити доступність Traefik у цій мережі.
-    4. Зупинка на першому ненульовому коді; для `production` передає `--approval-context` у reconcile. Сам не читає значень секретів і не використовує `source` на env-файлі.
+    3. Порядок `deploy_swarm`: 1а (`preflight-checks.sh`) → 1б (`init-volumes.sh`, з bootstrap ingress-мережі) → `reconcile-sops-secrets.sh … --apply --mapping-file …` → `docker stack config --compose-file docker-stack.yml` (allowlisted env-змінні) → `verify-policies.sh` → `release-drupal.sh`; до релізу перевірити доступність Traefik у цій мережі.
+    4. Для рендерингу передавати лише дозволені змінні маніфесту та імена секретів із перевірених даних/мапінгу, без `source` і без значень секретів; перевірити й передати в release той самий відрендерений файл, уникнути повторної інтерполяції (перевірити екранування долара та digest на 5.2). Зупинка на першому ненульовому коді; для `production` передає `--approval-context` у reconcile. Сам не читає значень секретів і не використовує `source` на env-файлі.
 - **Файли / Директорії:** `scripts/deploy-orchestrator-swarm.sh`, `docs/scripts_runbook.md`
 - **Критерії прийняття (Acceptance Criteria):**
     - Порядок кроків підтверджений логом; збій 1а не запускає `init-volumes`/reconcile; другий паралельний прогін відхиляється одразу.
@@ -1395,7 +1428,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     ```bash
     shellcheck scripts/deploy-orchestrator-swarm.sh
-    ORCHESTRATOR_MODE=compose scripts/deploy-orchestrator-swarm.sh; test $? -ne 0
+    rc=0; ORCHESTRATOR_MODE=compose scripts/deploy-orchestrator-swarm.sh || rc=$?
+    test "$rc" -ne 0
     ORCHESTRATOR_ENV_FILE=/dev/shm/drupal.env ENVIRONMENT_NAME=development ORCHESTRATOR_MODE=swarm STACK_NAME=drupal scripts/deploy-orchestrator-swarm.sh --dry-run
     ```
 
@@ -1404,7 +1438,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Єдина post-deploy перевірка стану релізу у двох режимах без залежності від edge-кешу Cloudflare.
 - **Залежності:** 3.1, 4.4, 2.6
 - **Кроки реалізації:**
-    1. Режим `maintenance`: **напряму на Nginx** (`docker exec` у контейнері `nginx` до `127.0.0.1:8080` або локальний entrypoint Traefik із заголовком `Host`, не через зовнішній домен Cloudflare): `/` → `503` для анонімів, `/healthz` → `200`, `drush status`, режим `config`.
+    1. Режим `maintenance`: **напряму на Nginx** (через погоджений не-loopback ingress із коректним `Host`, не через зовнішній домен Cloudflare; loopback лише для контрольних запитів, які мають обходити прапорець): `/` → `503` для анонімів, `/healthz` → `200`, `drush status`, режим `config`.
     2. Режим `public`: ті самі локальні шляхи після відкриття трафіку — AC-06, AC-07, AC-08 (`/doc/{mid}` → `302` + `no-store`), AC-11 (режими `security`, `seo`); опційний `--external-url` додатково перевіряє AC-02 (HTTPS `200` через Cloudflare).
     3. Ненульовий код і зрозумілий текст за першої невдалої перевірки; режими `config`, `seo`, `security` (2.6, 3.1, 4.4) викликаються як функції того ж скрипта.
 - **Файли / Директорії:** `scripts/smoke.sh`, `docs/scripts_runbook.md`
@@ -1415,8 +1449,13 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     ```bash
     shellcheck scripts/smoke.sh
-    scripts/smoke.sh public --base-url http://127.0.0.1:8080 --external-url https://stg.site.edu.ua
-    touch /srv/drupal/run/maintenance; scripts/smoke.sh maintenance --base-url http://127.0.0.1:8080; rc=$?; rm -f /srv/drupal/run/maintenance; test $rc -eq 0
+    scripts/smoke.sh public --base-url "${SWARM_BASE_URL:?}" --external-url "${STAGING_URL:?}"
+    test ! -e /srv/drupal/run/maintenance || exit 1
+    test ! -e /srv/drupal/run/maintenance || exit 1
+    touch /srv/drupal/run/maintenance || exit 1
+    rc=0; scripts/smoke.sh maintenance --base-url "${SWARM_BASE_URL:?}" || rc=$?
+    rm -f /srv/drupal/run/maintenance || exit 1
+    test "$rc" -eq 0
     ```
 
 ### [ ] Задача 5.9: Staging: перехід на автоматизацію та drill (AC-01, AC-02, AC-09)
@@ -1438,9 +1477,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     ```bash
     docker stack ps drupal --no-trunc --filter desired-state=running
-    test "$(curl -s -o /dev/null -w '%{http_code}' https://stg.site.edu.ua/)" = 200
+    test "$(curl -s -o /dev/null -w '%{http_code}' "${STAGING_URL:?}/")" = 200
     ! nc -zv -w3 <staging-host> 3306 && ! nc -zv -w3 <staging-host> 9000
-    scripts/smoke.sh public --base-url http://127.0.0.1:8080 --external-url https://stg.site.edu.ua
+    scripts/smoke.sh public --base-url "${SWARM_BASE_URL:?}" --external-url "${STAGING_URL:?}"
     grep -q '^STATUS=deployed' "/srv/drupal/releases/drupal/$(cat /srv/drupal/releases/drupal/CURRENT).state"
     ```
 
@@ -1507,7 +1546,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     ```bash
     docker service logs drupal_nginx --tail 20 --raw | jq -e . >/dev/null
     for s in nginx php mariadb cron; do docker service inspect drupal_$s --format '{{.Spec.TaskTemplate.LogDriver.Options}}'; done
-    docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush cget dblog.settings row_limit
+    D cget dblog.settings row_limit
     ```
 
 ### [ ] Задача 6.2: Перевірка healthchecks і `cron` (AC-12)
@@ -1525,10 +1564,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker exec $(docker ps -qf name=drupal_cron) id
-    docker exec $(docker ps -qf name=drupal_cron) sh -c 'find /tmp/cron_ok -mmin -40 | grep -q .'
+    swarm_exec cron id
+    swarm_exec cron sh -c 'find /tmp/cron_ok -mmin -40 | grep -q .'
     docker stack ps drupal --format '{{.Name}} {{.CurrentState}}'
-    docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush sql:query "SELECT COUNT(*) FROM watchdog"
+    D sql:query "SELECT COUNT(*) FROM watchdog"
     ```
 
 ### [ ] Задача 6.3: `backup.sh` (Категорія 2): дамп БД + BorgBackup
@@ -1556,7 +1595,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     ! zcat /srv/drupal/backups/db/daily_*.sql.gz | grep -q 'd7_source'
     ! ls /dev/shm/env-* 2>/dev/null | grep -q .
     borg list /srv/drupal/backups/borg/ && borg info /srv/drupal/backups/borg/
-    ! docker exec $(docker ps -qf name=_mariadb) sh -c 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR backup@\"%\""' | grep -qE 'INSERT|UPDATE|DELETE|DROP|ALTER\'
+    ! M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW GRANTS FOR backup@\"%\""' | grep -qE 'INSERT|UPDATE|DELETE|DROP|ALTER\'
     ```
 
 ### [ ] Задача 6.4: `restore.sh` і повне відновлення на чистій ноді (AC-10)
@@ -1579,8 +1618,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     scripts/restore.sh development --archive <name>             # dry-run
     scripts/restore.sh development --archive <name> --apply
     diff <(sed -n '/BEGIN env-contract/,/END env-contract/p' scripts/backup.sh) <(sed -n '/BEGIN env-contract/,/END env-contract/p' scripts/restore.sh)
-    scripts/smoke.sh public --base-url https://stg.site.edu.ua
-    docker exec $(docker ps -qf name=_php) vendor/bin/drush sql:query "SELECT COUNT(*) FROM node_field_data"
+    scripts/smoke.sh public --base-url "${SWARM_BASE_URL:?}" --external-url "${STAGING_URL:?}"
+    D sql:query "SELECT COUNT(*) FROM node_field_data"
     ```
 
 ### [ ] Задача 6.5: Навантажувальний тест і тюнінг пам'яті (AC-13, R4)
@@ -1601,9 +1640,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     ```bash
     k6 run loadtest/profile.js --summary-export=/tmp/k6.json && jq '.metrics.http_req_failed, .metrics.http_req_waiting' /tmp/k6.json
-    docker stats --no-stream $(docker ps -qf name=drupal)
+    php_id=$(swarm_id php) && nginx_id=$(swarm_id nginx) && mariadb_id=$(swarm_id mariadb) && cron_id=$(swarm_id cron) || exit 1
+    docker stats --no-stream "$php_id" "$nginx_id" "$mariadb_id" "$cron_id"
     dmesg | grep -i 'out of memory' | wc -l
-    docker exec $(docker ps -qf name=drupal_php) sh -c 'ps -o rss= -C php-fpm | awk "{s+=\$1;n++} END{print s/n/1024\" MB avg\"}"'
+    swarm_exec php sh -c 'ps -o rss= -C php-fpm | awk "{s+=\$1;n++} END{print s/n/1024\" MB avg\"}"'
     ```
 
 ### [ ] Задача 6.6: Доступність, мобільність і SEO-приймання (AC-14 SEO, AC-15)
@@ -1622,9 +1662,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    for u in https://stg.site.edu.ua/ https://stg.site.edu.ua/news/<date>/<slug>; do npx lighthouse "$u" --only-categories=accessibility --output=json --quiet --chrome-flags="--headless" | jq -e '.categories.accessibility.score >= 0.9' >/dev/null || exit 1; done
-    npx @axe-core/cli https://stg.site.edu.ua/ --exit
-    scripts/smoke.sh seo https://stg.site.edu.ua
+    for u in "${STAGING_URL:?}/" "${NEWS_URL:?}" "${CANVAS_URL:?}"; do npx lighthouse "$u" --only-categories=accessibility --output=json --quiet --chrome-flags="--headless" | jq -e '.categories.accessibility.score >= 0.9' >/dev/null || exit 1; done
+    npx @axe-core/cli "${STAGING_URL:?}/" "${NEWS_URL:?}" "${CANVAS_URL:?}" --exit
+    scripts/smoke.sh seo "${STAGING_URL:?}"
     ```
 
 ### [ ] Задача 6.7: Консервація `old.site.edu.ua` (read-only + 301)
@@ -1635,7 +1675,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     1. Nginx `map`-include із 301-мапою генерує команда `university-migrate:export-redirects` (3.10); окремого скрипта-генератора немає, файл копіюється на сервер старого сайту.
     2. Конфіг старого сайту (шаблон у `docs/RUNBOOK.md`, веб-сервер — nginx `[ASSUMPTION]`): лише `GET`/`HEAD`, блокування логіну й адмінки, `X-Robots-Tag: noindex, follow`, `robots.txt` без `Disallow: /`, 301 за мапою (лише `status = 1`).
     3. Режим `old-site` у `scripts/smoke.sh` (**1а**): `POST` → `405`/`403`; `/user/login`, `/admin` заблоковані; заголовок `X-Robots-Tag`; `robots.txt`; вибірка редиректів `old → new` завершується `200` за ≤ 2 переходи без петель.
-    4. Застосувати на pre-production копії старого сайту; активація на реальному домені — у 6.10.
+    4. Застосувати на погодженому pre-production середовищі старого сайту (окремий від нового Drupal D7 endpoint; не створювати нову копію без дозволу); активація на реальному домені — у 6.10.
 - **Файли / Директорії:** `scripts/smoke.sh`, `docs/RUNBOOK.md`, `docs/scripts_runbook.md`, `migration/reports/`
 - **Критерії прийняття (Acceptance Criteria):**
     - AC-14 (консервація) і AC-05 (відсутність loops) підтверджені режимом `old-site`; у мапі немає знятих із публікації новин.
@@ -1646,7 +1686,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     shellcheck scripts/smoke.sh
     scripts/smoke.sh old-site https://old-stg.site.edu.ua
     curl -sIL --max-redirs 3 https://old-stg.site.edu.ua/node/123 | grep -q '^HTTP/.* 200'
-    ! grep -q 'status=0' migration/reports/redirects.csv
+    ! grep -q 'status=0' /srv/drupal/migration/reports/redirects.csv
     ```
 
 ### [ ] Задача 6.8: Production bring-up
@@ -1699,7 +1739,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Ціль:** Трафік перемкнуто на новий портал із дельта-міграцією, `old.site.edu.ua` переведено в read-only, прод-деплой через CI активовано.
 - **Залежності:** 6.7, 6.8, 6.9
 - **Кроки реалізації:**
-    1. Повний запуск міграції на production (за `docs/MIGRATION.md`); перевірка AC-04/AC-05; генерація `legacy_paths.php` у приватний том (без релізу образу) і `docker kill -s USR2` для `php`.
+    1. Повний запуск міграції на production (за `docs/MIGRATION.md`); перевірка AC-04/AC-05; генерація `legacy_paths.php` у приватний том (без релізу образу) і `docker kill -s USR2` для перевіреного контейнера `drupal_php` (ID через `swarm_id php`).
     2. Заморозка контенту D7 (15–30 хв), дельта-запуск (`high_water_property: changed`), перевірка лічильників, повторний експорт редиректів і `legacy_paths.php` (лише `status = 1`) + `USR2` — без перезбірки образів.
     3. Застосувати конфіг `old.site.edu.ua` (6.7) із 301-мапою; `smoke.sh old-site` на реальному домені.
     4. Перемкнути DNS/Traefik на новий портал; публічний smoke; план відкату cut-over (повернення DNS) підготований заздалегідь.
@@ -1711,7 +1751,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush migrate:status
+    D migrate:status
     scripts/smoke.sh old-site https://old.site.edu.ua
     scripts/smoke.sh public --base-url https://site.edu.ua
     gh run list --workflow main.yml --limit 3
@@ -1734,11 +1774,10 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Перевірка (Validation):**
 
     ```bash
-    D="docker exec $(docker ps -qf name=drupal_php) vendor/bin/drush"
-    ! $D pm:list --status=enabled --format=list | grep -Eq '^(migrate|migrate_plus|migrate_tools|migrate_upgrade|migrate_drupal|university_migrate)$'
+    ! D pm:list --status=enabled --format=list | grep -Eq '^(migrate|migrate_plus|migrate_tools|migrate_upgrade|migrate_drupal|university_migrate)$'
     ! grep -Eq 'migrate_(plus|tools|upgrade)|university_migrate' composer.json
     test ! -d web/modules/custom/university_migrate
-    ! docker exec $(docker ps -qf name=drupal_mariadb) sh -c 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW DATABASES"' | grep -qx d7_source
+    ! M 'MYSQL_PWD="$(cat /run/secrets/mariadb_root_password)" mariadb -uroot -N -e "SHOW DATABASES"' | grep -qx d7_source
     scripts/backup.sh production
     ```
 
