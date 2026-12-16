@@ -758,6 +758,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     Якщо розбіжності вже зафіксовано після зміни через UI, не створювати додатковий drift: використати наявний негативний доказ та повторити чисті перевірки після погодженого відновлення. Окремо перевірити негативні синтетичні фікстури й регресії; не редагувати вручну реальний `config/sync`.
 
+**Фінальний технічний аудит P2.6 (16.12.2026).** На `7edda735` / evidence `abab61ce`: два clean smoke exit 0, негативні Symfony/Docker checks, ShellCheck, Bash syntax та Gitleaks задокументовані; 64 PHP tests/864 assertions, PHPCS/PHPStan у заявленому обсязі, Swarm 4/4 та private stack render. Bodya UI_RESULT 4/4: Canvas 11 16/19 → 19/19 з першого запиту, page/news 16/17, точні URL/HTML, reload та publication isolation. Q11 пройдено у перевіреному обсязі. Драфт 12 і autosave збережено, 13 persisted state незмінний, історичного autosave baseline немає. Технічне приймання у перевіреному обсязі готове; чекбокс відкритий до рішення власника щодо цього обмеження та підтвердження наявних Hadolint/Yamllint результатів для змінених Dockerfile/stack. Повний повторний deploy/UI не потрібен. Докази: [активний changelog](changelogs/CHANGELOG_2026_VOL_02.md), [AI translation PoC](poc/page-ai-translation.md#p26-final-regression-2026-12-16). P2.6 підтримує AC-11/AC-14; глобальні AC не закривати до відповідних етапів.
+
 **Quality Gate Фази 2.**
 1. Новина створюється, публікується й отримує аліас `/news/YYYY-MM-DD/slug`; `cloud_document` відхиляє всі небезпечні URL (Kernel-тести зелені).
 2. `drush config:status` чистий, у `config/sync` немає секретів; ролі редакторів без `administer *`.

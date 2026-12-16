@@ -2,6 +2,16 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Final P2.6 technical audit and UI regression acceptance
+
+- **Reviewed:** implementation `7edda7352a01f1e24033f50ab177dbb98f731086`, server evidence `abab61ceb93d19b1a40e8fc90bd971a39973c786`, Bodya final UI_RESULT. Only documentation changed in this audit.
+- **UI (reported):** 4/4 PASS, all three AI scenarios first request. Canvas 11 EN draft 16/19 → 19/19, reload, exact Hero URI and semantic rich text, anonymous UK/EN main HTML unchanged. Synthetic nodes 16/17 pass page/news HTML, three exact href, reload and unpublished EN access isolation. No provider errors or retries. No owner draft changes, no EN publication or cleanup; 11/14–17 synthetic evidence retained.
+- **Code review:** narrow source-backed HTTP(S) link copy in version-pinned Canvas Translate patch; stored component version/type/schema and original URI required. Existing shared guard/filtering retained. No new packages. Previous cardinality failure not reproduced; exact original cause/internal branch not traced.
+- **Server (reported):** 64 PHP tests/864 assertions, PHPCS/PHPStan in reported scope, two clean smoke exits 0, four services 1/1, private rendered image/replica/environment/secret-name parity including MariaDB pinned digest. Previous ShellCheck/Bash/Gitleaks and Symfony/Docker negative results retained. No full stack deploy/network verification or independent server rerun. Exact final Hadolint/Yamllint results not explicit.
+- **Drafts:** page 12 revision/hash and autosave 59c1e2e13a7943ff preserved; page 13 revision/hash unchanged, no autosave observed, pre-reconciliation autosave unknown. Q11 remains accepted in tested scope.
+- **Status:** technical acceptance ready; P2.6 remains open for owner disposition of historical page 13 limitation and applicable lint evidence confirmation. Phase 2 Quality Gate separate. No production authorization.
+- **Rollback:** revert documentation commit; no runtime changes.
+
 ## 2026-12-16 — Record P2.6 release verification evidence
 
 - **Release:** Staging PHP/cron `sha256:dbdbdab7a775e8e889cdcb30d489061656b4fe9fbd03b28f6d699483617b0614`; Nginx `sha256:470d1c14743e87e4180b7e5df1bdcd9b76d536623b28e1091a601a0d05a3d165`; MariaDB `mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476`. All four services report 1/1. The release PHP controller hash matches the tested patched controller.
