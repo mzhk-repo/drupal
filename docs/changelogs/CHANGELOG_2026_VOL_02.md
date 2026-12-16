@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Correct EN AI prompt and record staging deployment inputs
+
+- **Change:** With owner approval, copy the validated P2.5.3 base prompt to the English language override via Drupal API and export configuration with Drush. Only the English prompt YAML changed; Gitleaks and the credential scanner passed. Operator built and deployed PHP/cron `sha256:ecf913ce73a3099dace18a825b73bc9e6aef157749cd3e43845a26ba1c340458`.
+- **Inputs:** Owner selected ignored `/opt/drupal/.env` for temporary staging inputs pending the SOPS roadmap phase. Preserve existing entries, restrict permissions to 0600, add live-derived non-secret references and update the PHP image input after deployment. The file contains sensitive values; no secret values are documented here. Private stack rendering showed the MariaDB tag differs from the live digest; reconcile before any full stack deploy.
+- **Verification:** Two config smoke runs passed; PHP, cron, Nginx and MariaDB are 1/1 healthy and home HTTP 200. EN override equals base prompt after deployment. Saved entities for Canvas pages 12 and 13 retain their pre-deployment revision IDs and hashes. A Symfony YAML unreadable-file fixture returned the expected scanner error 4.
+- **Limits:** No import/cache-rebuild persistence check or targeted page, news and Canvas AI translation UI regressions have been performed for this release. Autosave preservation is not established by entity hashes. P2.6 remains open for owner-requested final audit.
+- **Rollback:** Restore previous PHP/cron digest `sha256:c7381682f1fb6491b8e5972401e2dbff91dd24dfefd32f376650a455080e6ea9` and corresponding deployment input, after reviewing the changed EN override and active configuration. Do not overwrite content or import configuration without a reviewed recovery plan.
+
 ## 2026-12-16 — Independent P2.6 audit and UI acceptance evidence
 
 - **Reviewed:** `f87d37d8751fb3129c28268b4576cf3d04c4ddb5` and Bodya UI_RESULT P2.6. No code, configuration, data, or deployment changes in this audit.
