@@ -11,6 +11,7 @@ use Drupal\Component\Uuid\UuidInterface;
 use Drupal\Tests\UnitTestCase;
 use Drupal\university_site\Translation\TranslationUrlGuard;
 use Drupal\university_site\Translation\TranslationUrlSubscriber;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -138,6 +139,93 @@ final class TranslationUrlGuardTest extends UnitTestCase {
       $input->getMessages()[0]->getText() . ' <a href="/added">Added</a>',
       $metadata,
     );
+  }
+
+  /**
+   * Preserves source order across plain URLs, attributes and messages.
+   *
+   * @param string[] $texts
+   *   Source messages in order.
+   */
+  #[DataProvider('sourceOrderCases')]
+  public function testSourceOrder(array $texts): void {
+    $guard = $this->createGuard();
+    $input = new ChatInput(array_map(
+      static fn(string $text): ChatMessage => new ChatMessage('user', $text),
+      $texts,
+    ));
+    $guard->protect($input);
+    $metadata = $input->getRequestMetadataValue(TranslationUrlGuard::METADATA_KEY);
+    self::assertIsArray($metadata);
+    $protected = implode("\n", array_map(
+      static fn(ChatMessage $message): string => $message->getText(),
+      $input->getMessages(),
+    ));
+    self::assertSame(implode("\n", $texts), $guard->restore($protected, $metadata));
+  }
+
+  /**
+   * Supplies URL order and standalone URL cases.
+   *
+   * @return array<string, array{string[]}>
+   *   Source messages.
+   */
+  public static function sourceOrderCases(): array {
+    $url = 'https://ui-p254.example/docs?v=%D1%82%D0%B5%D1%81%D1%82&mode=full#chapter';
+    return [
+      'standalone' => [[$url]],
+      'plain before attribute' => [[$url . ' <a href="/news">News</a>']],
+      'attribute before plain' => [['<a href="/news">News</a> ' . $url]],
+      'interleaved repeated URL' => [[$url . ' <a href="' . $url . '">Link</a> ' . $url]],
+      'multiple messages' => [[$url . ' <a href="/news">News</a>', '<img src="/image"> ' . $url]],
+    ];
+  }
+
+  /**
+   * Rejects missing, duplicated or changed tokens without leaking their values.
+   */
+  #[DataProvider('damagedTokenCases')]
+  public function testRejectsDamagedTokens(string $kind, int $occurrences): void {
+    $guard = $this->createGuard();
+    $input = new ChatInput([new ChatMessage('user', 'https://source.example/a')]);
+    $guard->protect($input);
+    $metadata = $input->getRequestMetadataValue(TranslationUrlGuard::METADATA_KEY);
+    self::assertIsArray($metadata);
+    $token = $input->getMessages()[0]->getText();
+    $output = match ($kind) {
+      'missing' => 'Translated',
+      'duplicate' => $token . ' ' . $token,
+      'modified' => strtolower($token),
+      default => throw new \LogicException('Unknown token mutation.'),
+    };
+    $this->expectException(\RuntimeException::class);
+    $this->expectExceptionMessage(sprintf('Token index 0: %d occurrences.', $occurrences));
+    $guard->restore($output, $metadata);
+  }
+
+  /**
+   * Supplies damaged-token cases.
+   *
+   * @return array<string, array{string, int}>
+   *   Mutation and expected number of exact token occurrences.
+   */
+  public static function damagedTokenCases(): array {
+    return [
+      'missing' => ['missing', 0],
+      'duplicate' => ['duplicate', 2],
+      'modified' => ['modified', 0],
+    ];
+  }
+
+  /**
+   * Rejects invalid UTF-8 instead of silently dropping source text.
+   */
+  public function testRejectsInvalidSourceEncoding(): void {
+    $guard = $this->createGuard();
+    $input = new ChatInput([new ChatMessage('user', "\xFF")]);
+    $this->expectException(\RuntimeException::class);
+    $this->expectExceptionMessage('Could not protect URLs for AI translation.');
+    $guard->protect($input);
   }
 
   /**

@@ -2,6 +2,15 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Preserve source URL order and investigate Canvas AI regression
+
+- **Evidence:** At `edbf20d0`, EN prompt matches base. Bodya targeted acceptance passes synthetic page 14/news 15, but Canvas 11 bulk AI remains 16/19 after clearing three fields; token cardinality rejection (watchdog 15259/15260). Public UK/EN unchanged, owner drafts untouched. Cause and failing field unknown; no proof the prompt caused it.
+- **Change:** Correct independently reproduced URL-token order mismatch in mixed plain/attribute text. Reject invalid UTF-8 before the second regex; add non-sensitive token index/occurrence diagnostics. Exact-once/order/URL checks remain. Extend unit tests for source order, standalone URL, repeated source URL, missing/duplicate/changed tokens and invalid encoding.
+- **Verification:** PHP 8.4.24 harness with ChatInput/Uuid stubs on original Git blob 11/14, corrected 14/14; three ordering failures removed. Three additional encoding/diagnostic cases passed (17/17 total). PHP syntax passed. Drupal PHPUnit/PHPCS/PHPStan and live provider pipeline pending. This fix is not evidence of Canvas cardinality recovery. Runtime must isolate affected fields and token survival without logging payloads, credentials or raw tokens.
+- **Deployment contract:** Require `MARIADB_IMAGE` in Swarm and document it in .env.example/SPEC/ROADMAP/runbook. Preserve exact approved existing MariaDB 11.4 digest in staging inputs; required interpolation rejects absent/empty, runbook verifies digest and parity. No live database update, restart or full stack deploy performed. Changed MariaDB YAML scalar parsed locally; actual Swarm rendering pending.
+- **Status:** P2.6 remains open. Operator reported two clean smoke checks, unreadable YAML fixture exit 4; earlier runtime Q11/Symfony tests passed in reported scope. Page 13 historical autosave unknown. Repeat targeted Canvas acceptance and assess shared guard regression scope; no production authorization.
+- **Rollback:** Revert this commit after review; if a later runtime release is deployed, coordinate image and active configuration rollback, preserve drafts. No staging changes by this audit.
+
 ## 2026-12-16 — Correct EN AI prompt and record staging deployment inputs
 
 - **Change:** With owner approval, copy the validated P2.5.3 base prompt to the English language override via Drupal API and export configuration with Drush. Only the English prompt YAML changed; Gitleaks and the credential scanner passed. Operator built and deployed PHP/cron `sha256:ecf913ce73a3099dace18a825b73bc9e6aef157749cd3e43845a26ba1c340458`.

@@ -1305,7 +1305,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     3. Bind mounts: `/srv/drupal/data/{mariadb,public,private}`, `/srv/drupal/run` → `/etc/nginx/flags` (**read-only**, лише для `nginx`), `/srv/drupal/migration/{source,reports}`, `/srv/drupal/backups/{db,borg}`.
     4. Secrets `external: true` з іменами зі змінних `DRUPAL_DB_PASSWORD_SECRET_NAME`, `MARIADB_ROOT_PASSWORD_SECRET_NAME`, `DRUPAL_DB_BACKUP_PASSWORD_SECRET_NAME`, `DRUPAL_HASH_SALT_SECRET_NAME`, `ENTRA_CLIENT_SECRET_SECRET_NAME` і `target` = логічне ім'я (`/run/secrets/<logical_name>`).
     5. Traefik-мітки на `nginx`: `Host` із `SITE_DOMAIN`, entrypoint `web`, **без** `tls` і `certresolver` (TLS завершується на Cloudflare, D10); `NGX_*` — у `environment:` (`nginx`).
-    6. Образи — `${IMAGE_PHP}`, `${IMAGE_NGINX}` (`image@sha256` із 5.6); кількість реплік `cron` — `${CRON_REPLICAS:-1}` (first install ставить 0).
+    6. Образи — `${IMAGE_PHP}`, `${IMAGE_NGINX}` (`image@sha256` із 5.6); MariaDB 11.4 LTS — обов'язковий `${MARIADB_IMAGE}` за погодженим digest, без mutable default; звичайний Drupal deploy не оновлює БД; кількість реплік `cron` — `${CRON_REPLICAS:-1}` (first install ставить 0).
 - **Файли / Директорії:** `docker-stack.yml`, `.env.example`
 - **Критерії прийняття (Acceptance Criteria):**
     - `docker stack config --compose-file docker-stack.yml` проходить; `yamllint` чистий.
@@ -1327,7 +1327,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Залежності:** 5.2
 - **Кроки реалізації:**
     1. `scripts/preflight-checks.sh` (**1а**): лише **передумови** — мітка ноди `drupal=primary`; існування й можливість запису в `/srv/drupal` (самі підкаталоги створює `init-volumes.sh`); вільне місце на диску (поріг у змінній); доступність Swarm і перевірка сумісності наявної ingress overlay; відсутність цієї мережі допускається до bootstrap; нормалізований `SERVER_ENV` = `ENVIRONMENT_NAME`; наявність обох тегів образів у реєстрі. **Не** читає секрети, **без** блоку SOPS.
-    2. `scripts/verify-policies.sh` (**1а**, post-reconcile): на відрендереному стеку — `mariadb`/`php` без `ports`, секрети лише `external` і лише імена з мапінгу, `drupal_internal` не `internal`, `failure_action: pause`, немає TLS-міток, ліміти пам'яті задані, образи мають однаковий тег/digest-пару; а також існування й права каталогів, створених `init-volumes.sh`. Значення секретів не читає.
+    2. `scripts/verify-policies.sh` (**1а**, post-reconcile): на відрендереному стеку — `mariadb`/`php` без `ports`, секрети лише `external` і лише імена з мапінгу, `drupal_internal` не `internal`, `failure_action: pause`, немає TLS-міток, ліміти пам'яті задані, PHP/Nginx мають узгоджену пару тегів/digest, MariaDB — окремий погоджений 11.4 digest (на звичайному релізі збігається з чинним); а також існування й права каталогів, створених `init-volumes.sh`. Значення секретів не читає.
     3. Негативні сценарії для обох; розділи в `docs/scripts_runbook.md`.
 - **Файли / Директорії:** `scripts/preflight-checks.sh`, `scripts/verify-policies.sh`, `docs/scripts_runbook.md`
 - **Критерії прийняття (Acceptance Criteria):**

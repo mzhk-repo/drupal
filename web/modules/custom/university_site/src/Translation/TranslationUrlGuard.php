@@ -23,6 +23,7 @@ final class TranslationUrlGuard {
    */
   public function protect(ChatInput $input): void {
     $urls = [];
+    $orderedUrls = [];
     $messages = $input->getMessages();
     $prefix = '__DRUPAL_AI_URL_' . strtoupper(str_replace('-', '_', $this->uuid->generate())) . '_';
 
@@ -40,23 +41,38 @@ final class TranslationUrlGuard {
         },
         $message->getText(),
       );
+      if ($text === NULL) {
+        throw new \RuntimeException('Could not protect URLs for AI translation.');
+      }
       $text = preg_replace_callback(
         '~https?://[^\s<>"\'`]+~iu',
         function (array $match) use (&$urls, $prefix): string {
           return $this->tokenize($match[0], $urls, $prefix);
         },
-        $text ?? '',
+        $text,
       );
       if ($text === NULL) {
         throw new \RuntimeException('Could not protect URLs for AI translation.');
       }
+      // The attribute pass runs before the plain URL pass. Record tokens in
+      // their actual source order, not in the order they were allocated.
+      preg_match_all('~' . preg_quote($prefix, '~') . '[0-9]+__~', $text, $matches);
+      foreach ($matches[0] as $token) {
+        if (!isset($urls[$token]) || isset($orderedUrls[$token])) {
+          throw new \RuntimeException('Could not order protected URLs for AI translation.');
+        }
+        $orderedUrls[$token] = $urls[$token];
+      }
       $message->setText($text);
     }
 
+    if (count($urls) !== count($orderedUrls)) {
+      throw new \RuntimeException('Could not order protected URLs for AI translation.');
+    }
     if ($urls !== []) {
       $input->setRequestMetadataValue(self::METADATA_KEY, [
-        'tokens' => array_keys($urls),
-        'urls' => array_values($urls),
+        'tokens' => array_keys($orderedUrls),
+        'urls' => array_values($orderedUrls),
       ]);
       $input->setMessages($messages);
     }
@@ -79,8 +95,16 @@ final class TranslationUrlGuard {
 
     $positions = [];
     foreach ($tokens as $index => $token) {
-      if (!is_string($token) || substr_count($text, $token) !== 1) {
-        throw new \RuntimeException('AI response did not preserve the protected URL tokens.');
+      if (!is_string($token) || $token === '') {
+        throw new \RuntimeException('Invalid protected URL metadata.');
+      }
+      $occurrences = substr_count($text, $token);
+      if ($occurrences !== 1) {
+        throw new \RuntimeException(sprintf(
+          'AI response did not preserve the protected URL tokens. Token index %d: %d occurrences.',
+          $index,
+          $occurrences,
+        ));
       }
       $positions[$index] = strpos($text, $token);
     }

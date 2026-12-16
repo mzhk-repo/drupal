@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   mariadb:
-    image: mariadb:11.4
+    image: ${MARIADB_IMAGE:?Set MARIADB_IMAGE to the approved MariaDB 11.4 digest}
     environment:
       MARIADB_DATABASE: drupal
       MARIADB_USER: drupal
