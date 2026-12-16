@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Check config smoke after staging UI change
+
+- **Context:** The owner reported changing Gin configuration through the staging UI.
+- **Verification:** `scripts/smoke.sh config` exited 1 and reported active configuration differences. The output included Gin and other Canvas, Webform, `core.extension` and `user.mail` configuration names.
+- **Limits:** The check does not establish when or why each difference arose. No configuration import or export was performed; restoration and clean-status acceptance remain pending.
+- **Rollback:** Revert this documentation entry; no runtime state was changed by the check.
+
 ## 2026-12-16 — Adapt config smoke to staging Swarm
 
 - **Change:** Discover the single local `drupal_php` Swarm container, compare its YAML export hashes with the checkout, and run Drush in that container. Document the node requirement.

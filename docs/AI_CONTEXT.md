@@ -121,7 +121,7 @@ Stage A evidence: see [dependency register](poc/canvas-component-library.md). In
 
 ## Task 2.6: Config smoke
 
-`scripts/smoke.sh config` discovers the local Swarm PHP container and compares its export with the checkout. Two consecutive staging runs and ShellCheck passed. Dirty active configuration and subsequent import acceptance remain pending; the roadmap task is still open. Null credential placeholders are allowed, and failure output never prints configuration values.
+`scripts/smoke.sh config` discovers the local Swarm PHP container and compares its export with the checkout. Two consecutive clean staging runs and ShellCheck passed. After the owner reported a Gin UI change, the staging check exited 1 and listed Gin and other configuration differences; their individual origins are unknown. Import and restored clean-status acceptance remain pending; the roadmap task is still open. Null credential placeholders are allowed, and failure output never prints configuration values.
 
 ## Task 2.4: Local fixtures
 
