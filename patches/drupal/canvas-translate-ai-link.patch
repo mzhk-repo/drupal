@@ -39,7 +39,7 @@
      }
      catch (AiTranslatorUnavailableException $e) {
        return new JsonResponse(['error' => $e->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
-@@ -133,6 +144,32 @@
+@@ -133,6 +144,33 @@
    }
  
    /**
@@ -60,7 +60,8 @@
 +      return FALSE;
 +    }
 +    $component = $components->get((int) $matches[1]);
-+    $definition = $component->getComponent()?->getSettings()['prop_field_definitions'][$matches[2]] ?? NULL;
++    $settings = $component->getComponent()?->getSettings($component->getComponentVersion());
++    $definition = $settings['prop_field_definitions'][$matches[2]] ?? NULL;
 +    $inputs = $component->getInputs();
 +    return is_array($definition)
 +      && ($definition['field_type'] ?? NULL) === 'link'
