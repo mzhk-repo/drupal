@@ -46,6 +46,7 @@ RUN composer dump-autoload --no-dev --optimize --no-interaction
 # Apply after the project copy so later build steps cannot replace the patch.
 COPY patches/drupal/ckeditor5-empty-disabled-plugins.patch /tmp/ckeditor5.patch
 COPY patches/drupal/canvas-translate-save-queue.patch /tmp/canvas-translate.patch
+COPY patches/drupal/canvas-translate-ai-link.patch /tmp/canvas-translate-ai-link.patch
 COPY patches/drupal/canvas-translate-index.global.js /tmp/canvas-translate-index.global.js
 RUN test "$(php -r 'require "vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("drupal/core");')" = '11.4.14' \
     && echo '890bfab03071367cdd81a0333e3c3e0b0aa55dba7238f057eec17fd576d9d878  /tmp/ckeditor5.patch' | sha256sum -c - \
@@ -57,6 +58,8 @@ RUN test "$(php -r 'require "vendor/autoload.php"; echo Composer\InstalledVersio
     && test "$(php -r 'require "vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("drupal/canvas_translate");')" = '1.0.0-beta1' \
     && echo 'e96b5a9e6858c1ef4fb7a56d28d17104f19d26d2398b0b70703663098cfe134a  /tmp/canvas-translate.patch' | sha256sum -c - \
     && patch --batch --forward --fuzz=0 -p1 < /tmp/canvas-translate.patch \
+    && echo '1cc713e1618ec609ffa38599b64d4550d79af4d4716fd133be2cdea9a9311b13  /tmp/canvas-translate-ai-link.patch' | sha256sum -c - \
+    && patch --batch --forward --fuzz=0 -p1 < /tmp/canvas-translate-ai-link.patch \
     && echo '46d4719b83a0db2956e1824391b092b0c670346fd19d15b16488038b93248b93  /tmp/canvas-translate-index.global.js' | sha256sum -c - \
     && install -m 0644 /tmp/canvas-translate-index.global.js web/modules/contrib/canvas_translate/extension/dist/index.global.js
 

@@ -1,0 +1,74 @@
+--- a/web/modules/contrib/canvas_translate/modules/canvas_translate_ai/src/Controller/AiTranslateController.php
++++ b/web/modules/contrib/canvas_translate/modules/canvas_translate_ai/src/Controller/AiTranslateController.php
+@@ -79,7 +79,7 @@
+     if (!$canvas_page->access('update')) {
+       return new JsonResponse(['error' => 'You do not have permission to translate this page.'], Response::HTTP_FORBIDDEN);
+     }
+-    return $this->run($request, $canvas_page->getUntranslated()->language()->getId(), $langcode);
++    return $this->run($request, $canvas_page->getUntranslated()->language()->getId(), $langcode, $canvas_page->getUntranslated());
+   }
+ 
+   /**
+@@ -106,7 +106,7 @@
+   /**
+    * Reads items from the request and returns the translated values.
+    */
+-  private function run(Request $request, string $sourceLangcode, string $targetLangcode): JsonResponse {
++  private function run(Request $request, string $sourceLangcode, string $targetLangcode, ?ContentEntityInterface $sourcePage = NULL): JsonResponse {
+     $body = \json_decode($request->getContent(), TRUE);
+     $items = \is_array($body['items'] ?? NULL) ? \array_values($body['items']) : [];
+     if (\count($items) > self::MAX_ITEMS) {
+@@ -117,8 +117,19 @@
+         return new JsonResponse(['error' => 'One of the strings is too long to translate.'], Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
+       }
+     }
++    $copied = [];
++    $to_translate = [];
++    foreach ($items as $item) {
++      if ($sourcePage !== NULL && $this->isOriginalHttpLink($sourcePage, $item)) {
++        $copied[$item['key']] = $item['source'];
++      }
++      else {
++        $to_translate[] = $item;
++      }
++    }
+     try {
+-      $values = $this->translator->translate($items, $sourceLangcode, $targetLangcode);
++      $values = $to_translate === [] ? [] : $this->translator->translate($to_translate, $sourceLangcode, $targetLangcode);
++      $values = $copied + $values;
+     }
+     catch (AiTranslatorUnavailableException $e) {
+       return new JsonResponse(['error' => $e->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+@@ -133,6 +144,32 @@
+   }
+ 
+   /**
++   * Recognizes an unchanged HTTP(S) URI from an actual link component prop.
++   */
++  private function isOriginalHttpLink(ContentEntityInterface $page, mixed $item): bool {
++    if (!is_array($item) || !is_string($item['key'] ?? NULL) || !is_string($item['source'] ?? NULL)
++      || ($item['format'] ?? NULL) !== NULL || !$page->hasField('components')
++      || !preg_match('/^components\.(0|[1-9][0-9]*)\.([a-zA-Z0-9_]+)\.uri$/D', $item['key'], $matches)) {
++      return FALSE;
++    }
++    $source = $item['source'];
++    if (!preg_match('~^https?://~i', $source) || filter_var($source, FILTER_VALIDATE_URL) === FALSE) {
++      return FALSE;
++    }
++    $components = $page->get('components');
++    if (!$components->offsetExists((int) $matches[1])) {
++      return FALSE;
++    }
++    $component = $components->get((int) $matches[1]);
++    $definition = $component->getComponent()?->getSettings()['prop_field_definitions'][$matches[2]] ?? NULL;
++    $inputs = $component->getInputs();
++    return is_array($definition)
++      && ($definition['field_type'] ?? NULL) === 'link'
++      && ($definition['derived_schema_metadata']['string_shape']['format'] ?? NULL) === 'uri-reference'
++      && ($inputs[$matches[2]]['uri'] ?? NULL) === $source;
++  }
++
++  /**
+    * Rejects unknown languages and the source language.
+    */
+   private function validateTarget(string $langcode, string $sourceLangcode): ?JsonResponse {
