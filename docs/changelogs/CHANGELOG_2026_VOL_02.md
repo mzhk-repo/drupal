@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Harden Swarm config smoke (P2.6, acceptance pending)
+
+- **Decision:** Owner selected Swarm-only P2.6 and reported creating a Canvas page draft; preserve the draft and accepted P2.5.3/P2.5.4 behavior when resolving staging drift.
+- **Change:** Compare recursive YAML hashes (including language collections), propagate hash failures, and scan exact credential keys at any nesting level with the existing Symfony YAML parser. Permit only YAML null placeholders; suppress credential values and parser errors. Align ROADMAP, runbook and context with Swarm and reviewed import requirements. No dependency or config export changes.
+- **Verification:** Bash and PHP syntax passed locally. Eighteen synthetic cases using mock Docker/Drush, BusyBox sh and a JSON-subset parser stub passed (clean/repeat, dirty, runtime failures, nested/quoted credential keys, invalid input, nested hash mismatch, missing export, usage); no synthetic credential value was printed.
+- **Limits:** ShellCheck and real Symfony YAML/full staging export acceptance of the revised script are pending. No live import, export, deployment or runtime change performed. Review the actual drift, protect the owner's draft and verify P2.5.3/P2.5.4 and Q11 before closure.
+- **Rollback:** Revert this script/documentation commit; no staging state changed.
+
 ## 2026-12-16 — Check config smoke after staging UI change
 
 - **Context:** The owner reported changing Gin configuration through the staging UI.

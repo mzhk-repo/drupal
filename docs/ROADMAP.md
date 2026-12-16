@@ -697,26 +697,41 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 ### [ ] Задача 2.6: `scripts/smoke.sh` — режим `config` (чистота конфігурації)
 
-- **Ціль:** Заводиться єдиний скрипт перевірок `scripts/smoke.sh` з диспетчером режимів; перший режим `config` перевіряє, що `config/sync` збігається з активною конфігурацією й не містить секретів.
+- **Ціль:** Єдиний скрипт перевірок `scripts/smoke.sh` з диспетчером режимів; перший режим `config` перевіряє відповідність усіх YAML у `config/sync` репозиторію, експорту в розгорнутому PHP-контейнері та активній конфігурації Drupal, а також відсутність заповнених заборонених credential fields.
 - **Залежності:** 2.2, 2.5.4
 - **Кроки реалізації:**
-    1. Створити `scripts/smoke.sh` (**Категорія 1а**: без доступу до значень секретів, без SOPS) із підкомандами; далі режими додаються: `seo` (3.1), `security` (4.4), `maintenance` і `public` (5.8), `old-site` (6.7). Невідомий режим → `exit 2` з довідкою.
-    2. Режим `config`: `drush config:status` має бути порожнім; `grep`-перевірка заборонених ключів (`client_secret`, `password`, `hash_salt`) у `config/sync`; ненульовий код при розбіжностях.
-    3. Негативні сценарії: «брудна» конфігурація; ключ `client_secret` у `config/sync` → відмова зі зрозумілим повідомленням.
-    4. Додати розділ у `docs/scripts_runbook.md`.
+    1. Створити `scripts/smoke.sh` (**Категорія 1а**: без доступу до значень runtime-секретів, без SOPS) із підкомандами; далі режими додаються: `seo` (3.1), `security` (4.4), `maintenance` і `public` (5.8), `old-site` (6.7). Невідомий режим → `exit 2` з довідкою.
+    2. Режим `config` запускається з репозиторію на Swarm-ноді, де працює рівно один локальний контейнер сервісу `drupal_php`; Compose не використовується. Рекурсивно порівняти SHA-256 усіх YAML-файлів (включно з мовними колекціями), виконати `drush config:status --format=list` у контейнері та перевірити ключі `client_secret`, `password`, `hash_salt` на всіх рівнях вкладеності через наявний у PHP-образі Symfony YAML. Дозволені лише штатні YAML null placeholders; заповнені значення, помилки читання, парсингу, Docker/Drush або розбіжності → ненульовий код без виведення значень конфігурації.
+    3. Негативні сценарії: «брудна» конфігурація, невідповідність вкладених YAML, заповнений заборонений ключ (також у лапках або вкладеній структурі), помилка сканування. Credential fixtures перевіряти поза реальним `config/sync`; скрипт не змінює середовище.
+    4. Додати розділ у `docs/scripts_runbook.md`. Перед відновленням конфігурації staging перевірити розбіжності, визначити зміни для збереження, забезпечити погоджений rollback і підтвердити збереження Canvas-драфтів та прийнятого функціоналу P2.5.3/P2.5.4. Не виконувати повний імпорт неперевіреного diff.
 - **Файли / Директорії:** `scripts/smoke.sh`, `docs/scripts_runbook.md`
 - **Критерії прийняття (Acceptance Criteria):**
-    - Чиста конфігурація → `exit 0` (двічі поспіль); зміна в UI без export → `exit != 0`; після `drush cim` знову `exit 0`.
+    - Чиста конфігурація → `exit 0` (двічі поспіль); зміна в UI без export → `exit != 0`; після погодженого `drush cim` знову `exit 0`.
+    - Заборонені заповнені ключі, невідповідність експорту та помилки перевірок → ненульовий код; значення credential fields не виводяться.
     - `shellcheck` без попереджень; невідомий режим → `exit 2`.
-- **Перевірка (Validation):**
+    - Після відновлення підтверджено збереження Canvas-драфтів і критичних обмежень P2.5.3/P2.5.4, включно з Q11.
+- **Перевірка (Validation):** на Swarm-ноді staging із локальним контейнером `drupal_php`, з репозиторію, на погодженому релізі:
 
     ```bash
     shellcheck scripts/smoke.sh
+    bash -n scripts/smoke.sh
+    # Початковий чистий стан (або після погодженого відновлення).
     scripts/smoke.sh config && scripts/smoke.sh config
-    docker compose exec -T php vendor/bin/drush cset system.site name "tmp" -y; ! scripts/smoke.sh config
-    docker compose exec -T php vendor/bin/drush cim -y && scripts/smoke.sh config
-    scripts/smoke.sh nonexistent; test $? -eq 2
+    # Невідомий режим.
+    rc=0; scripts/smoke.sh nonexistent || rc=$?
+    test "$rc" -eq 2
+    # Вибір єдиного локального PHP-контейнера.
+    php_id=$(docker ps --filter label=com.docker.swarm.service.name=drupal_php --format '{{.ID}}')
+    [[ "$php_id" =~ ^[[:xdigit:]]+$ ]] || exit 1
+    docker exec "$php_id" vendor/bin/drush config:status --format=list
+    # Після погодженої тестової UI-зміни без export.
+    rc=0; scripts/smoke.sh config || rc=$?
+    test "$rc" -eq 1
+    # Лише після аудиту diff, перевірки захисту даних і дозволу власника.
+    docker exec "$php_id" vendor/bin/drush cim -y && scripts/smoke.sh config && scripts/smoke.sh config
     ```
+
+    Якщо розбіжності вже зафіксовано після зміни через UI, не створювати додатковий drift: використати наявний негативний доказ та повторити чисті перевірки після погодженого відновлення. Окремо перевірити негативні синтетичні фікстури й регресії; не редагувати вручну реальний `config/sync`.
 
 **Quality Gate Фази 2.**
 1. Новина створюється, публікується й отримує аліас `/news/YYYY-MM-DD/slug`; `cloud_document` відхиляє всі небезпечні URL (Kernel-тести зелені).

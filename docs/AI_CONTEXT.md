@@ -121,7 +121,7 @@ Stage A evidence: see [dependency register](poc/canvas-component-library.md). In
 
 ## Task 2.6: Config smoke
 
-`scripts/smoke.sh config` discovers the local Swarm PHP container and compares its export with the checkout. Two consecutive clean staging runs and ShellCheck passed. After the owner reported a Gin UI change, the staging check exited 1 and listed Gin and other configuration differences; their individual origins are unknown. Import and restored clean-status acceptance remain pending; the roadmap task is still open. Null credential placeholders are allowed, and failure output never prints configuration values.
+P2.6 targets Swarm only (owner decision 2026-12-16). `scripts/smoke.sh config` discovers the local Swarm PHP container, compares recursive YAML hashes including language collections, checks active configuration and uses the existing Symfony YAML parser for the three credential keys. Only YAML null placeholders are allowed. The prior agent reported two clean staging runs and a failed smoke after a Gin UI change; the owner also reports creating a Canvas page draft. The individual drift origins are unknown. The revised script passed local Bash/PHP syntax and 18 synthetic cases with mock Docker/Drush and a JSON-subset parser stub; real Symfony YAML, ShellCheck and staging acceptance of the revision remain pending. Audit drift and preserve the owner's draft and accepted P2.5.3/P2.5.4 functionality before any approved import. P2.6 and Phase 2 gate remain open.
 
 ## Task 2.4: Local fixtures
 

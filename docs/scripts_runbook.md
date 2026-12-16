@@ -2,15 +2,15 @@
 
 ## `scripts/smoke.sh config`
 
-Run from the project checkout on the Swarm node hosting the single running `drupal_php` container, with Drupal installed:
+Run from the project checkout on the Swarm node hosting the single running `drupal_php` container, with Drupal installed. Compose is not supported by this mode.
 
 ```sh
 ./scripts/smoke.sh config
 ```
 
-The read-only check compares YAML hashes in the PHP container and checkout, requires `drush config:status` to report no active configuration differences, and rejects populated credential fields (`client_secret`, `hash_salt` and the mailer password) in exported YAML. Null schema placeholders are allowed. A non-zero exit means the configuration needs review; export intended Drupal changes with Drush and review the resulting files before rerunning. Do not add secrets to `config/sync` or use this check as a substitute for reviewing configuration exports. The credential scan is limited to the specified keys and does not replace a secrets scanner.
+The category 1a read-only check recursively compares YAML hashes in the container and checkout (including language collections), requires `drush config:status --format=list` to be empty, and parses the container export using the existing Symfony YAML dependency. Exact credential keys (`client_secret`, `password`, `hash_salt`, case-insensitive) are checked at every nesting level, including quoted keys. Only YAML null placeholders are allowed; any non-null value, unreadable or invalid YAML, hash mismatch or command failure returns exit 1. Configuration values and parser errors are not printed. The scan is limited to these keys and does not replace Gitleaks or manual export review.
 
-Unknown modes print usage and exit with status 2. This dispatcher currently implements only `config`; additional modes are added with their roadmap tasks.
+Unknown modes or incorrect argument counts print usage and exit 2. The dispatcher currently implements only `config`. Before importing to resolve drift, inspect the differences, identify changes to preserve, arrange the approved rollback protection, and obtain owner approval. Preserve existing Canvas drafts and the accepted P2.5.3/P2.5.4 configuration and restrictions; do not import an unreviewed diff. Run the smoke check twice after approved recovery. Test synthetic credential fixtures outside the real export.
 
 ## `scripts/dev-init.sh`
 
