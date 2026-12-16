@@ -14,7 +14,27 @@ fi
 
 case "$1" in
     config)
-        if ! differences=$(docker compose exec -T php vendor/bin/drush config:status --format=list); then
+        if ! containers=$(docker ps --filter label=com.docker.swarm.service.name=drupal_php --format '{{.ID}}'); then
+            echo 'Config smoke failed: unable to find the Drupal PHP container.' >&2
+            exit 1
+        fi
+        if [[ ! "$containers" =~ ^[[:xdigit:]]+$ ]]; then
+            echo 'Config smoke failed: exactly one local running drupal_php container is required.' >&2
+            exit 1
+        fi
+        if ! image_hash=$(docker exec "$containers" sh -c 'cd /var/www/html/config/sync && sha256sum ./*.yml | sort' | sha256sum); then
+            echo 'Config smoke failed: unable to inspect the container configuration export.' >&2
+            exit 1
+        fi
+        if ! local_hash=$(cd config/sync && sha256sum ./*.yml | sort | sha256sum); then
+            echo 'Config smoke failed: unable to inspect the repository configuration export.' >&2
+            exit 1
+        fi
+        if [[ "$image_hash" != "$local_hash" ]]; then
+            echo 'Config smoke failed: container and repository configuration exports differ.' >&2
+            exit 1
+        fi
+        if ! differences=$(docker exec "$containers" vendor/bin/drush config:status --format=list); then
             echo 'Config smoke failed: unable to read active Drupal configuration status.' >&2
             exit 1
         fi

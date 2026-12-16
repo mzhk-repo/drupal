@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Adapt config smoke to staging Swarm
+
+- **Change:** Discover the single local `drupal_php` Swarm container, compare its YAML export hashes with the checkout, and run Drush in that container. Document the node requirement.
+- **Verification:** ShellCheck passed; two consecutive staging runs exited 0 with clean Drush status and matching exports. All four Drupal Swarm services reported 1/1 before the change.
+- **Limits:** Dirty active configuration and subsequent import were not exercised on staging; task 2.6 remains open. The credential scan is limited to selected fields.
+- **Rollback:** Revert the script and documentation changes; no environment state changed.
+
 ## 2026-12-16 — Implement config smoke mode (P2.6, runtime acceptance pending)
 
 - **Change:** Add the category 1a `scripts/smoke.sh` dispatcher with `config` mode and document its read-only use in `docs/scripts_runbook.md`. It checks active config status and populated credential fields without printing configuration values. Empty/null credential placeholders remain valid in Drupal's exported schemas.

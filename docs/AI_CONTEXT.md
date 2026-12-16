@@ -121,7 +121,7 @@ Stage A evidence: see [dependency register](poc/canvas-component-library.md). In
 
 ## Task 2.6: Config smoke
 
-`scripts/smoke.sh config` and its runbook section implement the dispatcher and read-only config checks. Local mocked clean/dirty/credential cases, unknown-mode exit 2, ShellCheck and Bash syntax pass. Runtime Drupal/config-import acceptance remains pending; the roadmap task is still open. Null credential placeholders are allowed, and failure output never prints configuration values.
+`scripts/smoke.sh config` discovers the local Swarm PHP container and compares its export with the checkout. Two consecutive staging runs and ShellCheck passed. Dirty active configuration and subsequent import acceptance remain pending; the roadmap task is still open. Null credential placeholders are allowed, and failure output never prints configuration values.
 
 ## Task 2.4: Local fixtures
 
