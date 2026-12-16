@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Accept and close P2.5.4 (Stage C)
+
+- **Decision:** Owner accepted and closed P2.5.4 in the agreed representative scope; P2.6 next, Phase 2 gate open, production not authorized.
+- **Remediation:** Initial Stage C extractor TypeError traced to malformed synthetic page 11 rich-text/link storage shapes. Data-only canonicalization restored validation 0, eight instances and Translate workspace; no application patch or rebuild.
+- **Evidence:** Repeat UI_RESULT 2026-12-15 under content_editor passed C1–C5, manual 5/19 then AI empty 19/19, reload, EN-only publish, exact URL/Media/HTML/non-text props, decoded UK inputs unchanged, UK/EN 1440/390 HTTP 200/no overflow, keyboard/ARIA, Q11. Same release and digests as Stage B. Viewport JSON confirms measurements; runtime not independently rerun by ChatGPT.
+- **Limits:** Strict CKEditor cold start inconclusive (exception not reproduced), nonspecific RTK Query error, raw UK serialization hash changed with semantic equality, News menu entry absent, no full UI creation from scratch or individual tests of all 99 configs; full WCAG/SEO and P4.4 fixture findings remain. Staging-only rollback waiver unchanged. Details in [Stage C evidence](../poc/canvas-component-library.md#stage-c-acceptance-and-owner-closure-2026-12-16).
+- **Change:** Documentation and closure only; no runtime/config/dependency changes.
+
 ## 2026-12-15 — Deploy and validate final P2.5.4 Stage B images
 
 - **Release:** Built release `p254-a5d92388-20261215153358` from clean commit `a5d923880df342544e8aeff59c5a1d38d243c731`. PHP/cron use `ghcr.io/mzhk-repo/drupal-php@sha256:768d44b3b701a640f4140aee38bc2ef1e75b0a9c6375158e5523fe15f99d422e` (image `sha256:3109eb0dda45a812dcf430ce8f80acfc3e8ee8a96cb6d78f8ecb359c528611c9`); Nginx uses `ghcr.io/mzhk-repo/drupal-nginx@sha256:bf68797fef5a0bfe8533587a6b42a899b883753d16579316a0db8aae5fb6f579` (image `sha256:597dbfc05a75709c4b09a5306533199084f435dca48ba6e6d5af9068a7812549`). The final PHP lock and `config/sync` match the clean commit; Mercury is absent, CVA 1.0.2 remains, and runtime contains no Node/npm/node_modules.

@@ -10,5 +10,7 @@ From the Drupal web root with Mercury 1.0.6 installed:
 ```
 
 The generated CVA uninstall post-update was removed; its dependency is retained
-until compatibility has been verified. The upstream agent instructions were
+because the generated theme Composer manifest requires CVA 1.0.2. Mercury was removed from the final project lock after generation. The upstream agent instructions were
 omitted. See `CUSTOMIZING.md` for component and theme customization.
+
+P2.5.4 accepted on 2026-12-16 on staging. See the [dependency and acceptance register](../../../../docs/poc/canvas-component-library.md) for the final pinned build, representative UI results and limitations. Final branding and production rollout are not part of this task.

@@ -656,11 +656,13 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Приймання 2026-12-13:** власник остаточно прийняв P2.5.3 та підтвердив відсутність витрат Gemini. Canvas UI_RESULT 8/8 на `2736bf6`; обидва дефекти completeness/readback усунено. Часткова чернетка 1/7 = 14% покрита Kernel-тестом, не окремим UI-тестом. Basic/Full HTML і news прийнято в перевіреному обсязі. Деталі та залишкові обмеження — `docs/poc/page-ai-translation.md`, `docs/poc/canvas-multilingual.md` і активний CHANGELOG. Production не погоджено. Quality Gate фази 2 залишається відкритим до P2.6.
 
-### [ ] Задача 2.5.4: Canvas Component Library & Theme Foundation
+### [x] Задача 2.5.4: Canvas Component Library & Theme Foundation
 
 **Ціль:** редактори отримують широкий набір готових Canvas SDC і відтворювану основу власної теми, без фінального дизайну порталу.
 
-**Залежності:** 2.5.3 (закрито). P2.6 починати після приймання P2.5.4.
+**Залежності:** 2.5.3 (закрито). P2.5.4 прийнято власником 2026-12-16; P2.6 наступна, Phase 2 Quality Gate ще відкритий.
+
+**Приймання 2026-12-16:** Stage A/B завершено, повторний Stage C UI_RESULT від 2026-12-15 — PASS C1–C5 під content_editor, manual → AI empty → reload 19/19 → EN-only publish; UK decoded inputs, HTML, URL, Media та нетекстові props збережено. UK/EN 1440/390, keyboard/ARIA, Q11 — PASS у перевіреній вибірці. Stage B final dependency diff +13/1/0 (Mercury вилучено, CVA залишено, погоджене composer/installers 2.4.0), staging config clean за звітом. Початковий TypeError усунено canonicalization лише fixture 11, без патча. CKEditor cold-start strict INCONCLUSIVE, помилка не повторилась; raw UK hash змінився, семантика збігається; News menu entry відсутній; fixture створено програмно, не перевірено повне створення з нуля в UI. Решта SDC — registration only; повний WCAG/SEO не прийнято. Виняток власника щодо backup/rollback лише для цієї staging-задачі. Деталі, AC mapping і обмеження: [реєстр та Stage C evidence](poc/canvas-component-library.md#stage-c-acceptance-and-owner-closure-2026-12-16). Production не погоджено.
 
 **Рішення власника 2026-12-13:** Q1–Q10 погоджено: Mercury StarterKit → `university_theme`, Gin для admin, Palette для додаткових SDC, локальна свобода оформлення редактора при обмеженні глобального дизайну, окремий frontend build stage, Webform поза скоупом без додаткового погодження, репрезентативне UI-приймання п'яти компонентів.
 
