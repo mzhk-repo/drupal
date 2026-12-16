@@ -2,6 +2,15 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Record P2.6 release verification evidence
+
+- **Release:** Staging PHP/cron `sha256:dbdbdab7a775e8e889cdcb30d489061656b4fe9fbd03b28f6d699483617b0614`; Nginx `sha256:470d1c14743e87e4180b7e5df1bdcd9b76d536623b28e1091a601a0d05a3d165`; MariaDB `mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476`. All four services report 1/1. The release PHP controller hash matches the tested patched controller.
+- **Automated checks:** On the final patch, the Canvas link unit test passed 9 tests/13 assertions; operator-reported URL guard unit passed 14/39, AiTranslator Kernel 3/15, AI controller Kernel 8/131 and Canvas translation workflow Kernel 30/666. PHPCS and PHPStan passed against the final controller and updated test; Kernel suites used a PHPUnit-managed SQLite database.
+- **Config and deployment inputs:** Two consecutive `scripts/smoke.sh config` runs exited 0 on the current release. A private render of `docker-stack.yml` using the allowlisted staging inputs succeeded; PHP, cron, Nginx and MariaDB image references, replicas, declared environment settings and secret names matched live service specifications. This is not a full network or deployment execution check; no secret values were recorded.
+- **Drafts:** Read-only saved entity hashes and revisions match the pre-release observations for unpublished UK Canvas pages 12 (revision 20) and 13 (revision 21). Page 12 autosave exists with `data_hash=59c1e2e13a7943ff`, matching the earlier operator snapshot. Page 13 has no autosave; its pre-reconciliation autosave state was not recorded, so historical preservation cannot be established.
+- **Limits:** The Canvas 16/19 to 19/19 AI UI_RESULT and targeted page/news regressions on this release are pending. P2.6 remains open for final audit and owner acceptance. No deployment or content changes were performed by these checks.
+- **Rollback:** Restore the previous reviewed PHP/cron release and corresponding staging input if required; assess configuration and content before any database restore.
+
 ## 2026-12-16 — Preserve source URL order and investigate Canvas AI regression
 
 - **Evidence:** At `edbf20d0`, EN prompt matches base. Bodya targeted acceptance passes synthetic page 14/news 15, but Canvas 11 bulk AI remains 16/19 after clearing three fields; token cardinality rejection (watchdog 15259/15260). Public UK/EN unchanged, owner drafts untouched. Cause and failing field unknown; no proof the prompt caused it.
