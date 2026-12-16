@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Prepare P3.1 SEO smoke validation (partial)
+
+- **Change:** Add the read-only `seo BASE_URL` mode to `scripts/smoke.sh`; preserve the existing config mode. Validate anonymous homepage/news metadata, JSON-LD with jq, XML sitemap/child URL sets, same-origin HTTPS URLs and a UK/EN alternate pair. Document input URLs, host prerequisites, failure behavior and remaining acceptance in scripts_runbook. No Composer, Drupal configuration or runtime changes.
+- **Verification:** Bash syntax and embedded PHP syntax passed on the candidate. Seventeen synthetic dispatcher/JSON predicate scenarios passed (two positive, fifteen negative) using mocked curl/Docker parser output and real jq. This is not a real DOM parser or live Swarm test. ShellCheck, actual PHP DOM response parsing, config mode regression and staging acceptance remain pending.
+- **Next:** Configure the existing approved SEO modules through Drupal, export via Drush, verify Canvas/translation publication isolation, actual cron regeneration, environment indexing policy and global DoD. Do not close P3.1 until acceptance.
+- **Rollback:** Revert the code/documentation commit. No active configuration, images or data changed.
+
 ## 2026-12-16 — Close P2.6 and audit Phase 2 Quality Gate
 
 - **Owner decision:** Accept P2.6 and close ROADMAP with two explicit limitations: historical page 13 autosave unknown (persisted entity unchanged), separate final Hadolint/Yamllint evidence absent. These are accepted exceptions, not passed checks.
