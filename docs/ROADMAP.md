@@ -720,7 +720,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Поза скоупом:** фінальний дизайн/брендинг, повний CMS Starter/Blank, функціональність Webform/SMTP (виняток Q11 лише для технічної залежності), масове оновлення залежностей, переписування Canvas/AI, міграція існуючих компонентів без окремого рішення, повне ручне тестування кожного SDC, production.
 
-### [ ] Задача 2.6: `scripts/smoke.sh` — режим `config` (чистота конфігурації)
+### [x] Задача 2.6: `scripts/smoke.sh` — режим `config` (чистота конфігурації)
 
 - **Ціль:** Єдиний скрипт перевірок `scripts/smoke.sh` з диспетчером режимів; перший режим `config` перевіряє відповідність усіх YAML у `config/sync` репозиторію, експорту в розгорнутому PHP-контейнері та активній конфігурації Drupal, а також відсутність заповнених заборонених credential fields.
 - **Залежності:** 2.2, 2.5.4
@@ -758,7 +758,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
     Якщо розбіжності вже зафіксовано після зміни через UI, не створювати додатковий drift: використати наявний негативний доказ та повторити чисті перевірки після погодженого відновлення. Окремо перевірити негативні синтетичні фікстури й регресії; не редагувати вручну реальний `config/sync`.
 
-**Фінальний технічний аудит P2.6 (16.12.2026).** На `7edda735` / evidence `abab61ce`: два clean smoke exit 0, негативні Symfony/Docker checks, ShellCheck, Bash syntax та Gitleaks задокументовані; 64 PHP tests/864 assertions, PHPCS/PHPStan у заявленому обсязі, Swarm 4/4 та private stack render. Bodya UI_RESULT 4/4: Canvas 11 16/19 → 19/19 з першого запиту, page/news 16/17, точні URL/HTML, reload та publication isolation. Q11 пройдено у перевіреному обсязі. Драфт 12 і autosave збережено, 13 persisted state незмінний, історичного autosave baseline немає. Технічне приймання у перевіреному обсязі готове; чекбокс відкритий до рішення власника щодо цього обмеження та підтвердження наявних Hadolint/Yamllint результатів для змінених Dockerfile/stack. Повний повторний deploy/UI не потрібен. Докази: [активний changelog](changelogs/CHANGELOG_2026_VOL_02.md), [AI translation PoC](poc/page-ai-translation.md#p26-final-regression-2026-12-16). P2.6 підтримує AC-11/AC-14; глобальні AC не закривати до відповідних етапів.
+**Фінальний технічний аудит P2.6 (16.12.2026).** На `7edda735` / evidence `abab61ce`: два clean smoke exit 0, негативні Symfony/Docker checks, ShellCheck, Bash syntax та Gitleaks задокументовані; 64 PHP tests/864 assertions, PHPCS/PHPStan у заявленому обсязі, Swarm 4/4 та private stack render. Bodya UI_RESULT 4/4: Canvas 11 16/19 → 19/19 з першого запиту, page/news 16/17, точні URL/HTML, reload та publication isolation. Q11 пройдено у перевіреному обсязі. Драфт 12 і autosave збережено, 13 persisted state незмінний, історичного autosave baseline немає. Власник 16.12.2026 прийняв P2.6 та явно погодив обмеження: історичний autosave №13 не встановлено, окремий фінальний доказ Hadolint/Yamllint відсутній. Задачу закрито з цими винятками, не заявляючи проходження непідтверджених перевірок. Повний повторний deploy/UI не потрібен. Докази: [активний changelog](changelogs/CHANGELOG_2026_VOL_02.md), [AI translation PoC](poc/page-ai-translation.md#p26-final-regression-2026-12-16). P2.6 підтримує AC-11/AC-14; глобальні AC не закривати до відповідних етапів.
 
 **Quality Gate Фази 2.**
 1. Новина створюється, публікується й отримує аліас `/news/YYYY-MM-DD/slug`; `cloud_document` відхиляє всі небезпечні URL (Kernel-тести зелені).
@@ -767,6 +767,19 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 4. Ручне приймання задачі 2.5.1 завершене, результати задокументовані, остаточний редакційний варіант затверджений власником.
 5. Ручне приймання задачі 2.5.3 завершене, результати задокументовані, остаточний варіант затверджений власником.
 6. P2.5.4 прийнято в погодженому обсязі, frontend-збірка відтворюється, регресії P2.5.3 пройдені; P2.6 завершено.
+
+**Аудит 2026-12-16: Quality Gate Фази 2 пройдено в погодженому staging-обсязі (6/6), з прийнятими власником обмеженнями P2.6.** Перевірено Git на `1377424`, використано фінальний release evidence `abab61ce` та UI_RESULT на `7edda735`; runtime повторно не запускався.
+
+| Критерій | Висновок та доказ |
+| --- | --- |
+| 1 | PASS за попередніми тестами й UI: Pathauto news pattern підтверджено в Git, опубліковані synthetic news 15/17 мають датовані аліаси; ShareUrlTest і Unit validator наявні, попередні Kernel pass та приймання 2.3 власником 08.12 використано без повторного запуску. |
+| 2 | PASS за фінальним smoke 2/2, попередніми Gitleaks/credential fixtures та незалежним статичним аудитом ролей; Q11 runtime access matrix задокументовано. Не є повним security-аудитом. |
+| 3 | PASS за Git: [OIDC PoC](poc/oidc.md) — обрано oidc 2.3.3 + Entra Realm; [Canvas PoC](poc/canvas-multilingual.md) — Canvas Translate, ordinary page fallback, beta exception. |
+| 4 | PASS за прийманням власника 09.12.2026 (2.5.1); окремі первинні UI докази не надано. |
+| 5 | PASS за прийманням власника 13.12.2026 (2.5.3) та фінальним P2.6 UI_RESULT. |
+| 6 | PASS за прийманням P2.5.4 16.12, попередніми frontend build/asset parity та Stage C evidence, фінальними 64 PHP tests/864 assertions і UI 4/4; P2.6 закрито власником із двома явно прийнятими обмеженнями. |
+
+**Передача ризиків:** 3.1 — SEO, 3.2 — стабільний /doc/{mid}, 3.10 — alias stability/redirect audit; 4.1–4.2 — Entra security/role lifecycle, тимчасовий local login прибрати до gate фази 4; 4.4–4.5 — security scans, п'ять відомих Drupal fake-site findings, Webform/AI provider/beta modules, URL/HTML edge cases; 5.1–5.2/5.9 — повторні lint/build checks, patch compatibility, повний stack/network parity, provenance і deploy drill; 6.6 — повний WCAG/SEO. Збережено обмеження P2.5.3/P2.5.4 та P2.6, включно з невідомим історичним autosave 13; синтетичні чернетки залишено без cleanup. AC-08/AC-11/AC-14/AC-15 не закрито глобально до відповідних етапів додатка A. Production не погоджено. Наступна задача — 3.1 (Swarm-only).
 
 ---
 

@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Close P2.6 and audit Phase 2 Quality Gate
+
+- **Owner decision:** Accept P2.6 and close ROADMAP with two explicit limitations: historical page 13 autosave unknown (persisted entity unchanged), separate final Hadolint/Yamllint evidence absent. These are accepted exceptions, not passed checks.
+- **Audit:** All six Phase 2 gate criteria supported in the agreed staging scope. Git confirms news Pathauto pattern and ShareUrlTest, OIDC and Canvas PoC decisions; prior news publication/alias, cloud URL validation/Kernel evidence, clean config/security and owner acceptance P2.5.1/P2.5.3/P2.5.4 retained. Final release evidence `abab61ce`: 64 PHP tests/864 assertions, two clean smoke runs, 4/4 services, private stack input parity; Bodya UI_RESULT on `7edda735`: 4/4 PASS. Runtime evidence is reported, not independently rerun.
+- **Documentation:** Close P2.6 checkbox, record six-criterion gate audit and carry remaining risks into relevant P3–P6 tasks. Global AC statuses and production approval unchanged. Next P3.1 Swarm-only. No code, configuration, data or deployment changes.
+- **Rollback:** Revert documentation commit; no runtime changes.
+
 ## 2026-12-16 — Final P2.6 technical audit and UI regression acceptance
 
 - **Reviewed:** implementation `7edda7352a01f1e24033f50ab177dbb98f731086`, server evidence `abab61ceb93d19b1a40e8fc90bd971a39973c786`, Bodya final UI_RESULT. Only documentation changed in this audit.
