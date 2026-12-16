@@ -20,6 +20,30 @@ versioned_properties:
         expand_all_items: false
     fallback_metadata:
       slot_definitions: null
+  bc0ea0dab4832c55:
+    settings:
+      default_settings:
+        id: 'system_menu_block:account'
+        label: 'User account menu'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+  efaa15480548a93c:
+    settings:
+      default_settings:
+        id: 'system_menu_block:account'
+        label: 'Меню облікового запису користувача'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
 label: 'Меню облікового запису користувача'
 id: block.system_menu_block.account
 provider: system

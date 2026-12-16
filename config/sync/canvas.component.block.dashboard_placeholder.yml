@@ -13,6 +13,24 @@ versioned_properties:
         provider: dashboard
     fallback_metadata:
       slot_definitions: null
+  3407e482df58ee01:
+    settings:
+      default_settings:
+        id: dashboard_placeholder
+        label: Placeholder
+        label_display: '0'
+        provider: dashboard
+    fallback_metadata:
+      slot_definitions: null
+  99e637b4e17e69d7:
+    settings:
+      default_settings:
+        id: dashboard_placeholder
+        label: Заповнювач
+        label_display: '0'
+        provider: dashboard
+    fallback_metadata:
+      slot_definitions: null
 label: Заповнювач
 id: block.dashboard_placeholder
 provider: dashboard

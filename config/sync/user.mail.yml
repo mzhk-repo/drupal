@@ -30,4 +30,9 @@ status_blocked:
   body: "[user:display-name],\r\n\r\nВаш обліковий запис на сайті [site:name] заблоковано.\r\n\r\n--  Адміністрація сайту [site:name]"
 status_canceled:
   subject: 'Деталі облікового запису для користувача [user:display-name] на сайті [site:name] (скасовано)'
-  body: "[user:display-name],\r\n\r\nВаш обліковий запис на сайті [site:name] скасовано.\r\n\r\n--  Адміністрація сайту [site:name]"
+  body: |
+    [user:display-name],
+
+    Your account on [site:name] has been canceled.
+
+    --  [site:name] team

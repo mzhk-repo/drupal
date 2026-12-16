@@ -15,6 +15,24 @@ versioned_properties:
         provider: user
     fallback_metadata:
       slot_definitions: null
+  888aba0d384b6b7c:
+    settings:
+      default_settings:
+        id: user_login_block
+        label: 'User login'
+        label_display: '0'
+        provider: user
+    fallback_metadata:
+      slot_definitions: null
+  022d81b977a97242:
+    settings:
+      default_settings:
+        id: user_login_block
+        label: Вхід
+        label_display: '0'
+        provider: user
+    fallback_metadata:
+      slot_definitions: null
 label: Вхід
 id: block.user_login_block
 provider: user

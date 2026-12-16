@@ -1,0 +1,21 @@
+uuid: 656a0ed0-db18-48cf-9d67-20d60dd2e85f
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.local_tasks_block
+  theme:
+    - gin
+id: gin.pre_content
+region: pre_content
+theme: gin
+component_tree:
+  '0:c19e1936-4d6c-49f2-912e-21cfe33bd011':
+    uuid: c19e1936-4d6c-49f2-912e-21cfe33bd011
+    component_id: block.local_tasks_block
+    component_version: 4958e2cd41ff919d
+    inputs:
+      label: 'Secondary tabs'
+      label_display: '0'
+      primary: false
+      secondary: true

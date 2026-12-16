@@ -1,0 +1,19 @@
+uuid: 82ed9793-7413-4f5c-9354-04c8482484f5
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.system_messages_block
+  theme:
+    - gin
+id: gin.highlighted
+region: highlighted
+theme: gin
+component_tree:
+  '0:43d1b296-c4f4-4506-886b-fa4a9b76c160':
+    uuid: 43d1b296-c4f4-4506-886b-fa4a9b76c160
+    component_id: block.system_messages_block
+    component_version: 56cce9f1787ac187
+    inputs:
+      label: 'Status messages'
+      label_display: '0'

@@ -1,0 +1,96 @@
+uuid: cfb0d209-ad6e-4ea8-9644-8ded26fff606
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.help_block
+    - canvas.component.block.local_actions_block
+    - canvas.component.block.local_tasks_block
+    - canvas.component.block.page_title_block
+    - canvas.component.block.system_breadcrumb_block
+    - canvas.component.block.system_messages_block
+    - canvas.component.marker.page_content
+    - canvas.component.theme_page_template.gin
+id: theme_gin
+label: 'Gin theme'
+description: null
+component_tree:
+  a2ebe385-cc00-4c18-a4ce-9f0ffd83b479:
+    uuid: a2ebe385-cc00-4c18-a4ce-9f0ffd83b479
+    component_id: theme_page_template.gin
+    component_version: b1243ca90df46dec
+    inputs: {  }
+  70a25adb-85de-4ee3-a148-50aa8dcc5a86:
+    parent_uuid: a2ebe385-cc00-4c18-a4ce-9f0ffd83b479
+    slot: content
+    uuid: 70a25adb-85de-4ee3-a148-50aa8dcc5a86
+    component_id: marker.page_content
+    component_version: 3b12c0b99a6caecc
+    inputs: {  }
+  2328dd6d-f95f-459f-91ca-937dd6517ec7:
+    parent_uuid: a2ebe385-cc00-4c18-a4ce-9f0ffd83b479
+    slot: header
+    uuid: 2328dd6d-f95f-459f-91ca-937dd6517ec7
+    component_id: block.local_actions_block
+    component_version: 134853bdcc5308d9
+    inputs:
+      label: 'Primary admin actions'
+      label_display: '0'
+  f15a89a1-a35d-4056-90c3-dd9eeb9bd380:
+    parent_uuid: a2ebe385-cc00-4c18-a4ce-9f0ffd83b479
+    slot: header
+    uuid: f15a89a1-a35d-4056-90c3-dd9eeb9bd380
+    component_id: block.page_title_block
+    component_version: 8b5114db094ecb98
+    inputs:
+      label: 'Page title'
+      label_display: '0'
+  578c3ae6-abce-49db-97a6-c18dcb46cb43:
+    parent_uuid: a2ebe385-cc00-4c18-a4ce-9f0ffd83b479
+    slot: header
+    uuid: 578c3ae6-abce-49db-97a6-c18dcb46cb43
+    component_id: block.local_tasks_block
+    component_version: 4958e2cd41ff919d
+    inputs:
+      label: 'Primary tabs'
+      label_display: '0'
+      primary: true
+      secondary: false
+  c19e1936-4d6c-49f2-912e-21cfe33bd011:
+    parent_uuid: a2ebe385-cc00-4c18-a4ce-9f0ffd83b479
+    slot: pre_content
+    uuid: c19e1936-4d6c-49f2-912e-21cfe33bd011
+    component_id: block.local_tasks_block
+    component_version: 4958e2cd41ff919d
+    inputs:
+      label: 'Secondary tabs'
+      label_display: '0'
+      primary: false
+      secondary: true
+  971108a1-5808-4171-9de0-b7d1bdbcf70b:
+    parent_uuid: a2ebe385-cc00-4c18-a4ce-9f0ffd83b479
+    slot: breadcrumb
+    uuid: 971108a1-5808-4171-9de0-b7d1bdbcf70b
+    component_id: block.system_breadcrumb_block
+    component_version: 147f6eb6ce8b794f
+    inputs:
+      label: Breadcrumbs
+      label_display: '0'
+  43d1b296-c4f4-4506-886b-fa4a9b76c160:
+    parent_uuid: a2ebe385-cc00-4c18-a4ce-9f0ffd83b479
+    slot: highlighted
+    uuid: 43d1b296-c4f4-4506-886b-fa4a9b76c160
+    component_id: block.system_messages_block
+    component_version: 56cce9f1787ac187
+    inputs:
+      label: 'Status messages'
+      label_display: '0'
+  d3d8f0d0-7912-4b0f-a430-75d36bcb1731:
+    parent_uuid: a2ebe385-cc00-4c18-a4ce-9f0ffd83b479
+    slot: help
+    uuid: d3d8f0d0-7912-4b0f-a430-75d36bcb1731
+    component_id: block.help_block
+    component_version: 7be45e45ad07f616
+    inputs:
+      label: Help
+      label_display: '0'

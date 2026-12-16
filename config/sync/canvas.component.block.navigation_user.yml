@@ -15,6 +15,24 @@ versioned_properties:
         provider: navigation
     fallback_metadata:
       slot_definitions: null
+  a359c146ca796d35:
+    settings:
+      default_settings:
+        id: navigation_user
+        label: User
+        label_display: '0'
+        provider: navigation
+    fallback_metadata:
+      slot_definitions: null
+  2c4c6a492b2eae99:
+    settings:
+      default_settings:
+        id: navigation_user
+        label: Користувач
+        label_display: '0'
+        provider: navigation
+    fallback_metadata:
+      slot_definitions: null
 label: Користувач
 id: block.navigation_user
 provider: navigation

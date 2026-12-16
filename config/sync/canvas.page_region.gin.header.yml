@@ -1,0 +1,37 @@
+uuid: 95d4846a-f333-4906-b169-1415c100c52c
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.local_actions_block
+    - canvas.component.block.local_tasks_block
+    - canvas.component.block.page_title_block
+  theme:
+    - gin
+id: gin.header
+region: header
+theme: gin
+component_tree:
+  '0:2328dd6d-f95f-459f-91ca-937dd6517ec7':
+    uuid: 2328dd6d-f95f-459f-91ca-937dd6517ec7
+    component_id: block.local_actions_block
+    component_version: 134853bdcc5308d9
+    inputs:
+      label: 'Primary admin actions'
+      label_display: '0'
+  '1:f15a89a1-a35d-4056-90c3-dd9eeb9bd380':
+    uuid: f15a89a1-a35d-4056-90c3-dd9eeb9bd380
+    component_id: block.page_title_block
+    component_version: 8b5114db094ecb98
+    inputs:
+      label: 'Page title'
+      label_display: '0'
+  '2:578c3ae6-abce-49db-97a6-c18dcb46cb43':
+    uuid: 578c3ae6-abce-49db-97a6-c18dcb46cb43
+    component_id: block.local_tasks_block
+    component_version: 4958e2cd41ff919d
+    inputs:
+      label: 'Primary tabs'
+      label_display: '0'
+      primary: true
+      secondary: false

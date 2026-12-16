@@ -1,5 +1,5 @@
 uuid: 03fe46b9-dd61-41d9-9a8a-b8bdf62ee2f9
-langcode: en
+langcode: uk
 status: true
 dependencies:
   enforced:
@@ -8,7 +8,7 @@ dependencies:
 _core:
   default_config_hash: 4J2RPG4JmsD4Fm1NlIQY0JHkrJ08UUl0qTF0_EjUxvw
 id: relationship
-label: Relationship
+label: "Зв'язок"
 category: Demographic
 likert: false
 options: |

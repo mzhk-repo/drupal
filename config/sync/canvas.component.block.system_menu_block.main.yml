@@ -20,6 +20,30 @@ versioned_properties:
         expand_all_items: false
     fallback_metadata:
       slot_definitions: null
+  322535c0078cf59c:
+    settings:
+      default_settings:
+        id: 'system_menu_block:main'
+        label: 'Main navigation'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+  60e7a17169e63ece:
+    settings:
+      default_settings:
+        id: 'system_menu_block:main'
+        label: 'Основна навіґація'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
 label: 'Основна навіґація'
 id: block.system_menu_block.main
 provider: system

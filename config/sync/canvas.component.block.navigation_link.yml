@@ -18,6 +18,30 @@ versioned_properties:
         icon_class: ''
     fallback_metadata:
       slot_definitions: null
+  444c38ca1400ebe9:
+    settings:
+      default_settings:
+        id: navigation_link
+        label: Link
+        label_display: '0'
+        provider: navigation
+        title: ''
+        uri: ''
+        icon_class: ''
+    fallback_metadata:
+      slot_definitions: null
+  d7ff4d4b3c81beff:
+    settings:
+      default_settings:
+        id: navigation_link
+        label: Посилання
+        label_display: '0'
+        provider: navigation
+        title: ''
+        uri: ''
+        icon_class: ''
+    fallback_metadata:
+      slot_definitions: null
 label: Посилання
 id: block.navigation_link
 provider: navigation

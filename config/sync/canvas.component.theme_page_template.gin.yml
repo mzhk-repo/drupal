@@ -1,0 +1,62 @@
+uuid: 93c30509-41b7-4df0-9da0-d67eaa6f1835
+langcode: en
+status: true
+dependencies:
+  module:
+    - canvas_page_template_component
+active_version: b1243ca90df46dec
+versioned_properties:
+  active:
+    settings: {  }
+    fallback_metadata:
+      slot_definitions:
+        header:
+          title: Header
+          description: 'The Header region.'
+          examples:
+            - ''
+        pre_content:
+          title: Pre-content
+          description: 'The Pre-content region.'
+          examples:
+            - ''
+        breadcrumb:
+          title: Breadcrumb
+          description: 'The Breadcrumb region.'
+          examples:
+            - ''
+        highlighted:
+          title: Highlighted
+          description: 'The Highlighted region.'
+          examples:
+            - ''
+        help:
+          title: Help
+          description: 'The Help region.'
+          examples:
+            - ''
+        content:
+          title: Content
+          description: 'The Content region.'
+          examples:
+            - ''
+        page_top:
+          title: 'Page top'
+          description: 'The Page top region.'
+          examples:
+            - ''
+        page_bottom:
+          title: 'Page bottom'
+          description: 'The Page bottom region.'
+          examples:
+            - ''
+        sidebar_first:
+          title: 'First sidebar'
+          description: 'The First sidebar region.'
+          examples:
+            - ''
+label: 'Gin page template'
+id: theme_page_template.gin
+provider: canvas_page_template_component
+source: theme_page_template
+source_local_id: gin

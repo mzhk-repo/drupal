@@ -1,0 +1,19 @@
+uuid: fc3130af-f040-41f9-a419-efb7bc7b5737
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.help_block
+  theme:
+    - gin
+id: gin.help
+region: help
+theme: gin
+component_tree:
+  '0:d3d8f0d0-7912-4b0f-a430-75d36bcb1731':
+    uuid: d3d8f0d0-7912-4b0f-a430-75d36bcb1731
+    component_id: block.help_block
+    component_version: 7be45e45ad07f616
+    inputs:
+      label: Help
+      label_display: '0'

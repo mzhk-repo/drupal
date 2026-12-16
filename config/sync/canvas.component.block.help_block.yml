@@ -15,6 +15,24 @@ versioned_properties:
         provider: help
     fallback_metadata:
       slot_definitions: null
+  2fc02d0eb487e62e:
+    settings:
+      default_settings:
+        id: help_block
+        label: Help
+        label_display: '0'
+        provider: help
+    fallback_metadata:
+      slot_definitions: null
+  7be45e45ad07f616:
+    settings:
+      default_settings:
+        id: help_block
+        label: Довідка
+        label_display: '0'
+        provider: help
+    fallback_metadata:
+      slot_definitions: null
 label: Довідка
 id: block.help_block
 provider: help

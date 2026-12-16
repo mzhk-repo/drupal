@@ -1,5 +1,5 @@
 uuid: 437668e9-1531-4b81-a505-d311f71f4cda
-langcode: en
+langcode: uk
 status: true
 dependencies:
   enforced:
@@ -8,7 +8,7 @@ dependencies:
 _core:
   default_config_hash: Mb_L3vE-0IBZH5s2rjpk2LNn0QHClQP9AARQdCmVLt4
 id: translations
-label: Translations
-category: Language
+label: Переклади
+category: Мова
 likert: false
 options: ''

@@ -1,0 +1,19 @@
+uuid: e73268ef-92d8-4c5a-8dfa-939b8b9b9dcc
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.system_breadcrumb_block
+  theme:
+    - gin
+id: gin.breadcrumb
+region: breadcrumb
+theme: gin
+component_tree:
+  '0:971108a1-5808-4171-9de0-b7d1bdbcf70b':
+    uuid: 971108a1-5808-4171-9de0-b7d1bdbcf70b
+    component_id: block.system_breadcrumb_block
+    component_version: 147f6eb6ce8b794f
+    inputs:
+      label: Breadcrumbs
+      label_display: '0'

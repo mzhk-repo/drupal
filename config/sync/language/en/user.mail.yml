@@ -105,7 +105,7 @@ status_blocked:
     --  [site:name] team
 status_canceled:
   subject: 'Account details for [user:display-name] at [site:name] (canceled)'
-  body: |
+  body: |-
     [user:display-name],
 
     Your account on [site:name] has been canceled.

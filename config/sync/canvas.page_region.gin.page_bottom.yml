@@ -1,0 +1,10 @@
+uuid: 29086b53-0c76-469c-9a77-a8a745985fce
+langcode: en
+status: true
+dependencies:
+  theme:
+    - gin
+id: gin.page_bottom
+region: page_bottom
+theme: gin
+component_tree: {  }

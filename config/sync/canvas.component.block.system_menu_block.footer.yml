@@ -20,6 +20,30 @@ versioned_properties:
         expand_all_items: false
     fallback_metadata:
       slot_definitions: null
+  075503dbc228a45c:
+    settings:
+      default_settings:
+        id: 'system_menu_block:footer'
+        label: Footer
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+  7e6916829258fddb:
+    settings:
+      default_settings:
+        id: 'system_menu_block:footer'
+        label: 'Нижній колонтитул'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
 label: 'Нижній колонтитул'
 id: block.system_menu_block.footer
 provider: system

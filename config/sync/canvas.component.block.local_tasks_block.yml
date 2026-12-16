@@ -15,6 +15,28 @@ versioned_properties:
         secondary: true
     fallback_metadata:
       slot_definitions: null
+  fbd9367ece78bba5:
+    settings:
+      default_settings:
+        id: local_tasks_block
+        label: Tabs
+        label_display: '0'
+        provider: core
+        primary: true
+        secondary: true
+    fallback_metadata:
+      slot_definitions: null
+  4958e2cd41ff919d:
+    settings:
+      default_settings:
+        id: local_tasks_block
+        label: Вкладки
+        label_display: '0'
+        provider: core
+        primary: true
+        secondary: true
+    fallback_metadata:
+      slot_definitions: null
 label: Вкладки
 id: block.local_tasks_block
 provider: core

@@ -13,6 +13,24 @@ versioned_properties:
         provider: core
     fallback_metadata:
       slot_definitions: null
+  8e3ae21ee61ff56d:
+    settings:
+      default_settings:
+        id: local_actions_block
+        label: 'Primary admin actions'
+        label_display: '0'
+        provider: core
+    fallback_metadata:
+      slot_definitions: null
+  134853bdcc5308d9:
+    settings:
+      default_settings:
+        id: local_actions_block
+        label: 'Основні адміністративні дії'
+        label_display: '0'
+        provider: core
+    fallback_metadata:
+      slot_definitions: null
 label: 'Основні адміністративні дії'
 id: block.local_actions_block
 provider: core

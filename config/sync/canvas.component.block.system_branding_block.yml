@@ -18,6 +18,30 @@ versioned_properties:
         use_site_slogan: true
     fallback_metadata:
       slot_definitions: null
+  7d528e00f56b3abf:
+    settings:
+      default_settings:
+        id: system_branding_block
+        label: 'Site branding'
+        label_display: '0'
+        provider: system
+        use_site_logo: true
+        use_site_name: true
+        use_site_slogan: true
+    fallback_metadata:
+      slot_definitions: null
+  57b008dd24266b65:
+    settings:
+      default_settings:
+        id: system_branding_block
+        label: 'Брендування сайту'
+        label_display: '0'
+        provider: system
+        use_site_logo: true
+        use_site_name: true
+        use_site_slogan: true
+    fallback_metadata:
+      slot_definitions: null
 label: 'Брендування сайту'
 id: block.system_branding_block
 provider: system

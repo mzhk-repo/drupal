@@ -1,5 +1,5 @@
 uuid: b06d89a7-1c16-481a-a442-d48fde34dd2c
-langcode: en
+langcode: uk
 status: true
 dependencies:
   enforced:
@@ -8,7 +8,7 @@ dependencies:
 _core:
   default_config_hash: 8rVcRXLnTAEoWs7zl8du-7RIUnayqUcGYnvb3JT21-o
 id: time_zones
-label: 'Time zones'
-category: 'Date and time'
+label: 'Часові пояси'
+category: 'Дата та час'
 likert: false
 options: ''

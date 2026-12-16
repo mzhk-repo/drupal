@@ -4,8 +4,12 @@ status: true
 dependencies:
   config:
     - canvas.component.marker.page_content
+    - canvas.component.theme_page_template.gin
+    - canvas.component.theme_page_template.university_theme
 name: Other
 configEntityTypeId: component
 weight: 0
 items:
   - marker.page_content
+  - theme_page_template.gin
+  - theme_page_template.university_theme

@@ -1,5 +1,5 @@
 uuid: 3a95b3d2-f997-42c7-a958-4643865e8852
-langcode: en
+langcode: uk
 status: true
 dependencies:
   enforced:
@@ -9,7 +9,7 @@ _core:
   default_config_hash: YNrKbYrWWjeubUUM8AsQ19KnX7cU1elACR14CZJHmdg
 id: days
 label: Days
-category: 'Date and time'
+category: 'Дата та час'
 likert: false
 options: |
   Sunday: Sunday

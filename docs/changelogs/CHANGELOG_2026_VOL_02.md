@@ -2,6 +2,34 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Validate staging config smoke after Canvas export
+
+- **Deployment:** Operator deployed PHP/cron `sha256:c7381682f1fb6491b8e5972401e2dbff91dd24dfefd32f376650a455080e6ea9` and Nginx `sha256:470d1c14743e87e4180b7e5df1bdcd9b76d536623b28e1091a601a0d05a3d165`; maintenance disabled and cron restored.
+- **Verification:** Two config smoke runs passed; ShellCheck and Bash syntax passed and unknown mode returned 2. Four services are 1/1 healthy; home HTTP 200. Canvas pages 12 and 13 retain revision IDs 20 and 21, unpublished UK state, zero saved components and their pre-deployment entity hashes. Contact remains closed, both handlers disabled and zero submissions; all three Webform Canvas components are disabled and editorial roles have no `administer *` permissions.
+- **Limits:** Autosave preservation, editor usability, full Q11 access matrix and P2.5.3/P2.5.4 UI regression acceptance remain pending. P2.6 remains open. The service updates must be reconciled with future stack deployment inputs to avoid reverting images.
+- **Rollback:** Review the previous image pair and database dump recorded in preceding entries; image rollback alone does not reverse configuration import or subsequent content changes.
+
+## 2026-12-16 — Export regenerated Canvas configuration (P2.6 pending)
+
+- **Decision and change:** At the owner's request, export all current active staging configuration through Drush and copy the generated export into `config/sync`, accepting regenerated Canvas component configuration.
+- **Verification and limits:** Drush export succeeded and Gitleaks reported no findings. The running PHP image contains the earlier export; rebuilding and deploying the updated image remain pending. Clean configuration status, draft preservation and runtime acceptance are not established.
+- **Rollback:** Restore the reviewed prior configuration and image only with a coordinated assessment of the imported active state and content.
+
+## 2026-12-16 — Investigate persistent Canvas config drift (P2.6 pending)
+
+- **Deployment:** Operator updated staging PHP and Nginx to `sha256:edbdd8cb81248091b251b29348ebe84ce0b2e1659ef0408ecc1e87ddfde53c77` and `sha256:470d1c14743e87e4180b7e5df1bdcd9b76d536623b28e1091a601a0d05a3d165`; both healthy. Maintenance is on, cron is stopped. Owner waived persistent-files backup for this staging cycle; database dump `/srv/drupal/backups/db/p26-pre-release-20261216122045.sql.gz` passed gzip validation.
+- **Verification:** Operator reported successful full `drush cim` and cache rebuild, but 23 Canvas block component configurations remain different and both smoke runs fail. For sampled dashboard placeholder and Webform block, `label`, `active_version`, and `versioned_properties` differ; the dashboard label is Ukrainian in active config and English in sync. Cause remains unproven.
+- **Next:** Diagnose recurring component regeneration and find a safe reproducible clean configuration before resuming cron and traffic or closing P2.6. Do not repeat import without new evidence. Preserve drafts and autosave.
+- **Rollback:** Previous PHP/cron digest `sha256:768d44b3b701a640f4140aee38bc2ef1e75b0a9c6375158e5523fe15f99d422e` and Nginx `sha256:bf68797fef5a0bfe8533587a6b42a899b883753d16579316a0db8aae5fb6f579`; image rollback alone does not undo imported configuration. Review database and content before restore.
+
+## 2026-12-16 — Export active staging configuration (P2.6 pending)
+
+- **Decision:** Owner approved exporting all active staging configuration, including the Gin Canvas template change and existing drift.
+- **Change:** Export active configuration with Drush to a temporary directory and copy the generated files into `config/sync`; retain `.gitkeep`. Relative to the previous checkout, 60 files are added and 77 changed.
+- **Verification:** Gitleaks and the smoke credential scanner reported no findings on the generated export. ShellCheck, Bash syntax and `git diff --check` passed. The current PHP image still contains the previous export; smoke correctly fails on the image/repository hash mismatch.
+- **Limits:** A direct `StorageComparer` comparison of the temporary export with active storage reported six Canvas updates; export/import transformations have not been assessed. Clean status, staging image deployment, Q11, draft autosave and UI acceptance remain pending. No import or deployment was performed.
+- **Rollback:** Restore the prior reviewed Git export and associated image after assessing active configuration and content; do not import or delete content without a reviewed recovery plan.
+
 ## 2026-12-16 — Narrow Webform element exception in config smoke (P2.6)
 
 - **Finding:** Agent reports ShellCheck/Bash syntax, unknown-mode exit 2 and recursive export parity passed on staging at `58c5313`; the real Symfony scan returned 3 on the Webform excluded-element ID. Git inspection confirmed `webform.settings.yml` contains `element.excluded_elements.password: password`, not a credential.

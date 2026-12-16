@@ -15,6 +15,24 @@ versioned_properties:
         provider: navigation
     fallback_metadata:
       slot_definitions: null
+  a2ddb9f467280871:
+    settings:
+      default_settings:
+        id: navigation_shortcuts
+        label: 'Navigation Shortcuts'
+        label_display: '0'
+        provider: navigation
+    fallback_metadata:
+      slot_definitions: null
+  b7ffefdb612f2edc:
+    settings:
+      default_settings:
+        id: navigation_shortcuts
+        label: 'Швидкі кнопки навігації'
+        label_display: '0'
+        provider: navigation
+    fallback_metadata:
+      slot_definitions: null
 label: 'Швидкі кнопки навігації'
 id: block.navigation_shortcuts
 provider: navigation

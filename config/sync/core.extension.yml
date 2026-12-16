@@ -9,6 +9,7 @@ module:
   block_content: 0
   breakpoint: 0
   canvas: 0
+  canvas_page_template_component: 0
   canvas_palette: 0
   canvas_translate: 0
   canvas_translate_ai: 0

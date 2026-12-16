@@ -15,6 +15,24 @@ versioned_properties:
         provider: system
     fallback_metadata:
       slot_definitions: null
+  5d275553b2355691:
+    settings:
+      default_settings:
+        id: system_powered_by_block
+        label: 'Powered by Drupal'
+        label_display: '0'
+        provider: system
+    fallback_metadata:
+      slot_definitions: null
+  3dd8c8ac39abdc2d:
+    settings:
+      default_settings:
+        id: system_powered_by_block
+        label: 'Працює на Drupal'
+        label_display: '0'
+        provider: system
+    fallback_metadata:
+      slot_definitions: null
 label: 'Працює на Drupal'
 id: block.system_powered_by_block
 provider: system
