@@ -1,5 +1,17 @@
 # Script runbook
 
+## `scripts/smoke.sh config`
+
+Run from the project checkout with the local Compose PHP service running and Drupal installed:
+
+```sh
+./scripts/smoke.sh config
+```
+
+The read-only check requires `drush config:status` to report no active configuration differences from `config/sync` and rejects populated credential fields (`client_secret`, `hash_salt` and the mailer password) in exported YAML. Empty and `null` schema placeholders are allowed. A non-zero exit means the configuration needs review; export intended Drupal changes with Drush and review the resulting files before rerunning. Do not add secrets to `config/sync` or use this check as a substitute for reviewing configuration exports.
+
+Unknown modes print usage and exit with status 2. This dispatcher currently implements only `config`; additional modes are added with their roadmap tasks.
+
 ## `scripts/dev-init.sh`
 
 Run from the project checkout before starting the local Compose environment:

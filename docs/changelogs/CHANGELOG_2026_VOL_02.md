@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Implement config smoke mode (P2.6, runtime acceptance pending)
+
+- **Change:** Add the category 1a `scripts/smoke.sh` dispatcher with `config` mode and document its read-only use in `docs/scripts_runbook.md`. It checks active config status and populated credential fields without printing configuration values. Empty/null credential placeholders remain valid in Drupal's exported schemas.
+- **Verification:** ShellCheck and Bash syntax passed. Mocked clean and dirty config status, populated `client_secret` rejection without value disclosure, and unknown-mode exit 2 behaved as expected. Existing `config/sync` contains no populated checked credential fields.
+- **Limits:** No live/local Drupal `config:status`, UI-change/import acceptance or `drush cim` was run. ROADMAP task 2.6 remains open pending its runtime acceptance criteria; no environment was changed.
+- **Rollback:** Revert `scripts/smoke.sh`, its runbook section, and this context/changelog note; no runtime state changed.
+
 ## 2026-12-16 — Accept and close P2.5.4 (Stage C)
 
 - **Decision:** Owner accepted and closed P2.5.4 in the agreed representative scope; P2.6 next, Phase 2 gate open, production not authorized.

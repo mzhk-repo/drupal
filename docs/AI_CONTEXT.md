@@ -119,6 +119,10 @@ Stage C: fixture canvas_page/11 initially failed extractor because programmatic 
 
 Stage A evidence: see [dependency register](poc/canvas-component-library.md). Initial no-plugins and later project-plugin-policy fresh-cache resolution reportedly +14/0/0; individual plugin loading proof absent. CVA SA covered, declared Node engines allow 26; vidbg dist matches npm per agent. No independent local runtime tests.
 
+## Task 2.6: Config smoke
+
+`scripts/smoke.sh config` and its runbook section implement the dispatcher and read-only config checks. Local mocked clean/dirty/credential cases, unknown-mode exit 2, ShellCheck and Bash syntax pass. Runtime Drupal/config-import acceptance remains pending; the roadmap task is still open. Null credential placeholders are allowed, and failure output never prints configuration values.
+
 ## Task 2.4: Local fixtures
 
 `scripts/dev/seed.php` populates a disposable local Drupal database with fixed-UUID editorial, media and news fixtures; the PHP Compose service mounts it read-only and provides its development-only guard. Set `OPENCLOUD_HOST` to a synthetic valid hostname before creating the local PHP service. Isolated Compose and MariaDB checks confirmed repeatability; production PHP and Nginx images excluded the script. Fixture share links are synthetic.
