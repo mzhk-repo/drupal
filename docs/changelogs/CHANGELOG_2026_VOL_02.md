@@ -2,6 +2,15 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-16 — Independent P2.6 audit and UI acceptance evidence
+
+- **Reviewed:** `f87d37d8751fb3129c28268b4576cf3d04c4ddb5` and Bodya UI_RESULT P2.6. No code, configuration, data, or deployment changes in this audit.
+- **UI evidence (reported):** page 12 retains 11 autosaved entries with pre-deployment timestamp and unchanged hash `59c1e2e13a7943ff` during review; page 13 is empty with no autosave and no historical baseline. Both unpublished, no owner draft edits. Synthetic page 11 editing, manual/AI translation 19/19, URL retention, authenticated public-route isolation and cleanup passed; anonymous 200 after cleanup. Representative components and Contact restriction passed.
+- **Independent validation:** exact smoke Git blob verified; Bash/PHP syntax and unknown exit 2 pass; 20 PyYAML-to-PHP predicate cases pass, including exact Webform exception and rejected variants. Not a real Symfony parser or runtime test. Static Q11 configuration passes; effective runtime matrix remains reported.
+- **Finding:** EN AI prompt override regressed to bundled text in the export; base remains approved. Prepare language-config API correction and reviewed Drush export with targeted regression. Current Swarm manifest uses paired image variables; historical runbook references could revert the deployed pair. Document reported current digests, actual-input reconciliation and staging flags; verify persistent inputs and source provenance on host.
+- **Status:** P2.6 remains open pending remaining runtime evidence, EN correction and owner disposition of page 13's unknown historical autosave. No production authorization.
+- **Rollback:** Revert documentation commit; no runtime change.
+
 ## 2026-12-16 — Validate staging config smoke after Canvas export
 
 - **Deployment:** Operator deployed PHP/cron `sha256:c7381682f1fb6491b8e5972401e2dbff91dd24dfefd32f376650a455080e6ea9` and Nginx `sha256:470d1c14743e87e4180b7e5df1bdcd9b76d536623b28e1091a601a0d05a3d165`; maintenance disabled and cron restored.
