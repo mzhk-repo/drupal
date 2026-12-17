@@ -8,6 +8,72 @@ To repeat the image-only policy check, set `NGINX_TEST_IMAGE` to an already avai
 
 Swarm cron uses `https://$DRUPAL_TRUSTED_HOST` as the Drush URI. Verify the resulting sitemap URL origins and automatic cron regeneration after configuring the SEO modules. The approved Drupal configuration, translated site names and runtime checks are still pending. The header does not replace access control; preserve Canvas drafts 12 and 13.
 
+### Prepare staging indexing protection before configuring Drupal SEO
+
+This preliminary operation changes only staging Nginx. It publishes the reviewed, scanned local Nginx image to the project's existing private registry and creates matching versioned Swarm configs. The later full release must use the new image and config revision, or a later reviewed pair, so that it cannot undo this protection. The PHP, cron and MariaDB services, secrets and content are not intentionally changed. The update causes a short Nginx interruption. Authenticate to the registry as the operator first; do not put credentials in commands or reports.
+
+Set `STAGING_URL` to the actual public HTTPS origin and `SWARM_BASE_URL` to the approved direct ingress origin described in ROADMAP §1.1. Stop if either origin is unknown or ingress TLS/Host verification fails. Run the following as one Bash session on the staging manager. It checks the exact reviewed image and scan report; if they no longer match, stop and repeat the image validation. It refuses a known production environment or unexpected running Nginx image.
+
+```bash
+(
+cd /opt/drupal
+set -euo pipefail
+exec 9>/tmp/drupal-staging-deploy.lock
+flock -n 9 || { echo 'Another staging deployment is active; stop.' >&2; exit 1; }
+test "${SERVER_ENV:-}" = dev
+test "$(docker info --format '{{.Swarm.ControlAvailable}}')" = true
+test "$(docker service inspect drupal_php --format '{{range .Spec.TaskTemplate.ContainerSpec.Env}}{{if eq . "DEPLOY_ENVIRONMENT=development"}}{{println .}}{{end}}{{end}}')" = 'DEPLOY_ENVIRONMENT=development'
+test "$(docker service inspect drupal_nginx --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')" = 'ghcr.io/mzhk-repo/drupal-nginx@sha256:470d1c14743e87e4180b7e5df1bdcd9b76d536623b28e1091a601a0d05a3d165'
+test "$(docker image inspect drupal-p31-indexing-fixed:local --format '{{.Id}}')" = 'sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f'
+test "$(docker run --rm --network none --entrypoint sha256sum drupal-p31-indexing-fixed:local /etc/nginx/templates/default.conf.template | cut -d ' ' -f1)" = "$(sha256sum docker/nginx/templates/default.conf.template | cut -d ' ' -f1)"
+test "$(docker run --rm --network none --entrypoint sha256sum drupal-p31-indexing-fixed:local /docker-entrypoint.d/19-indexing.envsh | cut -d ' ' -f1)" = "$(sha256sum docker/nginx/19-indexing.envsh | cut -d ' ' -f1)"
+test -r /tmp/drupal-p31-nginx-fixed-trivy.json
+jq -e '.Metadata.ImageID == "sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f" and .Metadata.OS.Family == "alpine"' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
+jq -e '[.Results[]? | select(.Class == "os-pkgs") | .Vulnerabilities[]?] | length == 0' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
+jq -e 'all(.Results[]?; ((.Vulnerabilities // []) | length) == 0 or (.Class == "lang-pkgs" and .Target == "var/www/html/web/core/modules/package_manager/tests/fixtures/fake_site/vendor/composer/installed.json"))' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
+: "${STAGING_URL:?Set the public HTTPS origin}"
+: "${SWARM_BASE_URL:?Set the approved direct ingress origin}"
+[[ "$STAGING_URL" =~ ^https://[[:alnum:].-]+(:[0-9]+)?$ ]]
+[[ "$SWARM_BASE_URL" =~ ^https?://[[:alnum:].-]+(:[0-9]+)?$ ]]
+curl --fail --silent --show-error --output /dev/null "$STAGING_URL/"
+curl --fail --silent --show-error --output /dev/null --header "Host: ${STAGING_URL#https://}" "$SWARM_BASE_URL/"
+
+P31_REV=$(cat docker/drupal/settings.php docker/nginx/templates/default.conf.template | sha256sum | cut -c1-16)
+P31_OLD_CONFIG=$(docker service inspect drupal_nginx --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{if eq .File.Name "/etc/nginx/templates/default.conf.template"}}{{.ConfigName}}{{end}}{{end}}')
+test -n "$P31_OLD_CONFIG"
+for P31_PAIR in "drupal-settings-${P31_REV}:docker/drupal/settings.php" "drupal-nginx-${P31_REV}:docker/nginx/templates/default.conf.template"; do
+  P31_NAME=${P31_PAIR%%:*}; P31_FILE=${P31_PAIR#*:}
+  if ! docker config inspect "$P31_NAME" >/dev/null 2>&1; then docker config create "$P31_NAME" "$P31_FILE" >/dev/null; fi
+  docker config inspect "$P31_NAME" --format '{{.Spec.Data}}' | base64 -d | cmp - "$P31_FILE"
+done
+P31_TAG="ghcr.io/mzhk-repo/drupal-nginx:p31-indexing-$(date +%Y%m%d%H%M%S)"
+docker tag drupal-p31-indexing-fixed:local "$P31_TAG"
+docker push "$P31_TAG"
+P31_IMAGE=$(docker image inspect "$P31_TAG" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep '^ghcr.io/mzhk-repo/drupal-nginx@sha256:' | head -n 1)
+[[ "$P31_IMAGE" =~ ^ghcr\.io/mzhk-repo/drupal-nginx@sha256:[[:xdigit:]]{64}$ ]]
+printf 'New image: %s\nNew config revision: %s\nPrevious Nginx config: %s\n' "$P31_IMAGE" "$P31_REV" "$P31_OLD_CONFIG"
+docker service update --with-registry-auth --image "$P31_IMAGE" \
+  --env-add NGX_DEPLOY_ENVIRONMENT=development --config-rm "$P31_OLD_CONFIG" \
+  --config-add "source=drupal-nginx-${P31_REV},target=/etc/nginx/templates/default.conf.template,mode=0444" drupal_nginx
+docker service ps drupal_nginx --no-trunc
+docker stack services drupal
+docker ps --filter label=com.docker.stack.namespace=drupal --format '{{.Label "com.docker.swarm.service.name"}} {{.Status}}'
+
+P31_HEADERS=$(mktemp)
+trap 'rm -f "$P31_HEADERS"' EXIT
+for P31_URL in "$STAGING_URL/" "$STAGING_URL/"; do
+  curl --fail --silent --show-error --dump-header "$P31_HEADERS" --output /dev/null "$P31_URL"
+  grep -iE '^x-robots-tag:[[:space:]]*noindex,[[:space:]]*nofollow[[:space:]]*\r?$' "$P31_HEADERS"
+  grep -iE '^(HTTP/|cf-cache-status:|age:)' "$P31_HEADERS" || true
+done
+curl --fail --silent --show-error --dump-header "$P31_HEADERS" --output /dev/null \
+  --header "Host: ${STAGING_URL#https://}" "$SWARM_BASE_URL/"
+grep -iE '^x-robots-tag:[[:space:]]*noindex,[[:space:]]*nofollow[[:space:]]*\r?$' "$P31_HEADERS"
+)
+```
+
+Stop on any failed command or unhealthy task. Return the new image digest and config revision, service/task status and redacted header/cache results. Two responses do not prove a cache hit: report the actual cache status, and leave cached-response acceptance pending if no hit was observed. After a failed Nginx update, `docker service rollback drupal_nginx` restores the immediately previous service spec only if no intervening service update occurred; inspect task errors and verify health and HTTPS after rollback. Preserve the published image and configs until the release is fully reconciled.
+
 ## Testing environment policy
 
 Staging-first testing (owner decision, 2026-12-10): the existing staging `drupal` stack is ephemeral and dedicated to testing. Test all changes directly on staging by default; do not deploy an additional isolated stack, clone the site, or bring up a separate Compose test environment unless the owner explicitly instructs it. Routine staging test deployments within the approved task do not require a separate environment-selection approval. Keep normal automated checks, PHPUnit-managed test databases, synthetic fixtures, deployment verification and rollback safeguards; never point destructive test routines at the active site database or delete existing data/secrets without explicit authorization. Production remains separately authorized. If a test cannot safely run on staging, report the blocker and request an explicit decision rather than silently creating another stack.

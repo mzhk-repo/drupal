@@ -2,6 +2,15 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-17 — Block P3.1 Nginx image on BusyBox advisory
+
+- **Follow-up:** Operator rebuilt the Nginx stage with pull and without its cache: local image `sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f` contains BusyBox, busybox-binsh and ssl_client 1.37.0-r34; the operator reported all eight entrypoint/header cases passing. The local Trivy JSON report shows zero HIGH/CRITICAL OS findings and six language findings, all in the Drupal 9.8.0 fake-site fixture. The report recognized Alpine 3.24.4 and repository 3.24. This rebuilt image has not been deployed; the older r32 image remains blocked.
+- **Prepared handoff:** Add a guarded staging-only Nginx indexing-protection procedure to `docs/RUNBOOK.md`, including the scanned image and report checks, versioned config verification, registry publication, service update, ingress/header checks and rollback boundary. The script block passed `bash -n` and ShellCheck; its deployment and ingress behavior have not been executed. Operator execution and returned evidence are pending.
+- **Evidence:** Operator Trivy 0.76.2 scan of `drupal-p31-indexing:local` image `sha256:ac3630efa134ba8538f8495b6d8aec6a2d0cb9a305f936f5134b42c39a0fa733` found three Alpine HIGH findings for CVE-2026-38754 in `busybox`, `busybox-binsh` and `ssl_client` 1.37.0-r32. The local JSON report identifies 1.37.0-r33 as fixed. The report contains six Drupal 9.8.0 findings in the fake-site test fixture, including an additional CVE compared with the previously recorded five; this is fixture metadata, not evidence of the installed Drupal version.
+- **Status:** Do not deploy this image. The Dockerfile already runs `apk upgrade --no-cache`, but a cached build layer may retain old packages; the cache explanation is a hypothesis. Request an operator clean build with `--pull --no-cache`, then repeat the entrypoint test and scan, recording the new image ID and actual package versions. Availability of r33 in the repository and the rebuilt result are unverified.
+- **Runtime:** No service was changed. P3.1 Drupal configuration and staging acceptance remain pending.
+- **Rollback:** Documentation-only entry; no runtime state changed.
+
 ## 2026-12-17 — Prepare P3.1 indexing policy and cron URI
 
 - **Rebuilt image:** The operator reported a successful rebuild and eight passing entrypoint/header cases for local image `sha256:ac3630efa134ba8538f8495b6d8aec6a2d0cb9a305f936f5134b42c39a0fa733`; local inspection confirmed that ID and an independent repeat passed all eight cases. Image hashes for the Nginx normalizer, template and custom module match the current checkout. This image has not been deployed, scanned or verified through staging ingress.
