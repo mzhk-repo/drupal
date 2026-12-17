@@ -818,6 +818,8 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     scripts/smoke.sh config
     ```
 
+**Статус 2026-12-17:** SEO-стек розгорнуто на staging з фінальними PHP/Nginx image digests, активні модулі й UK/EN defaults експортовано через Drush, конфігурація чиста, cron працює з HTTPS URI, sitemap має hreflang і виключає неопубліковані translation states. PHPUnit 4/79, PHPCS, PHPStan, ShellCheck, Trivy gate, два SEO smoke та config smoke пройшли. Задачу не закривати до незалежного аудиту, фінальної перевірки documentation diff та явного приймання власника.
+
 ### [ ] Задача 3.2: `DocRedirectController` — маршрут `/doc/{mid}`
 
 - **Ціль:** `/doc/{mid}` віддає `302` на `field_share_url` лише для дозволених сутностей, без кешування.

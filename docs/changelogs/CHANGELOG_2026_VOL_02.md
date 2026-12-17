@@ -2,6 +2,16 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-17 — Deploy and verify the P3.1 SEO stack (audit pending)
+
+- **Release:** Deployed staging PHP/cron `ghcr.io/mzhk-repo/drupal-php@sha256:cdd04602ad1f50b483ddb5daaf50c3f1fe73ef4f88bc7362883d8c2cdf8baeff` and Nginx `ghcr.io/mzhk-repo/drupal-nginx@sha256:5ee7bae99453ef2b84f22fc8694567b0f4595f28b78892d6e4248136e20b5137` from `1da0a64`. MariaDB remains pinned to its approved digest. Cron was restored only after the image supplied `--uri=https://$DRUPAL_TRUSTED_HOST`.
+- **Configuration:** Activated Metatag, Open Graph, Dublin Core, Schema Metatag, Schema Article, Schema Organization, Simple Sitemap and Configuration Translation. Exported UK/EN shared defaults, localized university names, `CollegeOrUniversity`/`NewsArticle`, `[node:summary]`, `[site:base-url]` publisher identity, sitemap hreflang and published-content inclusion through Drush. No per-news field, editorial permission or form change was added.
+- **Verification:** Final php-dev passed PHPUnit 4/79, PHPCS and PHPStan; changed YAML, Hadolint and changed-file Gitleaks checks passed. No real HIGH/CRITICAL Trivy findings remained; exactly the six owner-deferred Drupal 9.8.0 fake-site fixture records remained. After deployment, all four services were healthy, config status clean, home and sitemap HTTP 200, and indexing headers remained `noindex, nofollow`. SEO smoke passed twice and config smoke passed.
+- **Sitemap/cron:** The generated sitemap uses the HTTPS public origin, UK/EN hreflang and excludes all 20 unpublished language translations tested. The new cron container started healthy and Drupal's `system.cron_last` advanced at `2026-12-17T20:13:27Z`, confirming the restored automatic HTTPS cron run.
+- **Smoke correction:** SEO smoke now normalizes an optional trailing slash for the homepage origin while requiring canonical and `og:url` to match exactly; news canonical behavior remains exact.
+- **Limits:** No browser UI acceptance was needed for the tested server-side criteria. Homepage HTML cache HIT remains unverified and Cloudflare policy was unchanged. Independent audit and final owner acceptance are still required; P3.1 remains open.
+- **Rollback:** With maintenance and backup safeguards, return PHP/cron to `sha256:dbdbdab7a775e8e889cdcb30d489061656b4fe9fbd03b28f6d699483617b0614` and Nginx to `sha256:dc8120f4cefed388673f7144b40fc3250fb59d68f10c613359b900662a712c1c`; assess imported Drupal configuration and data before rollback and use the pre-release dump if required.
+
 ## 2026-12-17 — Select shared SEO defaults for news
 
 - **Owner decision:** Use shared Metatag defaults only; do not add a per-news Metatag field or alter editorial roles or forms. Use `[node:summary]` for news descriptions and leave them empty if the body is empty. Individual metadata editing is deferred until justified. Administrators manage defaults through the standard Drupal UI.

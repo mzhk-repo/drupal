@@ -204,10 +204,11 @@ EOF'
             local url=$1 schema=$2 is_news=$3
             seo_fetch "$url" html
             jq -e --arg url "$url" --arg schema "$schema" --argjson news "$is_news" '
-                .canonical == [$url] and
+                (.canonical | length == 1) and
+                (.canonical[0] == $url or .canonical[0] == ($url | rtrimstr("/"))) and
                 (.robots | length == 1 and all(.[]; length > 0)) and
                 ([.og["og:title"], .og["og:type"], .og["og:description"]] | all(.[]; type == "string" and length > 0)) and
-                .og["og:url"] == $url and
+                .og["og:url"] == .canonical[0] and
                 (if $news then (.dc | any(.[]; length > 0)) else true end) and
                 (.jsonld | map(fromjson) | length > 0 and all(.[]; type == "object" or type == "array") and
                     any(.. | objects | .["@type"]?; . == $schema or (type == "array" and index($schema) != null)))
