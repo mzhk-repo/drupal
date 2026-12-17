@@ -1,6 +1,10 @@
 map $request_uri $drupal_log_uri {
     ~^([^?]*) $1;
 }
+map "${NGX_DEPLOY_ENVIRONMENT}" $drupal_robots_header {
+    default "noindex, nofollow";
+    ~^production\z "";
+}
 log_format drupal_no_query '$remote_addr - $remote_user [$time_local] '
     '"$request_method $drupal_log_uri $server_protocol" $status $body_bytes_sent';
 
@@ -11,6 +15,7 @@ server {
     index index.php;
     client_max_body_size 32m;
     access_log /dev/stdout drupal_no_query;
+    add_header X-Robots-Tag $drupal_robots_header always;
     set_real_ip_from ${NGX_PROXY_CIDR};
     set_real_ip_from ${NGX_TUNNEL_CIDR};
     real_ip_header X-Forwarded-For;

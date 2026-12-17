@@ -25,6 +25,33 @@ function university_site_page_attachments(array &$attachments): void {
 }
 
 /**
+ * Implements hook_metatag_tags_alter().
+ *
+ * Metatag uses dcterms.* for the fifteen Dublin Core elements; the portal's
+ * SEO contract requires their DC.* names.
+ *
+ * @phpstan-param array<string, array<string, mixed>> $definitions
+ */
+function university_site_metatag_tags_alter(array &$definitions): void {
+  foreach ($definitions as &$definition) {
+    if (($definition['group'] ?? '') === 'dublin_core' && str_starts_with($definition['name'] ?? '', 'dcterms.')) {
+      $definition['name'] = 'DC.' . substr($definition['name'], strlen('dcterms.'));
+    }
+  }
+  unset($definition);
+
+  // Schema Metatag does not provide Article.inLanguage in its article group.
+  if (isset($definitions['schema_article_description'])) {
+    $definition = $definitions['schema_article_description'];
+    $definition['id'] = 'university_schema_article_in_language';
+    $definition['name'] = 'inLanguage';
+    $definition['label'] = t('Content language');
+    $definition['description'] = t('The language of the published content.');
+    $definitions[$definition['id']] = $definition;
+  }
+}
+
+/**
  * Preserves source URLs during AI Translate provider requests.
  */
 function university_site_ai_translate_translation_alter(

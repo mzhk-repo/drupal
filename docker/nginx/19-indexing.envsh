@@ -1,0 +1,8 @@
+#!/bin/sh
+
+# Normalize before envsubst so invalid input cannot inject Nginx syntax.
+case "${NGX_DEPLOY_ENVIRONMENT-}" in
+    production) ;;
+    *) NGX_DEPLOY_ENVIRONMENT=restricted ;;
+esac
+export NGX_DEPLOY_ENVIRONMENT

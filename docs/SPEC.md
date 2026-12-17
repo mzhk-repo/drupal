@@ -459,6 +459,8 @@ erDiagram
 
 **Контракт параметрів runtime та ноди (`[PRD §1.1, §1.2, §3.1–3.3]`)**
 
+**P3.1 indexing decision (owner approved):** Drupal SEO configuration is shared between environments. Staging responses carry `X-Robots-Tag: noindex, nofollow`; only the exact `DEPLOY_ENVIRONMENT=production` removes this infrastructure-wide restriction. Missing, unknown, or incorrectly cased values remain restricted. This header does not replace access control. The sitemap and public metadata remain available on staging; Search Console is deferred until production launch. The university's localized names are `Львівський державний університет безпеки життєдіяльності` and `Lviv State University of Life Safety`; approved alternate names are `ЛДУБЖД` and `LDUBGD`. News publication and modification dates must be omitted when their actual published-version provenance cannot be established. Implementation and runtime verification remain pending P3.1 acceptance.
+
 | Компонент | Параметри контракту | 
 | ----- | ----- | 
 | **Нода (мінімум)** | ≥ 8 ГБ RAM, ≥ 4 vCPU, SSD/NVMe-сховище | 

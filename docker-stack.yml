@@ -109,6 +109,7 @@ services:
   nginx:
     image: ${DRUPAL_NGINX_IMAGE:?Set DRUPAL_NGINX_IMAGE}
     environment:
+      NGX_DEPLOY_ENVIRONMENT: ${DEPLOY_ENVIRONMENT:-}
       NGX_PROXY_CIDR: ${DRUPAL_INGRESS_CIDR:?Set DRUPAL_INGRESS_CIDR}
       NGX_TUNNEL_CIDR: ${TUNNEL_NET_CIDR:?Set TUNNEL_NET_CIDR}
     configs:
@@ -175,7 +176,8 @@ services:
       - -c
       - >-
         while :; do
-          if vendor/bin/drush core:cron && touch /tmp/cron_ok; then sleep 900; else sleep 10; fi;
+          if vendor/bin/drush --uri="https://$${DRUPAL_TRUSTED_HOST}" core:cron && touch /tmp/cron_ok;
+          then sleep 900; else sleep 10; fi;
         done
     healthcheck:
       test: [CMD-SHELL, 'test -f /tmp/cron_ok && test "$$(find /tmp/cron_ok -mmin -40 -print)"']

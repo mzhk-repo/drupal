@@ -87,8 +87,10 @@ USER www-data
 FROM nginx/nginx-unprivileged:stable-alpine AS nginx
 USER root
 RUN apk upgrade --no-cache
-USER 101
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY --chmod=755 docker/nginx/19-indexing.envsh /docker-entrypoint.d/19-indexing.envsh
+RUN chmod 755 /docker-entrypoint.d/19-indexing.envsh
 COPY docker/nginx/templates/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=composer-deps /app/web/ /var/www/html/web/
 ENV NGINX_ENVSUBST_FILTER=^NGX_
+USER 101

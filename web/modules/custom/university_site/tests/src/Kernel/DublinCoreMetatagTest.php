@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\university_site\Kernel;
+
+use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
+
+/**
+ * Tests the portal's Dublin Core tag names.
+ */
+#[Group('university_site')]
+final class DublinCoreMetatagTest extends KernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = [
+    'system', 'user', 'field', 'text', 'filter', 'token', 'metatag', 'metatag_dc', 'metatag_open_graph',
+    'schema_metatag', 'schema_article', 'externalauth', 'oidc', 'university_site',
+  ];
+
+  /**
+   * The plugin manager emits DC names for the core element set.
+   */
+  public function testDublinCoreTagNames(): void {
+    $manager = $this->container->get('plugin.manager.metatag.tag');
+    $plugin = $manager->createInstance('dcterms_title');
+    $plugin->setValue('Example');
+    $output = $plugin->output();
+    self::assertSame('DC.title', $output['#attributes']['name']);
+    self::assertSame('Example', $output['#attributes']['content']);
+    self::assertSame('og:title', $manager->getDefinition('og_title')['name']);
+    $language = $manager->createInstance('university_schema_article_in_language');
+    $language->setValue('uk');
+    $output = $language->output();
+    self::assertSame('inLanguage', $output['#attributes']['name']);
+    self::assertSame('uk', $output['#attributes']['content']);
+  }
+
+}

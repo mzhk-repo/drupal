@@ -15,6 +15,7 @@
 !docker/php/www.conf
 !docker/nginx/
 !docker/nginx/nginx.conf
+!docker/nginx/19-indexing.envsh
 !docker/nginx/templates/
 !docker/nginx/templates/default.conf.template
 !web/

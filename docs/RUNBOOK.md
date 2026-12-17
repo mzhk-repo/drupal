@@ -1,5 +1,13 @@
 # Operations runbook
 
+## P3.1 indexing and sitemap preparation
+
+The repository prepares a case-sensitive Nginx indexing policy: only `DEPLOY_ENVIRONMENT=production` omits the global `X-Robots-Tag`; an empty or other value returns `noindex, nofollow`. Deploy the matching Nginx image, template Swarm config and `NGX_DEPLOY_ENVIRONMENT` service input together: the image normalizes the input before template expansion. Do not update the mounted config independently. Inspect the rendered service configuration without printing secret values. Verify headers through the agreed ingress and external HTTPS endpoint, including cached responses; image-only checks do not establish this behavior.
+
+To repeat the image-only policy check, set `NGINX_TEST_IMAGE` to an already available Nginx image containing `nginx`, `envsubst`, `nc` and `sh`, then run `python3 tests/test-nginx-indexing.py`. This checks the repository normalizer and map without deploying a service; it does not replace testing the built image and ingress.
+
+Swarm cron uses `https://$DRUPAL_TRUSTED_HOST` as the Drush URI. Verify the resulting sitemap URL origins and automatic cron regeneration after configuring the SEO modules. The approved Drupal configuration, translated site names and runtime checks are still pending. The header does not replace access control; preserve Canvas drafts 12 and 13.
+
 ## Testing environment policy
 
 Staging-first testing (owner decision, 2026-12-10): the existing staging `drupal` stack is ephemeral and dedicated to testing. Test all changes directly on staging by default; do not deploy an additional isolated stack, clone the site, or bring up a separate Compose test environment unless the owner explicitly instructs it. Routine staging test deployments within the approved task do not require a separate environment-selection approval. Keep normal automated checks, PHPUnit-managed test databases, synthetic fixtures, deployment verification and rollback safeguards; never point destructive test routines at the active site database or delete existing data/secrets without explicit authorization. Production remains separately authorized. If a test cannot safely run on staging, report the blocker and request an explicit decision rather than silently creating another stack.
