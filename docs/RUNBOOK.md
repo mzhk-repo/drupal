@@ -12,7 +12,7 @@ Swarm cron uses `https://$DRUPAL_TRUSTED_HOST` as the Drush URI. Verify the resu
 
 This preliminary operation changes only staging Nginx. It publishes the reviewed, scanned local Nginx image to the project's existing private registry and creates matching versioned Swarm configs. The later full release must use the new image and config revision, or a later reviewed pair, so that it cannot undo this protection. The PHP, cron and MariaDB services, secrets and content are not intentionally changed. The update causes a short Nginx interruption. Authenticate to the registry as the operator first; do not put credentials in commands or reports.
 
-Set `STAGING_URL` to the actual public HTTPS origin and `SWARM_BASE_URL` to the approved direct ingress origin described in ROADMAP §1.1. Stop if either origin is unknown or ingress TLS/Host verification fails. Run the following as one Bash session on the staging manager. It checks the exact reviewed image and scan report; if they no longer match, stop and repeat the image validation. It refuses a known production environment or unexpected running Nginx image. The owner conditionally deferred exactly six Trivy fixture records (four unique CVEs) to P4.4; the reviewed report hash and exact record tuples below are mandatory. All other findings block this procedure; no scanner exclusion is used. The official advisories are SA-CORE-2026-017, SA-CORE-2026-004, SA-CORE-2024-007 and SA-CORE-2024-008; the locked 11.4.14 is outside their affected ranges. The gate is specific to this image/report, not a general exception.
+Set `STAGING_URL` to the actual public HTTPS origin and `SWARM_BASE_URL` to the approved direct ingress origin described in ROADMAP §1.1. On the current staging topology `http://traefik` resolves on `drupal-net`, not on the host; direct ingress requests below execute inside the current local `drupal_nginx` container. The public HTTPS requests run on the manager. Direct HTTP ingress checks establish status and headers only; do not use this origin as proof of public HTTPS canonical URLs. Stop if either origin is unknown or ingress TLS/Host verification fails. Run the following as one Bash session on the staging manager. It checks the exact reviewed image and scan report; if they no longer match, stop and repeat the image validation. It refuses a known production environment or unexpected running Nginx image. The owner conditionally deferred exactly six Trivy fixture records (four unique CVEs) to P4.4; the reviewed report hash and exact record tuples below are mandatory. All other findings block this procedure; no scanner exclusion is used. The official advisories are SA-CORE-2026-017, SA-CORE-2026-004, SA-CORE-2024-007 and SA-CORE-2024-008; the locked 11.4.14 is outside their affected ranges. The gate is specific to this image/report, not a general exception.
 
 ```bash
 (
@@ -63,10 +63,17 @@ scripts/smoke.sh config
 P31_HEADERS="$P31_EVIDENCE/headers"
 P31_FIXTURE='/core/modules/package_manager/tests/fixtures/fake_site/vendor/composer/installed.json'
 check_http() {
-  local expected=$1 url=$2 status
+  local expected=$1 url=$2 status container
   shift 2
-  status=$(curl --disable --silent --show-error --max-time 30 --proto '=http,https' \
-    --dump-header "$P31_HEADERS" --output /dev/null --write-out '%{http_code}' "$@" -- "$url")
+  if [[ "$url" == "$SWARM_BASE_URL/"* ]]; then
+    container=$(docker ps --filter label=com.docker.swarm.service.name=drupal_nginx --format '{{.ID}}')
+    [[ "$container" =~ ^[[:xdigit:]]+$ ]]
+    status=$(docker exec "$container" curl --disable --silent --show-error --max-time 30 --proto '=http,https' \
+      --dump-header /dev/stderr --output /dev/null --write-out '%{http_code}' "$@" -- "$url" 2> "$P31_HEADERS")
+  else
+    status=$(curl --disable --silent --show-error --max-time 30 --proto '=http,https' \
+      --dump-header "$P31_HEADERS" --output /dev/null --write-out '%{http_code}' "$@" -- "$url")
+  fi
   test "$status" = "$expected"
   printf 'HTTP %s: %s\n' "$status" "$url"
 }
@@ -98,7 +105,27 @@ test -n "$P31_OLD_CONFIG"
 for P31_PAIR in "drupal-settings-${P31_REV}:docker/drupal/settings.php" "drupal-nginx-${P31_REV}:docker/nginx/templates/default.conf.template"; do
   P31_NAME=${P31_PAIR%%:*}; P31_FILE=${P31_PAIR#*:}
   if ! docker config inspect "$P31_NAME" >/dev/null 2>&1; then docker config create "$P31_NAME" "$P31_FILE" >/dev/null; fi
-  docker config inspect "$P31_NAME" --format '{{.Spec.Data}}' | base64 -d | cmp - "$P31_FILE"
+  python3 - "$P31_NAME" "$P31_FILE" <<'PYCONFIG'
+import base64
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+name, filename = sys.argv[1:]
+try:
+    result = subprocess.run(
+        ["docker", "config", "inspect", name], check=True,
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    )
+    config = json.loads(result.stdout)
+    actual = base64.b64decode(config[0]["Spec"]["Data"], validate=True)
+    expected = Path(filename).read_bytes()
+except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError, TypeError):
+    raise SystemExit("Unable to verify Swarm config: " + name)
+if actual != expected:
+    raise SystemExit("Swarm config differs from repository file: " + name)
+PYCONFIG
 done
 P31_TAG="ghcr.io/mzhk-repo/drupal-nginx:p31-indexing-$(date +%Y%m%d%H%M%S)"
 docker tag drupal-p31-indexing-fixed:local "$P31_TAG"
@@ -163,6 +190,8 @@ fi
 ```
 
 Stop on any failed command or unhealthy task. Return the new image digest and config revision, service/task status, exact status/header/cache results and pass/fail for runtime version, pending updates, fixture access, config smoke and unchanged service spec/task comparisons. Keep raw specs and headers local; do not disclose cookies or sensitive metadata. These comparisons prove service/configuration isolation, not byte-for-byte database or content immutability; normal cron/editor activity may continue. No content writes or access to owner drafts are part of this operation. If no cache HIT is observed, do not activate SEO until the owner explicitly resolves that remaining acceptance gap. Two responses do not prove a cache hit: report the actual cache status, and leave cached-response acceptance pending if no hit was observed. After a failed Nginx update, `docker service rollback drupal_nginx` restores the immediately previous service spec only if no intervening service update occurred; inspect task errors and verify health and HTTPS after rollback. Preserve the published image and configs until the release is fully reconciled.
+
+**2026-12-17 staging decision:** The operator later observed `HIT` with `noindex, nofollow` for `/core/misc/drupal.js`; the homepage remained `DYNAMIC`. The owner approved proceeding with P3.1 while homepage HTML cache HIT remains unverified. Do not claim that a cached HTML response was tested or change the cache policy to produce one.
 
 ## Testing environment policy
 

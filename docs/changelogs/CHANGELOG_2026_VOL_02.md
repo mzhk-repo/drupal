@@ -2,6 +2,40 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-17 — Pause P3.1 for per-news SEO access decision
+
+- **Owner direction:** Finish the current verification step and pause further implementation until the individual news Meta description access is discussed. The owner accepted continuing past the static-resource cache HIT while homepage HTML cache HIT remains unverified.
+- **Finding:** News body is optional, and `[node:summary]` produces no Open Graph or Schema Article description when the body is empty. The repository has no configured per-news Metatag field. The contrib `administer meta tags` permission controls defaults administration and does not restrict access to a Metatag field on content forms. Editorial access to individual metadata therefore needs an explicit decision before configuration.
+- **Verification:** Extended the existing Kernel test with actual Schema Metatag token replacement and JSON-LD serialization for UK/EN site-name overrides and a shared synthetic HTTPS organization ID; verified `[node:langcode]` for synthetic UK/EN news translations and the empty-summary case. Existing php-dev image with a PHPUnit-managed SQLite database passed 4 tests/79 assertions; PHPCS and targeted PHPStan passed. This is not final-image, staging UI or SEO acceptance.
+- **Runtime:** SEO modules were not enabled; all four services remain 1/1 and config smoke passes. The temporary unexecuted configuration draft was removed. Canvas drafts 12 and 13 were not opened or changed. P3.1 remains open.
+- **Next:** Resolve whether individual news metadata is editable by existing news roles, administrators only, or only through defaults. Choose a technically supported permission approach without silently adding dependencies or changing editorial restrictions; then prepare backed-up staging configuration with cron stopped until its HTTPS URI is deployed.
+- **Rollback:** Revert this documentation and the targeted test changes; no active Drupal configuration or content was changed.
+
+## 2026-12-17 — Deploy preliminary P3.1 indexing protection
+
+- **Cache follow-up:** The operator reported three homepage responses as HTTP 200 with `noindex, nofollow` and `CF-Cache-Status: DYNAMIC`. The existing `/core/misc/drupal.js` returned 200 with the same header and `MISS`, then 200 with the same header and `HIT`. This establishes a cached static response, not a cached homepage HTML response. No cache policy was changed. The owner approved continuing P3.1 with homepage HTML cache HIT explicitly unverified.
+- **Deployment:** The operator deployed staging Nginx `ghcr.io/mzhk-repo/drupal-nginx@sha256:dc8120f4cefed388673f7144b40fc3250fb59d68f10c613359b900662a712c1c`, local image ID `sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f`, with Nginx config revision `280e1b5e1dce6d57` and `NGX_DEPLOY_ENVIRONMENT=development`. Previous Nginx digest `sha256:470d1c14743e87e4180b7e5df1bdcd9b76d536623b28e1091a601a0d05a3d165` and config revision `3562d354f2bba4c6` remain the rollback reference.
+- **Evidence:** Operator reported and local inspection confirmed all four services 1/1 healthy; PHP, cron and MariaDB service specs and task IDs match the private before/after snapshots. Config smoke passed before and after; pending database updates were reported absent. Operator observed home 200 with `noindex, nofollow` and fixture 404 with the same header via external HTTPS and direct ingress. Cloudflare reported `DYNAMIC` twice; cache HIT was not observed.
+- **Owner decision:** A static-resource HIT with the required header was subsequently evidenced and the owner approved continuing while homepage HTML cache HIT remains unverified. Do not alter cache policy for the test.
+- **Local inputs:** Updated only `DRUPAL_NGINX_IMAGE` and `DRUPAL_CONFIG_REV` in the protected staging `.env` to match the deployed Nginx image and paired config revision, preserving all other bytes. Both old and new settings Swarm configs match the same source file; the new Nginx config matches its source. This reconciles inputs but does not establish a full stack deployment or content immutability.
+- **Independent test work:** Expanded the existing Metatag Kernel test to check all 15 Dublin Core elements, unchanged Open Graph and advanced Dublin Core names, and JSON-LD serialization for synthetic UK/EN organization and article values with a shared organization ID. Existing php-dev image with a PHPUnit-managed SQLite database passed 2 tests/58 assertions; PHPCS and targeted PHPStan passed. This does not validate the unconfigured staging SEO stack or final PHP-dev image.
+- **Next:** Continue the owner-approved Drupal configuration and acceptance. P3.1 remains open; Canvas drafts 12 and 13 were not opened or changed.
+- **Rollback:** The operator must assess the previous Nginx image/config and restore the `.env` image and config revision together with any approved service rollback; preserve data and review intervening service updates before using Swarm rollback.
+
+## 2026-12-17 — Correct P3.1 Swarm config verification
+
+- **Operator result:** The staging procedure passed config smoke, public and direct-ingress home 200, fixture 404, Drupal 11.4.14 and no pending updates. It stopped before publishing or updating Nginx: `docker config inspect --format '{{.Spec.Data}}'` produced a byte-array representation, so `base64 -d` failed. Versioned `drupal-settings-280e1b5e1dce6d57` was created; the Nginx config was not.
+- **Correction:** Decode `Spec.Data` from the JSON form of `docker config inspect` and compare bytes in Python without printing config contents. The existing settings config matches its source. The check passed for that config and rejected mismatched and missing configs. The full runbook block passed Bash syntax, ShellCheck and `git diff --check`.
+- **Runtime:** Nginx remains on the previous image, all four services report 1/1, and config smoke passes. The private preflight snapshot's PHP, cron and MariaDB specs and running task IDs still match live state. Retry the updated runbook as a fresh guarded run; no SEO module activation until indexing acceptance.
+- **Rollback:** Revert this entry and the runbook fix; retaining the unused immutable versioned settings config has no effect on running services.
+
+## 2026-12-17 — Use staging overlay for direct ingress checks
+
+- **Context:** The owner requested that deployment inputs come from `.env` and asked for the actual `SWARM_BASE_URL`. Traefik has no host-published port; host loopback and its overlay IPs were unreachable. The existing `drupal_nginx` container resolves the Traefik service on `drupal-net`.
+- **Change:** Set the existing ignored staging `.env` value to `SWARM_BASE_URL=http://traefik`, preserving all other bytes and file permissions. Add non-secret input names to `.env.example`. Make the P3.1 runbook perform direct ingress requests from the current local Nginx container, selecting it again after a service update; external HTTPS requests still run on the manager. This is an HTTP status/header check, not evidence of HTTPS canonical generation.
+- **Verification:** Real read-only requests via the runbook helper returned 200 for the home page and 404 for the fake-site fixture. The updated runbook block passed Bash syntax and ShellCheck; config smoke and `git diff --check` passed. The required `.env` keys are present without duplicates. The deployment, external HTTPS and cache HIT remain unverified.
+- **Rollback:** Restore the prior `.env` value and revert the runbook and `.env.example` changes. The prior loopback value did not reach Traefik from the host. No services or active Drupal configuration were changed.
+
 ## 2026-12-17 — Compact AI context and promote temporary env contract
 
 - **Change:** Replace historical release-by-release narration in AI_CONTEXT with current decisions, constraints, accepted scope and limitations, active P3.1 gate, last reported deployed baseline and source map. Promote the existing protected local staging .env (0600, Git-ignored) temporary input contract until SOPS/age, including reuse and selective non-secret loading.

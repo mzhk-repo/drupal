@@ -52,15 +52,16 @@ Compact orientation for AI agents, not a release history. Read `AGENTS.md`, the 
 - Locked Metatag 2.2.8, Schema Metatag 3.1.0, Simple Sitemap 4.2.3; packages present, not yet activated in exported configuration. No new Composer dependencies required.
 - Owner-approved shared SEO configuration: staging and any missing/unknown/miscased environment value return `X-Robots-Tag: noindex, nofollow`; only exact production removes global restriction. Do not use global robots.txt Disallow as noindex substitute or header as access control. Search Console deferred until production launch.
 - Nginx normalizer and map, cron HTTPS Drush URI and narrow Metatag compatibility hooks implemented in Git; DC.* names and Schema Article inLanguage. Final runtime/SEO checks pending. UK/EN organization ID uses `[site:base-url]` (not language-prefixed `[site:url]`). Use approved names and university publisher in SPEC §6.3; alternate names ЛДУБЖД / LDUBGD approved, optional branding/contact fields deferred. No invented publication/modified dates or public account-name authors; omit when provenance absent. Standard admin UI, least privilege.
-- **Next gate:** operator executes current guarded Nginx-only RUNBOOK deployment after preflight. Reviewed local candidate `sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f` (BusyBox r34), not deployed in latest evidence. Preflight reported healthy 4/4, config smoke, exact Trivy gate/negative cases, Bash/ShellCheck and live no-pending-updates predicate passed. Registry push, ingress headers/fixture 404, cache HIT and isolation checks pending. No SEO activation until indexing gate resolved; missing actual HIT requires owner decision.
+- **Indexing gate:** preliminary Nginx-only staging release is deployed; public and direct-ingress home returned 200 with `noindex, nofollow`, and the fixture returned 404 with the same header. PHP, cron and MariaDB specs/tasks remained unchanged, and config smoke was clean. Cloudflare returned `DYNAMIC` for home; a static JS response returned `HIT` with the header. The owner approved continuing with homepage HTML cache HIT unverified. Do not change cache policy for the test. The ignored staging `.env` image and config revision were reconciled with this release.
+- **Paused:** The owner requested a discussion before further implementation. News body is optional, so `[node:summary]` may be empty; no per-news Metatag field is currently configured. Decide who may edit individual metadata and how access is enforced before applying configuration. The standard `administer meta tags` permission does not restrict an entity Metatag field. No SEO modules have been enabled.
 - Then configure SEO via Drupal API/Drush export, verify canonical/robots/OG/DC/JSON-LD, sitemap UK/EN/hreflang and unpublished exclusion, cron regeneration, permissions and Canvas regression. Run final image/DoD checks and two SEO/config smoke runs. Do not close P3.1 or start P3.2 before acceptance.
 
-### Last reported deployed staging baseline (P2.6)
+### Current staging baseline
 
 - PHP/cron: `sha256:dbdbdab7a775e8e889cdcb30d489061656b4fe9fbd03b28f6d699483617b0614`
-- Nginx: `sha256:470d1c14743e87e4180b7e5df1bdcd9b76d536623b28e1091a601a0d05a3d165`
+- Nginx: `sha256:dc8120f4cefed388673f7144b40fc3250fb59d68f10c613359b900662a712c1c`; prior Nginx `sha256:470d1c14743e87e4180b7e5df1bdcd9b76d536623b28e1091a601a0d05a3d165` is the rollback reference.
 - MariaDB: `mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476` — mandatory `MARIADB_IMAGE`; preserve digest, no DB image update.
-- Verify actual service specs, images, config revision and health before any operation. Prior config revision 3562d354f2bba4c6; no full network comparison or independent build-source attestation claimed.
+- Verify actual service specs, images, config revision and health before any operation. Nginx config revision `280e1b5e1dce6d57`; PHP/cron retain the byte-identical prior settings revision `3562d354f2bba4c6`. No full network comparison or independent build-source attestation claimed.
 
 ## Confirmed questions and pending design
 
