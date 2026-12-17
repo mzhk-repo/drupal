@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-17 — Select shared SEO defaults for news
+
+- **Owner decision:** Use shared Metatag defaults only; do not add a per-news Metatag field or alter editorial roles or forms. Use `[node:summary]` for news descriptions and leave them empty if the body is empty. Individual metadata editing is deferred until justified. Administrators manage defaults through the standard Drupal UI.
+- **Preparation:** The staging indexing gate is accepted with the previously recorded static-resource cache HIT and homepage HTML cache HIT unverified. Drupal modules remain disabled while the coordinated backup, cron stop, configuration and export are prepared. A read-only Drush simulation listed only Metatag, its Dublin Core and Open Graph submodules, Schema Metatag and its Article/Organization submodules, Simple Sitemap and core Configuration Translation.
+- **Recovery boundary:** Existing staging cron does not yet supply HTTPS `--uri`; stop it before enabling Simple Sitemap and retain it stopped until the reviewed release supplies the URI. Back up before configuration; inspect any partial failure instead of rerunning blindly. Do not open or modify Canvas drafts 12 or 13.
+- **Verification and limits:** Drush module simulation and config smoke passed; no module or active configuration was changed. The temporary configuration draft has not been applied or accepted. P3.1 remains open.
+- **Rollback:** Revert this documentation entry; no runtime state changed.
+
 ## 2026-12-17 — Pause P3.1 for per-news SEO access decision
 
 - **Owner direction:** Finish the current verification step and pause further implementation until the individual news Meta description access is discussed. The owner accepted continuing past the static-resource cache HIT while homepage HTML cache HIT remains unverified.
