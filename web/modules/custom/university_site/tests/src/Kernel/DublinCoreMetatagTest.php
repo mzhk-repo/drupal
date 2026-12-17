@@ -37,6 +37,18 @@ final class DublinCoreMetatagTest extends KernelTestBase {
     $output = $language->output();
     self::assertSame('inLanguage', $output['#attributes']['name']);
     self::assertSame('uk', $output['#attributes']['content']);
+
+    $publisher = $manager->createInstance('schema_article_publisher');
+    $publisher->setValue([
+      '@type' => 'Organization',
+      '@id' => 'https://example.invalid/#organization',
+      'name' => 'Example University',
+    ]);
+    $output = $publisher->output();
+    self::assertSame('publisher', $output['#attributes']['name']);
+    self::assertSame('Organization', $output['#attributes']['content']['@type']);
+    self::assertSame('https://example.invalid/#organization', $output['#attributes']['content']['@id']);
+    self::assertSame('Example University', $output['#attributes']['content']['name']);
   }
 
 }
