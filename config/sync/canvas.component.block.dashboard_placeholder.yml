@@ -2,9 +2,18 @@ uuid: 7081bc0b-a97a-445b-950f-b7437e9d017f
 langcode: uk
 status: false
 dependencies: {  }
-active_version: 99e637b4e17e69d7
+active_version: cd8e07ab0cfdf7df
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: dashboard_placeholder
+        label: Заповнювач
+        label_display: '0'
+        provider: dashboard
+    fallback_metadata:
+      slot_definitions: null
+  99e637b4e17e69d7:
     settings:
       default_settings:
         id: dashboard_placeholder
@@ -18,15 +27,6 @@ versioned_properties:
       default_settings:
         id: dashboard_placeholder
         label: Placeholder
-        label_display: '0'
-        provider: dashboard
-    fallback_metadata:
-      slot_definitions: null
-  99e637b4e17e69d7:
-    settings:
-      default_settings:
-        id: dashboard_placeholder
-        label: Заповнювач
         label_display: '0'
         provider: dashboard
     fallback_metadata:

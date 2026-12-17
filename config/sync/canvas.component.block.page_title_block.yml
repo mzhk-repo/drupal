@@ -2,9 +2,18 @@ uuid: 4cf7a616-7350-4e3c-a7e5-71170e5cede5
 langcode: uk
 status: false
 dependencies: {  }
-active_version: 8b5114db094ecb98
+active_version: 9b40007edfb12b2e
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: page_title_block
+        label: 'Заголовок сторінки'
+        label_display: '0'
+        provider: core
+    fallback_metadata:
+      slot_definitions: null
+  8b5114db094ecb98:
     settings:
       default_settings:
         id: page_title_block
@@ -18,15 +27,6 @@ versioned_properties:
       default_settings:
         id: page_title_block
         label: 'Page title'
-        label_display: '0'
-        provider: core
-    fallback_metadata:
-      slot_definitions: null
-  8b5114db094ecb98:
-    settings:
-      default_settings:
-        id: page_title_block
-        label: 'Заголовок сторінки'
         label_display: '0'
         provider: core
     fallback_metadata:

@@ -4,9 +4,18 @@ status: false
 dependencies:
   module:
     - navigation
-active_version: 2c4c6a492b2eae99
+active_version: 1eb41ae71382a166
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: navigation_user
+        label: Користувач
+        label_display: '0'
+        provider: navigation
+    fallback_metadata:
+      slot_definitions: null
+  2c4c6a492b2eae99:
     settings:
       default_settings:
         id: navigation_user
@@ -20,15 +29,6 @@ versioned_properties:
       default_settings:
         id: navigation_user
         label: User
-        label_display: '0'
-        provider: navigation
-    fallback_metadata:
-      slot_definitions: null
-  2c4c6a492b2eae99:
-    settings:
-      default_settings:
-        id: navigation_user
-        label: Користувач
         label_display: '0'
         provider: navigation
     fallback_metadata:

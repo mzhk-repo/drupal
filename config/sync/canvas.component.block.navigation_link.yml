@@ -4,9 +4,21 @@ status: false
 dependencies:
   module:
     - navigation
-active_version: d7ff4d4b3c81beff
+active_version: 2a46670a3283e6a5
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: navigation_link
+        label: Посилання
+        label_display: '0'
+        provider: navigation
+        title: ''
+        uri: ''
+        icon_class: ''
+    fallback_metadata:
+      slot_definitions: null
+  d7ff4d4b3c81beff:
     settings:
       default_settings:
         id: navigation_link
@@ -23,18 +35,6 @@ versioned_properties:
       default_settings:
         id: navigation_link
         label: Link
-        label_display: '0'
-        provider: navigation
-        title: ''
-        uri: ''
-        icon_class: ''
-    fallback_metadata:
-      slot_definitions: null
-  d7ff4d4b3c81beff:
-    settings:
-      default_settings:
-        id: navigation_link
-        label: Посилання
         label_display: '0'
         provider: navigation
         title: ''

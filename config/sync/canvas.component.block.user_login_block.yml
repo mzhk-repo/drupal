@@ -4,9 +4,18 @@ status: false
 dependencies:
   module:
     - user
-active_version: 022d81b977a97242
+active_version: 36f4cde0810b810a
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: user_login_block
+        label: Вхід
+        label_display: '0'
+        provider: user
+    fallback_metadata:
+      slot_definitions: null
+  022d81b977a97242:
     settings:
       default_settings:
         id: user_login_block
@@ -20,15 +29,6 @@ versioned_properties:
       default_settings:
         id: user_login_block
         label: 'User login'
-        label_display: '0'
-        provider: user
-    fallback_metadata:
-      slot_definitions: null
-  022d81b977a97242:
-    settings:
-      default_settings:
-        id: user_login_block
-        label: Вхід
         label_display: '0'
         provider: user
     fallback_metadata:

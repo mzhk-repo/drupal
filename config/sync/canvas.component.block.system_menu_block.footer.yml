@@ -6,9 +6,21 @@ dependencies:
     - system.menu.footer
   module:
     - system
-active_version: 7e6916829258fddb
+active_version: bb0439de4afd8aac
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:footer'
+        label: 'Нижній колонтитул'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+  7e6916829258fddb:
     settings:
       default_settings:
         id: 'system_menu_block:footer'
@@ -25,18 +37,6 @@ versioned_properties:
       default_settings:
         id: 'system_menu_block:footer'
         label: Footer
-        label_display: '0'
-        provider: system
-        level: 1
-        depth: null
-        expand_all_items: false
-    fallback_metadata:
-      slot_definitions: null
-  7e6916829258fddb:
-    settings:
-      default_settings:
-        id: 'system_menu_block:footer'
-        label: 'Нижній колонтитул'
         label_display: '0'
         provider: system
         level: 1

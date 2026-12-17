@@ -4,9 +4,18 @@ status: true
 dependencies:
   module:
     - system
-active_version: 56cce9f1787ac187
+active_version: 1db4117fd00f057d
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: system_messages_block
+        label: Повідомлення
+        label_display: '0'
+        provider: system
+    fallback_metadata:
+      slot_definitions: null
+  56cce9f1787ac187:
     settings:
       default_settings:
         id: system_messages_block
@@ -20,15 +29,6 @@ versioned_properties:
       default_settings:
         id: system_messages_block
         label: Messages
-        label_display: '0'
-        provider: system
-    fallback_metadata:
-      slot_definitions: null
-  56cce9f1787ac187:
-    settings:
-      default_settings:
-        id: system_messages_block
-        label: Повідомлення
         label_display: '0'
         provider: system
     fallback_metadata:

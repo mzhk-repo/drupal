@@ -6,9 +6,21 @@ dependencies:
     - system.menu.account
   module:
     - system
-active_version: efaa15480548a93c
+active_version: 10bfc25152161055
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:account'
+        label: 'Меню облікового запису користувача'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+  efaa15480548a93c:
     settings:
       default_settings:
         id: 'system_menu_block:account'
@@ -25,18 +37,6 @@ versioned_properties:
       default_settings:
         id: 'system_menu_block:account'
         label: 'User account menu'
-        label_display: '0'
-        provider: system
-        level: 1
-        depth: null
-        expand_all_items: false
-    fallback_metadata:
-      slot_definitions: null
-  efaa15480548a93c:
-    settings:
-      default_settings:
-        id: 'system_menu_block:account'
-        label: 'Меню облікового запису користувача'
         label_display: '0'
         provider: system
         level: 1

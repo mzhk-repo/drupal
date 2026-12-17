@@ -6,9 +6,21 @@ dependencies:
     - system.menu.main
   module:
     - system
-active_version: 60e7a17169e63ece
+active_version: 3c753c54dfb9e00e
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:main'
+        label: 'Основна навіґація'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+  60e7a17169e63ece:
     settings:
       default_settings:
         id: 'system_menu_block:main'
@@ -25,18 +37,6 @@ versioned_properties:
       default_settings:
         id: 'system_menu_block:main'
         label: 'Main navigation'
-        label_display: '0'
-        provider: system
-        level: 1
-        depth: null
-        expand_all_items: false
-    fallback_metadata:
-      slot_definitions: null
-  60e7a17169e63ece:
-    settings:
-      default_settings:
-        id: 'system_menu_block:main'
-        label: 'Основна навіґація'
         label_display: '0'
         provider: system
         level: 1

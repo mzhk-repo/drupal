@@ -4,9 +4,18 @@ status: true
 dependencies:
   module:
     - system
-active_version: 147f6eb6ce8b794f
+active_version: ad6e4c5fd13b8c3b
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: system_breadcrumb_block
+        label: 'Рядки навіґації'
+        label_display: '0'
+        provider: system
+    fallback_metadata:
+      slot_definitions: null
+  147f6eb6ce8b794f:
     settings:
       default_settings:
         id: system_breadcrumb_block
@@ -20,15 +29,6 @@ versioned_properties:
       default_settings:
         id: system_breadcrumb_block
         label: Breadcrumbs
-        label_display: '0'
-        provider: system
-    fallback_metadata:
-      slot_definitions: null
-  147f6eb6ce8b794f:
-    settings:
-      default_settings:
-        id: system_breadcrumb_block
-        label: 'Рядки навіґації'
         label_display: '0'
         provider: system
     fallback_metadata:

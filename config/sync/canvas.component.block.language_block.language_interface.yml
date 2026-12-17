@@ -4,9 +4,18 @@ status: true
 dependencies:
   module:
     - language
-active_version: d2f5348e71ccf402
+active_version: ed8ea15dcd798024
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: 'language_block:language_interface'
+        label: 'Перемикач мови'
+        label_display: '0'
+        provider: language
+    fallback_metadata:
+      slot_definitions: null
+  d2f5348e71ccf402:
     settings:
       default_settings:
         id: 'language_block:language_interface'
@@ -20,15 +29,6 @@ versioned_properties:
       default_settings:
         id: 'language_block:language_interface'
         label: 'Language switcher'
-        label_display: '0'
-        provider: language
-    fallback_metadata:
-      slot_definitions: null
-  d2f5348e71ccf402:
-    settings:
-      default_settings:
-        id: 'language_block:language_interface'
-        label: 'Перемикач мови'
         label_display: '0'
         provider: language
     fallback_metadata:

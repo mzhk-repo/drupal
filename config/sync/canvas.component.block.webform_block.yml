@@ -4,9 +4,22 @@ status: false
 dependencies:
   module:
     - webform
-active_version: a272d8ad86687597
+active_version: 468399bd1eacdfaf
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: webform_block
+        label: Вебформа
+        label_display: '0'
+        provider: webform
+        webform_id: ''
+        default_data: ''
+        redirect: false
+        lazy: false
+    fallback_metadata:
+      slot_definitions: null
+  a272d8ad86687597:
     settings:
       default_settings:
         id: webform_block
@@ -24,19 +37,6 @@ versioned_properties:
       default_settings:
         id: webform_block
         label: Webform
-        label_display: '0'
-        provider: webform
-        webform_id: ''
-        default_data: ''
-        redirect: false
-        lazy: false
-    fallback_metadata:
-      slot_definitions: null
-  a272d8ad86687597:
-    settings:
-      default_settings:
-        id: webform_block
-        label: Вебформа
         label_display: '0'
         provider: webform
         webform_id: ''

@@ -4,9 +4,21 @@ status: true
 dependencies:
   module:
     - system
-active_version: 57b008dd24266b65
+active_version: 51d43dbd5e1fda46
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: system_branding_block
+        label: 'Брендування сайту'
+        label_display: '0'
+        provider: system
+        use_site_logo: true
+        use_site_name: true
+        use_site_slogan: true
+    fallback_metadata:
+      slot_definitions: null
+  57b008dd24266b65:
     settings:
       default_settings:
         id: system_branding_block
@@ -23,18 +35,6 @@ versioned_properties:
       default_settings:
         id: system_branding_block
         label: 'Site branding'
-        label_display: '0'
-        provider: system
-        use_site_logo: true
-        use_site_name: true
-        use_site_slogan: true
-    fallback_metadata:
-      slot_definitions: null
-  57b008dd24266b65:
-    settings:
-      default_settings:
-        id: system_branding_block
-        label: 'Брендування сайту'
         label_display: '0'
         provider: system
         use_site_logo: true

@@ -6,9 +6,21 @@ dependencies:
     - system.menu.tools
   module:
     - system
-active_version: 6da2c7937d9cb625
+active_version: 7fbc5519562e3cb7
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:tools'
+        label: Інструменти
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+  6da2c7937d9cb625:
     settings:
       default_settings:
         id: 'system_menu_block:tools'
@@ -25,18 +37,6 @@ versioned_properties:
       default_settings:
         id: 'system_menu_block:tools'
         label: Tools
-        label_display: '0'
-        provider: system
-        level: 1
-        depth: null
-        expand_all_items: false
-    fallback_metadata:
-      slot_definitions: null
-  6da2c7937d9cb625:
-    settings:
-      default_settings:
-        id: 'system_menu_block:tools'
-        label: Інструменти
         label_display: '0'
         provider: system
         level: 1

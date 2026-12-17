@@ -4,9 +4,18 @@ status: false
 dependencies:
   module:
     - help
-active_version: 7be45e45ad07f616
+active_version: 3a968f1b67268f76
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: help_block
+        label: Довідка
+        label_display: '0'
+        provider: help
+    fallback_metadata:
+      slot_definitions: null
+  7be45e45ad07f616:
     settings:
       default_settings:
         id: help_block
@@ -20,15 +29,6 @@ versioned_properties:
       default_settings:
         id: help_block
         label: Help
-        label_display: '0'
-        provider: help
-    fallback_metadata:
-      slot_definitions: null
-  7be45e45ad07f616:
-    settings:
-      default_settings:
-        id: help_block
-        label: Довідка
         label_display: '0'
         provider: help
     fallback_metadata:

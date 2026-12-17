@@ -4,9 +4,18 @@ status: false
 dependencies:
   module:
     - navigation
-active_version: b7ffefdb612f2edc
+active_version: c66c399bf929b316
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: navigation_shortcuts
+        label: 'Швидкі кнопки навігації'
+        label_display: '0'
+        provider: navigation
+    fallback_metadata:
+      slot_definitions: null
+  b7ffefdb612f2edc:
     settings:
       default_settings:
         id: navigation_shortcuts
@@ -20,15 +29,6 @@ versioned_properties:
       default_settings:
         id: navigation_shortcuts
         label: 'Navigation Shortcuts'
-        label_display: '0'
-        provider: navigation
-    fallback_metadata:
-      slot_definitions: null
-  b7ffefdb612f2edc:
-    settings:
-      default_settings:
-        id: navigation_shortcuts
-        label: 'Швидкі кнопки навігації'
         label_display: '0'
         provider: navigation
     fallback_metadata:
