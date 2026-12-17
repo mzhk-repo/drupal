@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-17 — Inspect P3.1 SEO preparation
+
+- **Scope:** Read-only staging and source inspection before the owner's approval of the P3.1 implementation plan. HEAD `766efb7ed44eb0443a61e2f914130a5089b4f862`; the supplied base is an ancestor. Local `origin/main` matched HEAD; the remote was not refreshed.
+- **Verification:** ShellCheck and Bash syntax passed; config smoke passed. SEO smoke used real PHP DOM in the running PHP container with synthetic HTTP fixtures: one valid and eight negative cases passed. All four staging containers reported healthy; this is not SEO acceptance.
+- **Findings:** The locked Simple Sitemap supports an overridden base URL, per-translation anonymous access checks and cron generation; Canvas exposes Metatag integration. Nginx lacks `DEPLOY_ENVIRONMENT`, cron has no explicit Drush URI, and the exported news form does not establish an actual publication timestamp. Production indexing policy, generated URLs, editorial access and draft exclusion need runtime verification. Existing SEO smoke does not prove every acceptance criterion.
+- **Next:** Obtain operator approval of the implementation plan, refresh remote Git state through the authorized operator workflow, and investigate actual publication-date provenance before assigning JSON-LD dates. Do not alter Canvas drafts 12 or 13. P3.1 remains open.
+- **Rollback:** Revert this documentation entry; no runtime or configuration changes were made.
+
 ## 2026-12-16 — Prepare P3.1 SEO smoke validation (partial)
 
 - **Change:** Add the read-only `seo BASE_URL` mode to `scripts/smoke.sh`; preserve the existing config mode. Validate anonymous homepage/news metadata, JSON-LD with jq, XML sitemap/child URL sets, same-origin HTTPS URLs and a UK/EN alternate pair. Document input URLs, host prerequisites, failure behavior and remaining acceptance in scripts_runbook. No Composer, Drupal configuration or runtime changes.
