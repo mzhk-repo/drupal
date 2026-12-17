@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-17 — Tighten P3.1 staging indexing deployment gate
+
+- **Owner decision:** Conditionally defer the six reviewed fake-site fixture findings to P4.4 without scanner exclusions; no future findings are approved. Operator supplied report SHA-256 `83220fcee4b672a96507a3c5684931bb7e5e454a3e835b951269fdedb0f5c037` for local image `sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f`. Six records represent four unique CVEs; the historical fifth-to-sixth delta remains unknown.
+- **Advisory review:** https://www.drupal.org/SA-CORE-2026-017 (CVE-2026-132165), https://www.drupal.org/sa-core-2026-004 (CVE-2026-9082), https://www.drupal.org/sa-core-2024-007 (CVE-2024-55637), https://www.drupal.org/sa-core-2024-008 (CVE-2024-55638). Locked core and core-recommended 11.4.14 are outside the affected ranges. Runtime and pending database updates must be checked before deployment.
+- **Change:** RUNBOOK now pins the report and exact six finding tuples, verifies registry digest against scanned image ID, records private rollback evidence, checks HTTP 200/404 and restriction headers, compares other service specs/task IDs and config smoke, and distinguishes observed cache HIT from missing evidence. AI_CONTEXT records the conditional decision.
+- **Verification:** GitHub inspection and advisory review only for this revision; shell lint, exact gate negative cases and actual Swarm execution require operator evidence. No deployment or active Drupal configuration change. P3.1 remains open.
+- **Rollback:** Revert documentation commit; if the operator later deploys, follow the recorded Nginx-only rollback boundary.
+
 ## 2026-12-17 — Block P3.1 Nginx image on BusyBox advisory
 
 - **Follow-up:** Operator rebuilt the Nginx stage with pull and without its cache: local image `sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f` contains BusyBox, busybox-binsh and ssl_client 1.37.0-r34; the operator reported all eight entrypoint/header cases passing. The local Trivy JSON report shows zero HIGH/CRITICAL OS findings and six language findings, all in the Drupal 9.8.0 fake-site fixture. The report recognized Alpine 3.24.4 and repository 3.24. This rebuilt image has not been deployed; the older r32 image remains blocked.

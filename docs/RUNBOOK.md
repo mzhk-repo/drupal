@@ -12,7 +12,7 @@ Swarm cron uses `https://$DRUPAL_TRUSTED_HOST` as the Drush URI. Verify the resu
 
 This preliminary operation changes only staging Nginx. It publishes the reviewed, scanned local Nginx image to the project's existing private registry and creates matching versioned Swarm configs. The later full release must use the new image and config revision, or a later reviewed pair, so that it cannot undo this protection. The PHP, cron and MariaDB services, secrets and content are not intentionally changed. The update causes a short Nginx interruption. Authenticate to the registry as the operator first; do not put credentials in commands or reports.
 
-Set `STAGING_URL` to the actual public HTTPS origin and `SWARM_BASE_URL` to the approved direct ingress origin described in ROADMAP §1.1. Stop if either origin is unknown or ingress TLS/Host verification fails. Run the following as one Bash session on the staging manager. It checks the exact reviewed image and scan report; if they no longer match, stop and repeat the image validation. It refuses a known production environment or unexpected running Nginx image.
+Set `STAGING_URL` to the actual public HTTPS origin and `SWARM_BASE_URL` to the approved direct ingress origin described in ROADMAP §1.1. Stop if either origin is unknown or ingress TLS/Host verification fails. Run the following as one Bash session on the staging manager. It checks the exact reviewed image and scan report; if they no longer match, stop and repeat the image validation. It refuses a known production environment or unexpected running Nginx image. The owner conditionally deferred exactly six Trivy fixture records (four unique CVEs) to P4.4; the reviewed report hash and exact record tuples below are mandatory. All other findings block this procedure; no scanner exclusion is used. The official advisories are SA-CORE-2026-017, SA-CORE-2026-004, SA-CORE-2024-007 and SA-CORE-2024-008; the locked 11.4.14 is outside their affected ranges. The gate is specific to this image/report, not a general exception.
 
 ```bash
 (
@@ -30,13 +30,57 @@ test "$(docker run --rm --network none --entrypoint sha256sum drupal-p31-indexin
 test -r /tmp/drupal-p31-nginx-fixed-trivy.json
 jq -e '.Metadata.ImageID == "sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f" and .Metadata.OS.Family == "alpine"' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
 jq -e '[.Results[]? | select(.Class == "os-pkgs") | .Vulnerabilities[]?] | length == 0' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
-jq -e 'all(.Results[]?; ((.Vulnerabilities // []) | length) == 0 or (.Class == "lang-pkgs" and .Target == "var/www/html/web/core/modules/package_manager/tests/fixtures/fake_site/vendor/composer/installed.json"))' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
+test "$(sha256sum /tmp/drupal-p31-nginx-fixed-trivy.json | cut -d ' ' -f1)" = '83220fcee4b672a96507a3c5684931bb7e5e454a3e835b951269fdedb0f5c037'
+jq -e --arg target 'var/www/html/web/core/modules/package_manager/tests/fixtures/fake_site/vendor/composer/installed.json' --argjson expected '[["CVE-2026-132165","drupal/core","9.8.0","CRITICAL"],["CVE-2026-9082","drupal/core","9.8.0","CRITICAL"],["CVE-2024-55637","drupal/core","9.8.0","HIGH"],["CVE-2024-55638","drupal/core","9.8.0","HIGH"],["CVE-2024-55637","drupal/core-recommended","9.8.0","HIGH"],["CVE-2024-55638","drupal/core-recommended","9.8.0","HIGH"]]' '
+  .Results as $results |
+  ($results | type == "array" and length > 0) and
+  ([$results[] as $r | ($r.Vulnerabilities // [])[] |
+    {target: $r.Target, class: $r.Class, record: [.VulnerabilityID, .PkgName, .InstalledVersion, .Severity]}] as $actual |
+    ($actual | all(.target == $target and .class == "lang-pkgs")) and
+    ([$actual[].record] | sort) == ($expected | sort))
+' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
 : "${STAGING_URL:?Set the public HTTPS origin}"
 : "${SWARM_BASE_URL:?Set the approved direct ingress origin}"
 [[ "$STAGING_URL" =~ ^https://[[:alnum:].-]+(:[0-9]+)?$ ]]
 [[ "$SWARM_BASE_URL" =~ ^https?://[[:alnum:].-]+(:[0-9]+)?$ ]]
-curl --fail --silent --show-error --output /dev/null "$STAGING_URL/"
-curl --fail --silent --show-error --output /dev/null --header "Host: ${STAGING_URL#https://}" "$SWARM_BASE_URL/"
+# Keep rollback evidence local; service specs may contain sensitive metadata.
+umask 077
+P31_EVIDENCE=$(mktemp -d /tmp/drupal-p31-evidence.XXXXXXXX)
+printf 'Local evidence directory (do not share raw specs): %s\n' "$P31_EVIDENCE"
+docker service inspect drupal_nginx > "$P31_EVIDENCE/nginx-before.json"
+snapshot_other_services() {
+  local phase=$1 service
+  for service in php cron mariadb; do
+    docker service inspect "drupal_$service" --format '{{json .Spec}}' > "$P31_EVIDENCE/$service-$phase.spec"
+    docker service ps "drupal_$service" --filter desired-state=running --format '{{.ID}} {{.CurrentState}}' |
+      awk '{print $1}' > "$P31_EVIDENCE/$service-$phase.tasks"
+    test "$(wc -l < "$P31_EVIDENCE/$service-$phase.tasks")" -eq 1
+  done
+}
+snapshot_other_services before
+scripts/smoke.sh config
+P31_HEADERS="$P31_EVIDENCE/headers"
+P31_FIXTURE='/core/modules/package_manager/tests/fixtures/fake_site/vendor/composer/installed.json'
+check_http() {
+  local expected=$1 url=$2 status
+  shift 2
+  status=$(curl --disable --silent --show-error --max-time 30 --proto '=http,https' \
+    --dump-header "$P31_HEADERS" --output /dev/null --write-out '%{http_code}' "$@" -- "$url")
+  test "$status" = "$expected"
+  printf 'HTTP %s: %s\n' "$status" "$url"
+}
+check_http 200 "$STAGING_URL/"
+check_http 200 "$SWARM_BASE_URL/" --header "Host: ${STAGING_URL#https://}"
+check_http 404 "$STAGING_URL$P31_FIXTURE"
+check_http 404 "$SWARM_BASE_URL$P31_FIXTURE" --header "Host: ${STAGING_URL#https://}"
+# Confirm the actual PHP runtime, not fixture metadata.
+P31_PHP=$(docker ps --filter label=com.docker.swarm.service.name=drupal_php --format '{{.ID}}')
+[[ "$P31_PHP" =~ ^[[:xdigit:]]+$ ]]
+docker exec "$P31_PHP" php -r 'require "/var/www/html/vendor/autoload.php"; foreach (["drupal/core","drupal/core-recommended"] as $p) { if (Composer\InstalledVersions::getPrettyVersion($p) !== "11.4.14") { exit(1); } }'
+# The operator must review updatedb:status and stop if any update is pending.
+docker exec "$P31_PHP" vendor/bin/drush --uri="$STAGING_URL" updatedb:status --format=json > "$P31_EVIDENCE/updates-before.json"
+jq -e 'type == "array" or type == "object"' "$P31_EVIDENCE/updates-before.json" >/dev/null
+jq -e 'length == 0' "$P31_EVIDENCE/updates-before.json" >/dev/null
 
 P31_REV=$(cat docker/drupal/settings.php docker/nginx/templates/default.conf.template | sha256sum | cut -c1-16)
 P31_OLD_CONFIG=$(docker service inspect drupal_nginx --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{if eq .File.Name "/etc/nginx/templates/default.conf.template"}}{{.ConfigName}}{{end}}{{end}}')
@@ -51,6 +95,9 @@ docker tag drupal-p31-indexing-fixed:local "$P31_TAG"
 docker push "$P31_TAG"
 P31_IMAGE=$(docker image inspect "$P31_TAG" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep '^ghcr.io/mzhk-repo/drupal-nginx@sha256:' | head -n 1)
 [[ "$P31_IMAGE" =~ ^ghcr\.io/mzhk-repo/drupal-nginx@sha256:[[:xdigit:]]{64}$ ]]
+# Pull the published digest and verify the platform image is the scanned local ID.
+docker pull "$P31_IMAGE"
+test "$(docker image inspect "$P31_IMAGE" --format '{{.Id}}')" = 'sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f'
 printf 'New image: %s\nNew config revision: %s\nPrevious Nginx config: %s\n' "$P31_IMAGE" "$P31_REV" "$P31_OLD_CONFIG"
 docker service update --with-registry-auth --image "$P31_IMAGE" \
   --env-add NGX_DEPLOY_ENVIRONMENT=development --config-rm "$P31_OLD_CONFIG" \
@@ -59,20 +106,50 @@ docker service ps drupal_nginx --no-trunc
 docker stack services drupal
 docker ps --filter label=com.docker.stack.namespace=drupal --format '{{.Label "com.docker.swarm.service.name"}} {{.Status}}'
 
-P31_HEADERS=$(mktemp)
-trap 'rm -f "$P31_HEADERS"' EXIT
-for P31_URL in "$STAGING_URL/" "$STAGING_URL/"; do
-  curl --fail --silent --show-error --dump-header "$P31_HEADERS" --output /dev/null "$P31_URL"
-  grep -iE '^x-robots-tag:[[:space:]]*noindex,[[:space:]]*nofollow[[:space:]]*\r?$' "$P31_HEADERS"
-  grep -iE '^(HTTP/|cf-cache-status:|age:)' "$P31_HEADERS" || true
+# Verify the actual running image and matching template after convergence.
+test "$(docker service inspect drupal_nginx --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')" = "$P31_IMAGE"
+P31_NGINX=$(docker ps --filter label=com.docker.swarm.service.name=drupal_nginx --format '{{.ID}}')
+[[ "$P31_NGINX" =~ ^[[:xdigit:]]+$ ]]
+test "$(docker inspect "$P31_NGINX" --format '{{.Image}}')" = 'sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f'
+test "$(docker exec "$P31_NGINX" sha256sum /etc/nginx/templates/default.conf.template | cut -d ' ' -f1)" = "$(sha256sum docker/nginx/templates/default.conf.template | cut -d ' ' -f1)"
+for P31_SERVICE in nginx php cron mariadb; do
+  P31_CONTAINER=$(docker ps --filter "label=com.docker.swarm.service.name=drupal_$P31_SERVICE" --format '{{.ID}}')
+  [[ "$P31_CONTAINER" =~ ^[[:xdigit:]]+$ ]]
+  test "$(docker inspect "$P31_CONTAINER" --format '{{.State.Health.Status}}')" = healthy
 done
-curl --fail --silent --show-error --dump-header "$P31_HEADERS" --output /dev/null \
-  --header "Host: ${STAGING_URL#https://}" "$SWARM_BASE_URL/"
-grep -iE '^x-robots-tag:[[:space:]]*noindex,[[:space:]]*nofollow[[:space:]]*\r?$' "$P31_HEADERS"
+snapshot_other_services after
+for P31_SERVICE in php cron mariadb; do
+  cmp "$P31_EVIDENCE/$P31_SERVICE-before.spec" "$P31_EVIDENCE/$P31_SERVICE-after.spec"
+  cmp "$P31_EVIDENCE/$P31_SERVICE-before.tasks" "$P31_EVIDENCE/$P31_SERVICE-after.tasks"
+done
+scripts/smoke.sh config
+check_robots() {
+  # Strip HTTP CRLF before matching; require exactly one global restriction header.
+  test "$(tr -d '\r' < "$P31_HEADERS" | grep -ic '^x-robots-tag:')" -eq 1
+  tr -d '\r' < "$P31_HEADERS" | grep -iE '^x-robots-tag:[[:space:]]*noindex,[[:space:]]*nofollow[[:space:]]*$'
+}
+P31_CACHE_HIT=0
+for P31_URL in "$STAGING_URL/" "$STAGING_URL/"; do
+  check_http 200 "$P31_URL"
+  check_robots
+  tr -d '\r' < "$P31_HEADERS" | grep -iE '^(HTTP/|cf-cache-status:|age:)' || true
+  if tr -d '\r' < "$P31_HEADERS" | grep -qiE '^cf-cache-status:[[:space:]]*HIT[[:space:]]*$'; then P31_CACHE_HIT=1; fi
+done
+check_http 200 "$SWARM_BASE_URL/" --header "Host: ${STAGING_URL#https://}"
+check_robots
+check_http 404 "$STAGING_URL$P31_FIXTURE"
+check_robots
+check_http 404 "$SWARM_BASE_URL$P31_FIXTURE" --header "Host: ${STAGING_URL#https://}"
+check_robots
+if [[ "$P31_CACHE_HIT" != 1 ]]; then
+  echo 'PARTIAL: no observed cache HIT; owner decision or further cache verification required before SEO activation.'
+else
+  echo 'Observed cache HIT with the required restriction header.'
+fi
 )
 ```
 
-Stop on any failed command or unhealthy task. Return the new image digest and config revision, service/task status and redacted header/cache results. Two responses do not prove a cache hit: report the actual cache status, and leave cached-response acceptance pending if no hit was observed. After a failed Nginx update, `docker service rollback drupal_nginx` restores the immediately previous service spec only if no intervening service update occurred; inspect task errors and verify health and HTTPS after rollback. Preserve the published image and configs until the release is fully reconciled.
+Stop on any failed command or unhealthy task. Return the new image digest and config revision, service/task status, exact status/header/cache results and pass/fail for runtime version, pending updates, fixture access, config smoke and unchanged service spec/task comparisons. Keep raw specs and headers local; do not disclose cookies or sensitive metadata. These comparisons prove service/configuration isolation, not byte-for-byte database or content immutability; normal cron/editor activity may continue. No content writes or access to owner drafts are part of this operation. If no cache HIT is observed, do not activate SEO until the owner explicitly resolves that remaining acceptance gap. Two responses do not prove a cache hit: report the actual cache status, and leave cached-response acceptance pending if no hit was observed. After a failed Nginx update, `docker service rollback drupal_nginx` restores the immediately previous service spec only if no intervening service update occurred; inspect task errors and verify health and HTTPS after rollback. Preserve the published image and configs until the release is fully reconciled.
 
 ## Testing environment policy
 
