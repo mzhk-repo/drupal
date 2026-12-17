@@ -29,6 +29,7 @@ test "$(docker run --rm --network none --entrypoint sha256sum drupal-p31-indexin
 test "$(docker run --rm --network none --entrypoint sha256sum drupal-p31-indexing-fixed:local /docker-entrypoint.d/19-indexing.envsh | cut -d ' ' -f1)" = "$(sha256sum docker/nginx/19-indexing.envsh | cut -d ' ' -f1)"
 test -r /tmp/drupal-p31-nginx-fixed-trivy.json
 jq -e '.Metadata.ImageID == "sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f" and .Metadata.OS.Family == "alpine"' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
+jq -e 'any(.Results[]?; .Class == "os-pkgs" and .Type == "alpine")' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
 jq -e '[.Results[]? | select(.Class == "os-pkgs") | .Vulnerabilities[]?] | length == 0' /tmp/drupal-p31-nginx-fixed-trivy.json >/dev/null
 test "$(sha256sum /tmp/drupal-p31-nginx-fixed-trivy.json | cut -d ' ' -f1)" = '83220fcee4b672a96507a3c5684931bb7e5e454a3e835b951269fdedb0f5c037'
 jq -e --arg target 'var/www/html/web/core/modules/package_manager/tests/fixtures/fake_site/vendor/composer/installed.json' --argjson expected '[["CVE-2026-132165","drupal/core","9.8.0","CRITICAL"],["CVE-2026-9082","drupal/core","9.8.0","CRITICAL"],["CVE-2024-55637","drupal/core","9.8.0","HIGH"],["CVE-2024-55638","drupal/core","9.8.0","HIGH"],["CVE-2024-55637","drupal/core-recommended","9.8.0","HIGH"],["CVE-2024-55638","drupal/core-recommended","9.8.0","HIGH"]]' '
@@ -77,10 +78,19 @@ check_http 404 "$SWARM_BASE_URL$P31_FIXTURE" --header "Host: ${STAGING_URL#https
 P31_PHP=$(docker ps --filter label=com.docker.swarm.service.name=drupal_php --format '{{.ID}}')
 [[ "$P31_PHP" =~ ^[[:xdigit:]]+$ ]]
 docker exec "$P31_PHP" php -r 'require "/var/www/html/vendor/autoload.php"; foreach (["drupal/core","drupal/core-recommended"] as $p) { if (Composer\InstalledVersions::getPrettyVersion($p) !== "11.4.14") { exit(1); } }'
-# The operator must review updatedb:status and stop if any update is pending.
-docker exec "$P31_PHP" vendor/bin/drush --uri="$STAGING_URL" updatedb:status --format=json > "$P31_EVIDENCE/updates-before.json"
-jq -e 'type == "array" or type == "object"' "$P31_EVIDENCE/updates-before.json" >/dev/null
-jq -e 'length == 0' "$P31_EVIDENCE/updates-before.json" >/dev/null
+printf 'Drupal core and core-recommended: 11.4.14\n'
+# This Drush version emits empty stdout and one success line on stderr when no
+# updates are pending. Reject JSON output, warnings and unexpected messages.
+check_pending_updates() {
+  local phase=$1
+  docker exec "$P31_PHP" vendor/bin/drush --uri="$STAGING_URL" updatedb:status --format=json \
+    > "$P31_EVIDENCE/updates-$phase.json" 2> "$P31_EVIDENCE/updates-$phase.stderr"
+  test ! -s "$P31_EVIDENCE/updates-$phase.json"
+  test "$(wc -l < "$P31_EVIDENCE/updates-$phase.stderr")" -eq 1
+  grep -Fxq ' [success] No database updates required.' "$P31_EVIDENCE/updates-$phase.stderr"
+  printf 'Pending database updates (%s): none\n' "$phase"
+}
+check_pending_updates before
 
 P31_REV=$(cat docker/drupal/settings.php docker/nginx/templates/default.conf.template | sha256sum | cut -c1-16)
 P31_OLD_CONFIG=$(docker service inspect drupal_nginx --format '{{range .Spec.TaskTemplate.ContainerSpec.Configs}}{{if eq .File.Name "/etc/nginx/templates/default.conf.template"}}{{.ConfigName}}{{end}}{{end}}')
@@ -111,6 +121,7 @@ test "$(docker service inspect drupal_nginx --format '{{.Spec.TaskTemplate.Conta
 P31_NGINX=$(docker ps --filter label=com.docker.swarm.service.name=drupal_nginx --format '{{.ID}}')
 [[ "$P31_NGINX" =~ ^[[:xdigit:]]+$ ]]
 test "$(docker inspect "$P31_NGINX" --format '{{.Image}}')" = 'sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f'
+printf 'Running Nginx image ID: %s\n' "$(docker inspect "$P31_NGINX" --format '{{.Image}}')"
 test "$(docker exec "$P31_NGINX" sha256sum /etc/nginx/templates/default.conf.template | cut -d ' ' -f1)" = "$(sha256sum docker/nginx/templates/default.conf.template | cut -d ' ' -f1)"
 for P31_SERVICE in nginx php cron mariadb; do
   P31_CONTAINER=$(docker ps --filter "label=com.docker.swarm.service.name=drupal_$P31_SERVICE" --format '{{.ID}}')
@@ -121,8 +132,10 @@ snapshot_other_services after
 for P31_SERVICE in php cron mariadb; do
   cmp "$P31_EVIDENCE/$P31_SERVICE-before.spec" "$P31_EVIDENCE/$P31_SERVICE-after.spec"
   cmp "$P31_EVIDENCE/$P31_SERVICE-before.tasks" "$P31_EVIDENCE/$P31_SERVICE-after.tasks"
+  printf '%s service spec and running task ID: unchanged\n' "$P31_SERVICE"
 done
 scripts/smoke.sh config
+check_pending_updates after
 check_robots() {
   # Strip HTTP CRLF before matching; require exactly one global restriction header.
   test "$(tr -d '\r' < "$P31_HEADERS" | grep -ic '^x-robots-tag:')" -eq 1

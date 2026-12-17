@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-17 — Verify P3.1 Nginx deployment preflight
+
+- **Environment:** Staging manager `default`, host `SERVER_ENV=dev`, PHP `DEPLOY_ENVIRONMENT=development`; all four containers were healthy and services 1/1. Config smoke passed. The reviewed Nginx image ID and Trivy report SHA-256 match the approved values; the image's Nginx template and normalizer match the checkout.
+- **Drush finding and correction:** `updatedb:status --format=json` returned exit 0 with empty stdout and one `No database updates required.` success line on stderr. The preceding jq-only runbook check rejected this real successful result. Require the observed exact empty-output/success-line combination before and after deployment, rejecting unexpected output, warnings and command errors. The corrected predicate passed on live staging and six synthetic success/failure scenarios.
+- **Trivy gate:** The approved report passed. Eleven altered reports (wrong image or OS, missing OS result, OS finding, missing/extra/duplicate fixture findings, changed severity, target or class, and malformed JSON) were rejected both by the full gate and its semantic checks. A byte-changed but semantically identical report passed semantic checks and failed the pinned hash. Require an actual Alpine OS result in addition to zero OS findings. No findings were excluded.
+- **Verification:** The updated runbook block passed `bash -n`, ShellCheck and `git diff --check`. This is preflight evidence only; registry push, deployment, ingress, cache and post-deployment checks have not run. The operator must execute the current runbook block and return redacted evidence; no SEO modules may be activated until the indexing gate is resolved.
+- **Rollback:** Revert the runbook and this documentation entry; no service or active configuration was changed.
+
 ## 2026-12-17 — Tighten P3.1 staging indexing deployment gate
 
 - **Owner decision:** Conditionally defer the six reviewed fake-site fixture findings to P4.4 without scanner exclusions; no future findings are approved. Operator supplied report SHA-256 `83220fcee4b672a96507a3c5684931bb7e5e454a3e835b951269fdedb0f5c037` for local image `sha256:311b17f202613e00bcacba84d74dd1c720d21e07868161fb0517fdfc76d2c65f`. Six records represent four unique CVEs; the historical fifth-to-sixth delta remains unknown.
