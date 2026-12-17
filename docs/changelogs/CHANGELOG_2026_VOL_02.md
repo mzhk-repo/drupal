@@ -2,6 +2,12 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-17 — Compact AI context and promote temporary env contract
+
+- **Change:** Replace historical release-by-release narration in AI_CONTEXT with current decisions, constraints, accepted scope and limitations, active P3.1 gate, last reported deployed baseline and source map. Promote the existing protected local staging .env (0600, Git-ignored) temporary input contract until SOPS/age, including reuse and selective non-secret loading.
+- **Verification:** Reviewed previous context, recent changelog and locked versions against Git. Historical evidence remains in CHANGELOG/PoCs and Git history. No runtime checks performed; no code, exported configuration, secrets, deployment or roadmap status changed.
+- **Rollback:** Revert this documentation commit.
+
 ## 2026-12-17 — Verify P3.1 Nginx deployment preflight
 
 - **Environment:** Staging manager `default`, host `SERVER_ENV=dev`, PHP `DEPLOY_ENVIRONMENT=development`; all four containers were healthy and services 1/1. Config smoke passed. The reviewed Nginx image ID and Trivy report SHA-256 match the approved values; the image's Nginx template and normalizer match the checkout.
