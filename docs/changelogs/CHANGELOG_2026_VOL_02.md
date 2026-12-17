@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-17 — Independent P3.1 audit and align SEO smoke with approved defaults
+
+- **Audit:** Reviewed all 32 regenerated Canvas block component patches from `8a9ce51` to `23e0436`: existing versions/settings and statuses are retained; the new active version IDs do not constitute content changes. This is export inspection, not a runtime draft-preservation test.
+- **Change:** Limit optional homepage trailing-slash normalization to the homepage; news canonical must exactly equal NEWS_URL. Require nonempty OG title/type and homepage description; permit absent/empty news description as approved. OG URL must equal canonical. Document the separate published-news description/image checks.
+- **Verification:** 19/19 synthetic jq predicate scenarios passed, including missing news description, required homepage description, exact news trailing slash, duplicate canonical, missing DC/OG, malformed JSON-LD and wrong schema. Full script lint and staging rerun are pending. No Drupal config or services changed by this audit.
+- **Remaining:** Verify EN homepage canonical/OG URL and image/description on published news; apply only necessary Drupal API/Drush-export corrections, then run the affected acceptance checks. Preserve drafts and accepted cache limitation; P3.1 remains open.
+- **Rollback:** Revert the smoke/documentation commit; no runtime rollback needed.
+
 ## 2026-12-17 — Deploy and verify the P3.1 SEO stack (audit pending)
 
 - **Release:** Deployed staging PHP/cron `ghcr.io/mzhk-repo/drupal-php@sha256:cdd04602ad1f50b483ddb5daaf50c3f1fe73ef4f88bc7362883d8c2cdf8baeff` and Nginx `ghcr.io/mzhk-repo/drupal-nginx@sha256:5ee7bae99453ef2b84f22fc8694567b0f4595f28b78892d6e4248136e20b5137` from `1da0a64`. MariaDB remains pinned to its approved digest. Cron was restored only after the image supplied `--uri=https://$DRUPAL_TRUSTED_HOST`.
