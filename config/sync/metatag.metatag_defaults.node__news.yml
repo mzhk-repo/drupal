@@ -1,0 +1,20 @@
+uuid: 628ce07b-96cf-4e56-a448-66d27789285d
+langcode: uk
+status: true
+dependencies: {  }
+id: node__news
+label: 'Content: News'
+tags:
+  dcterms_title: '[node:title]'
+  dcterms_description: '[node:summary]'
+  dcterms_identifier: '[node:url]'
+  dcterms_language: '[node:langcode]'
+  dcterms_publisher: '[site:name]'
+  dcterms_type: Text
+  schema_article_type: NewsArticle
+  schema_article_headline: '[node:title]'
+  schema_article_description: '[node:summary]'
+  schema_article_url: '[node:url]'
+  schema_article_id: '[node:url]'
+  schema_article_publisher: 'a:3:{s:5:"@type";s:12:"Organization";s:3:"@id";s:29:"[site:base-url]/#organization";s:4:"name";s:11:"[site:name]";}'
+  university_schema_article_in_language: '[node:langcode]'

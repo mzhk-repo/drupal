@@ -1,0 +1,17 @@
+uuid: 208adea1-ad87-4591-acf3-0e39d819280e
+langcode: uk
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: sL588ui1E_8-2c_UupwyYxcqX2OVyMFp3HTLbbFqvPc
+id: global
+label: Глобальне
+tags:
+  canonical_url: '[current-page:url]'
+  title: '[current-page:title] | [site:name]'
+  robots: 'index, follow'
+  og_title: '[current-page:title]'
+  og_description: '[site:name]'
+  og_type: website
+  og_url: '[current-page:url]'
+  og_site_name: '[site:name]'

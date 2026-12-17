@@ -1,0 +1,22 @@
+uuid: f29234a5-f4ce-4076-92a0-46e07da5ef6c
+langcode: uk
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: 1noCXlegCr5HFehQRF1ViXy1jhU1jZ_sNN99a8Sj5jo
+id: front
+label: 'Головна сторінка'
+tags:
+  canonical_url: '[site:base-url]'
+  shortlink: '[site:url]'
+  title: '[site:name]'
+  og_title: '[site:name]'
+  og_description: '[site:name]'
+  og_type: website
+  og_url: '[site:base-url]'
+  og_site_name: '[site:name]'
+  schema_organization_type: CollegeOrUniversity
+  schema_organization_id: '[site:base-url]/#organization'
+  schema_organization_name: '[site:name]'
+  schema_organization_url: '[site:base-url]'
+  schema_organization_alternate_name: ЛДУБЖД

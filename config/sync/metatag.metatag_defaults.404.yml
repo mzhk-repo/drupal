@@ -1,0 +1,11 @@
+uuid: 4796a942-ee51-40dd-a980-169966c9120f
+langcode: uk
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: 4nSkHydKpiJerqf_crDChEGAq39ncKB34q5xk9Ycmgo
+id: '404'
+label: '404 сторінку не знайдено'
+tags:
+  canonical_url: '<none>'
+  shortlink: '<none>'

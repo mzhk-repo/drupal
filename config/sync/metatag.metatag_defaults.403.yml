@@ -1,0 +1,11 @@
+uuid: 68f83ced-51bf-49f2-8cd2-7e96b57d80c2
+langcode: uk
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: LvxVjof3cIMtLiLuTX7RwrzDMkzztGz8snF66lipmZw
+id: '403'
+label: '403 доступ заборонено'
+tags:
+  canonical_url: '<none>'
+  shortlink: '<none>'
