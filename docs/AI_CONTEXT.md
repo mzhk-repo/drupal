@@ -49,13 +49,15 @@ Compact orientation for AI agents, not a release history. Read `AGENTS.md`, the 
 
 ## Accepted task: P3.1 SEO (closed, 2026-12-18)
 
-- Locked Metatag 2.2.8, Schema Metatag 3.1.0, Simple Sitemap 4.2.3 are active in exported configuration. No new Composer dependencies were required.
-- Owner-approved shared SEO configuration: staging and any missing/unknown/miscased environment value return `X-Robots-Tag: noindex, nofollow`; only exact production removes global restriction. Do not use global robots.txt Disallow as noindex substitute or header as access control. Search Console deferred until production launch.
-- Nginx normalizer and map, cron HTTPS Drush URI and narrow Metatag compatibility hooks are implemented and accepted. DC.* names, Schema Article `inLanguage`, UK/EN organization names and publisher identity are verified. UK/EN organization ID uses `[site:base-url]`; no publication/modified dates or public account-name authors are invented.
-- **Indexing gate:** final staging release from `bbb813f` is deployed with the approved indexing protection; home and sitemap return 200 with `X-Robots-Tag: noindex, nofollow`. Cloudflare returned `DYNAMIC` for home; the earlier static JS response returned `HIT`. Homepage HTML cache HIT remains explicitly unverified and must not prompt a cache-policy change.
-- **News metadata decision:** Shared Metatag defaults only. No per-news Metatag field or editorial form/permission change was added; `[node:summary]` remains empty when the body is empty. Administrators manage defaults through the standard UI; individual overrides are deferred. Simple Sitemap was enabled only while cron was stopped, then cron was restored with the HTTPS Drush URI.
-- **Runtime verification:** final ShellCheck, SEO smoke and config smoke passed. `/en` emits matching canonical/`og:url`; a published image news emits nonempty summary description and the approved media-image `og:image`. Sitemap hreflang and language-aware unpublished exclusion pass. Cron is `1/1`, healthy, uses the HTTPS Drush URI and ran on the final image at `2026-12-18T08:28:12Z`.
-- **Audit/security:** all 32 Canvas block diffs were reviewed; existing statuses, version entries and settings remain. Nineteen synthetic jq cases passed. Exactly six earlier fake-site findings plus specifically approved `CVE-2026-136716` are deferred to P4.4 for the reviewed Drupal 9.8.0 fixture path only; no scanner exclusions or broader deferral applies.
+- Owner accepted P3.1; final implementation `bbb813f`, closure `389ef98`. Metatag 2.2.8, Schema Metatag 3.1.0 and Simple Sitemap 4.2.3 active. Shared defaults only; optional news description from `[node:summary]`, image from the approved media-image token. UK/EN canonical and OG URL match; DC.*, CollegeOrUniversity/NewsArticle, stable `[site:base-url]` organization ID, sitemap hreflang and unpublished exclusion accepted. Do not invent dates or authors; individual overrides deferred.
+- Exact production alone removes global `X-Robots-Tag: noindex, nofollow`; staging remains fail-closed. HTTPS cron, SEO/config smoke and ShellCheck passed per final operator report; 32 Canvas component diffs reviewed. Homepage HTML cache HIT unverified and accepted; no cache-policy change. See changelog for release and test evidence. The additional fixture-only CVE-2026-136716 deferral is recorded in the closure commit; verify its exact evidence before relying on it in later security gates.
+
+## Next task: P3.2 DocRedirectController (not started)
+
+- Read ROADMAP P3.2, SPEC F4, BR-08/09, AC-08 and §5.3. Reuse `university_site.share_url` (class `Validator/ShareUrl.php`, existing Unit/Kernel tests); do not duplicate URL validation or add dependencies.
+- TDD Functional tests in a separate PHPUnit DB: missing/wrong bundle/unpublished/denied view, invalid URL and missing host, valid 302, GET/HEAD, exact Location, no-store/max-age=0, page-cache bypass and immediate URL change/unpublish. Check errors are plain text without technical details. Use synthetic fixtures only.
+- Implement `/doc/{mid}` in the existing custom module with entity publication/access checks, shared allowlist, TrustedRedirectResponse and page_cache_kill_switch. No fetching/proxying OpenCloud content; public share tokens are not revoked by Drupal unpublish. Keep P3.3+ out of scope.
+- Validate targeted Functional tests, lint/stan and staging curl against approved synthetic media; do not follow external redirects or disclose share tokens. Preserve accepted SEO and owner drafts. Apply normal DoD and deployment safeguards; no production changes.
 
 ### Current staging baseline
 
@@ -86,4 +88,4 @@ OpenCloud source structures, listing integration/schedules and load-test pacing/
 - `docs/poc/`: OIDC, Canvas multilingual/AI/component library, CKEditor and acceptance evidence.
 - `Dockerfile`, `docker/`, `docker-stack.yml`, `composer.lock`, `config/sync/`, `web/modules/custom/`: actual implementation. `scripts/dev/seed.php` is disposable Compose fixture tooling only, never staging/production; excluded from runtime images.
 
-Last updated: 2026-12-17.
+Last updated: 2026-12-18.
