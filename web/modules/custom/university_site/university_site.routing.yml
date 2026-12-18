@@ -1,0 +1,8 @@
+university_site.document_redirect:
+  path: '/doc/{mid}'
+  defaults:
+    _controller: '\Drupal\university_site\Controller\DocRedirectController::handle'
+  requirements:
+    _access: 'TRUE'
+    mid: '\d+'
+  methods: [GET, HEAD]

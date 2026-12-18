@@ -29,7 +29,9 @@ final class ShareUrlTest extends UnitTestCase {
       'https://cloud.example.org/other/abc',
       'https://cloud.example.org.evil/..@cloud.example.org',
       'https://evil@cloud.example.org/s/abc',
+      'https://user:password@cloud.example.org/s/abc',
       'https://cloud.example.org/s/abc?next=evil',
+      'https://cloud.example.org/s/abc#fragment',
       'https://cloud.example.org/s/abc/extra',
       'https://cloud.example.org/s/',
     ] as $url) {
