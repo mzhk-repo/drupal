@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-18 — P3.2 preflight and reusable test harness policy
+
+- **Decision:** Owner decision 2026-12-18: reusable Test Harness is the default for TDD, Unit/Kernel/Functional and static checks; existing staging is for integration acceptance, smoke, UI/E2E and final runtime verification. A dedicated test Swarm service on the same cluster is permitted within approved scope, not a full staging clone. Reuse php-dev and targeted mounts; no routine rebuild/deploy for mounted code changes. Never expose ports or staging credentials/data mounts; require proven separate PHPUnit database grants, filesystem and internal HTTP endpoint before Kernel/Functional. Reuse verified test_php; until validated, report the blocker. Existing AC/DoD and production approval remain unchanged.
+- **Evidence:** P3.2 preflight (2026-12-18, agent/operator-reported): clean source `0c44d71c1420201ba88b328de4e6cd0e9250816c`; Buildx 0.39.1 supports selective invalidation; Bash syntax, ShellCheck, five invalid-argument cases and modeled dirty-checkout rejection passed. Staging four services 1/1; HTTPS `/` and `/healthz` 200. DEV 2/2: initial 45.90 s, warm 1.07 s, same image ID `sha256:3e124179cddb85ba247016085ee623d01c035d7ef831ce14746a4069407d8751` (42.9x for this unchanged-input repeat; not a cold-build baseline). Stage-level logs incomplete. SECURITY 0/1; no additional ACCEPTANCE/RELEASE builds. Test Harness PARTIAL: non-attachable overlay requires Swarm service; local-image launch, DB grants, isolated settings, writable test directories, HTTP and test_php not verified; no DB/service mutations or Kernel/Functional smoke reported.
+- **Scope:** Documentation only; no task acceptance, deployment, security scan or infrastructure mutation. Final commands and measured test harness performance remain pending.
+- **Rollback:** Revert documentation commit; no runtime rollback required.
+
 ## 2026-12-18 — QMD documentation index refresh
 
 - **Change:** Owner authorized a user-level hourly QMD timer and an immediate index refresh. The host wrapper checks the single Drupal collection and rejects update hooks, processors and a project-local config before running `qmd update` without Git pulls or embeddings.
