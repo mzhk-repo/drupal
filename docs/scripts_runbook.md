@@ -58,3 +58,19 @@ The fixed UUIDs identify two fixture role accounts (`fixture_news_author` and `f
 ## `scripts/ai-runtime-snapshot.sh`
 
 Category 1a. On the verified staging Swarm manager, with the correct Docker context and `SERVER_ENV=dev`, run `bash scripts/ai-runtime-snapshot.sh`. Requires Bash, Docker, Git and jq. The script checks staging environment markers, captures pinned service image references, attached config names/IDs, service versions and replica counts, and atomically replaces the private Git-ignored `.local/ai-runtime-staging.json` only after successful capture. It does not read secret values or config contents, deploy, or modify services. Config revisions are represented by the actual attached config names; checkout HEAD is not image provenance. Replica counts are observations, not application health. Refresh after a verified release/rollback or when needed for runtime work; a failed capture leaves the previous snapshot untouched. Check timestamp and actual runtime before relying on it. Never commit the snapshot. Release and rollback evidence remains in CHANGELOG/RUNBOOK.
+
+
+## `scripts/build-images.sh` — build-only profiles
+
+Run on the approved build host after verifying Docker context, builder and clean checkout. Requires Bash, Git, Docker Buildx with `--no-cache-filter` support. Use unique tags (include SHA and timestamp). No registry writes, deployment, tests or scans are performed by this helper.
+
+```bash
+bash scripts/build-images.sh dev dev-<unique-tag> php-dev
+bash scripts/build-images.sh acceptance <unique-tag>
+bash scripts/build-images.sh security <unique-tag>
+bash scripts/build-images.sh release <unique-tag>
+```
+
+Replace placeholders. DEV accepts php, nginx or php-dev; other profiles build both runtime targets. SECURITY refreshes base images and invalidates php-build, php-base, composer-bin and nginx stages as applicable; RELEASE disables all build cache. If the installed builder lacks selective invalidation, stop and use an explicitly approved clean refresh rather than silently using stale packages. Verify matching assets and run applicable task tests separately.
+
+For SECURITY/RELEASE and triggered ACCEPTANCE, use persistent private Trivy cache, refresh the DB once with `trivy image --download-db-only`, then scan both exact images with `trivy image --scanners vuln --skip-db-update --severity HIGH,CRITICAL --format json -o <private-report> <image>`. Verify DB freshness, successful scan and review all findings; fail closed on missing/invalid evidence. Only explicitly approved CVE/path deferrals apply, never blanket target exclusions. Run composer audit and applicable npm audit separately. For weekly checks use the accepted registry digests without rebuilding. Record evidence before publishing; push unique tags only after required gates and verify registry manifest digests (e.g. docker buildx imagetools inspect), not merely local image IDs. No redundant pull solely for digest lookup. Keep existing deployment/rollback procedure. First host validation must include bash -n, ShellCheck, invalid arguments, dirty checkout rejection, cached repeat build, selective refresh and matched runtime assets; no tests against active DB.

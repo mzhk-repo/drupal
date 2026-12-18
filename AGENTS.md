@@ -31,6 +31,10 @@ Staging-first testing (owner decision, 2026-12-10): the existing staging `drupal
 - Do not add modules or packages outside the approved lists in `docs/SPEC.md` §§0.3 and 3.2 without an explicit decision.
 - Preserve unrelated work and obtain explicit authorization for production changes.
 
+### Build and validation
+
+Use the DEV, ACCEPTANCE, SECURITY and RELEASE profiles defined in ROADMAP §1.2. Default to DEV for iterations; do not run full clean builds or Trivy without a profile trigger. Use `scripts/build-images.sh` and the script runbook; record skipped checks explicitly. Long-running operations remain subject to operator approval and existing staging safeguards.
+
 ### Approved tools and checks
 
 The approved tools are Context7 MCP, PHPStan, PHPCS, PHPUnit, Gitleaks, Trivy, Hadolint, ShellCheck, Yamllint, SOPS and age; see `docs/SPEC.md` §0.3. Roadmap D6 identifies proposed test-only tools requiring approval.

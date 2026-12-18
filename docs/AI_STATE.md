@@ -9,6 +9,10 @@ Status: not_started
 
 P3.1 SEO accepted; implementation `bbb813f`, closure `389ef98`. Phase 1 and Phase 2 accepted within documented staging scope. No production authorization. See ROADMAP and active changelog for acceptance evidence and limitations.
 
+## Build workflow checkpoint
+
+Owner approved profile-based build/security policy before P3.2. Repository helper and documentation added; host Buildx/Trivy execution, timing and security scan remain unverified. First authorized use must verify tool support and capture results; no staging deployment or production approval.
+
 ## Next task: P3.2 DocRedirectController (not started)
 
 - Read ROADMAP P3.2, SPEC F4, BR-08/09, AC-08 and §5.3. Reuse `university_site.share_url` (class `Validator/ShareUrl.php`, existing Unit/Kernel tests); do not duplicate URL validation or add dependencies.

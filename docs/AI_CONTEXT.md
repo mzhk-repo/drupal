@@ -20,6 +20,8 @@ Project bootstrap and source map, not release history or runtime authority. Read
 - Public repository: no plaintext secrets in Git, exports, artifacts or reports. `settings.php` reads runtime secret files. Preserve trusted-proxy/network boundaries and immutable runtime images.
 - Use roadmap validation contracts and approved tools. Runtime reports from operators/owners are documented evidence, not independently reproduced tests.
 
+- Build/validation profiles: DEV cached targeted checks; ACCEPTANCE cached matching images and task AC; SECURITY weekly/triggered fresh scans and selective package-layer refresh; RELEASE clean build and blocking scan. See ROADMAP §1.2 and scripts runbook. No routine full rebuild or scan for unchanged dependency inventory; explicit task/CI checks remain mandatory.
+
 ## Stable content and security boundaries
 
 - Drupal 11, PHP 8.5, MariaDB 11.4, Canvas, Canvas Translate, university_theme and Gin; exact package versions in composer.lock and build definitions. Immutable PHP/cron and Nginx images with matching compiled assets.

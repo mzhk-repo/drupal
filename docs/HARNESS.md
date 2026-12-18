@@ -78,6 +78,10 @@ RTK: check rtk --version and rtk gain; inspect active hooks through the client. 
 
 Update AI_CONTEXT only for durable changes; AI_STATE at meaningful checkpoints and before handoffs. No automatic background LLM summarization. Runtime snapshot: on verified staging manager, SERVER_ENV=dev bash scripts/ai-runtime-snapshot.sh; see scripts_runbook.md. Refresh after verified release/rollback or when needed. Checkout HEAD is not image provenance; replica counts are not health. No live execution verified here.
 
+## Build harness
+
+Use `scripts/build-images.sh` and ROADMAP §1.2 profiles; prefer cached targeted DEV builds, selective SECURITY refresh and fresh scans of accepted digests. Host Buildx and Trivy versions/cache and timing remain unverified. No automatic scheduled job or deployment is installed by this policy.
+
 ## Verification and operational boundaries
 
 Project-approved checks include PHPStan, PHPCS, PHPUnit, Gitleaks, Trivy, Hadolint, ShellCheck, Yamllint, SOPS/age and Composer checks; see AGENTS.md and task DoD. Use smallest sufficient checks, staging-first and synthetic fixtures; no production without separate authorization. Never expose secrets, owner drafts or private runtime artifacts. Browser and web handoffs must include scope, expected evidence and blockers; validate returned evidence.

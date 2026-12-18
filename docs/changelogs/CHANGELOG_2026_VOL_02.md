@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-18 — Build and security validation profiles (before P3.2)
+
+- **Decision:** Owner approved cached DEV/ACCEPTANCE builds, triggered and weekly SECURITY checks, selective package-stage refresh and blocking RELEASE checks. Existing task-specific checks and fixture-specific deferrals remain unchanged.
+- **Change:** Add build-only helper and reconcile AGENTS, SPEC, ROADMAP, AI_CONTEXT, AI_STATE, HARNESS and script runbook. Existing .dockerignore already excludes documentation; no Dockerfile or runtime changes.
+- **Verification:** Repository review only; host Buildx, Trivy, ShellCheck, timings and runtime validation pending. No deployment or scan performed.
+- **Rollback:** Revert this commit; no runtime rollback required.
+
 ## 2026-12-18 — Complete and accept P3.1 SEO deployment
 
 - **Final metadata fix:** Through Drupal API and Drush export, set the English front-page `og:url` to `[site:url]` and added `[node:field_news_image:entity:field_media_image:entity:url]` as the shared news `og:image`. No per-news field, editorial form or permission changed.

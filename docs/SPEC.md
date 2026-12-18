@@ -59,6 +59,8 @@
 | **Yamllint** | Лінтер YAML | Перевірка стек-файлів, CI workflow, міграційних YAML і конфігів | 
 | **SOPS + age** | Секрети | Шифроване зберігання env-файлів у Git та інтеграція з `shared-ci-cd.yml` і версійними Swarm Secrets | 
 
+**Build/security policy (owner-approved 2026-12-18):** ROADMAP §1.2 defines DEV, ACCEPTANCE, SECURITY and RELEASE. Cached builds and trigger-based vulnerability scans are permitted during development; weekly and phase-gate security checks and the final blocking production scan remain mandatory. Explicit task and CI checks are not waived. Scan accepted image digests with fresh vulnerability data even when code is unchanged.
+
 **Швидкий фідбек-луп:** pre-commit запускає `Gitleaks`, `Hadolint`, `ShellCheck`, `Yamllint`, `PHPCS`; CI-пайплайн запускає цей же набір плюс `PHPStan`, `PHPUnit`, `composer validate/audit`, `nginx -t` та `Trivy`. Після деплою виконується smoke-скрипт перевірки AC (§2.3).
 
 ## 1. Огляд та межі проєкту
