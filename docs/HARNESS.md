@@ -46,7 +46,7 @@ collections:
       "/agents": "Agent workflows and project conventions"
 ```
 
-No embeddings, semantic/hybrid search, MCP daemon, background timer or update commands that mutate Git. Index documentation only; exclude secrets, runtime artifacts and unrelated repositories. Index is derived local state, not a source of truth. Refresh after meaningful documentation changes when authorized; inspect configured update hooks before running qmd update (which may affect other collections). Use current CLI help if syntax differs.
+No embeddings, semantic/hybrid search, MCP daemon or update commands that mutate Git. Index documentation only; exclude secrets, runtime artifacts and unrelated repositories. Index is derived local state, not a source of truth. The host user timer `qmd-drupal-docs.timer` refreshes hourly while the user systemd session runs. Its wrapper stops if the collection scope changes, an update command or processor appears, or a project-local QMD config is introduced. Inspect configured update hooks before manual `qmd update` (which may affect other collections). Use current CLI help if syntax differs.
 
 ```sh
 qmd --version

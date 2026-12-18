@@ -2,6 +2,12 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-18 — QMD documentation index refresh
+
+- **Change:** Owner authorized a user-level hourly QMD timer and an immediate index refresh. The host wrapper checks the single Drupal collection and rejects update hooks, processors and a project-local config before running `qmd update` without Git pulls or embeddings.
+- **Verification:** The user service completed successfully and the timer was active. User lingering is disabled, so refresh depends on the user systemd session. The service journal reported a systemd inotify watch warning despite successful completion.
+- **Rollback:** Disable and remove the user timer, service and wrapper; no repository or runtime data rollback is needed.
+
 ## 2026-12-18 — Build and security validation profiles (before P3.2)
 
 - **Decision:** Owner approved cached DEV/ACCEPTANCE builds, triggered and weekly SECURITY checks, selective package-stage refresh and blocking RELEASE checks. Existing task-specific checks and fixture-specific deferrals remain unchanged.
