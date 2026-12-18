@@ -797,7 +797,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Edge cases.** Нормалізація шляху (регістр, URL-декодування, `?query`, кінцевий `/`, мовні префікси); `HEAD` так само, як `GET`; службові маршрути не потрапляють у fallback; файли поза `file_managed` (IMCE); медіа-токени D7 `[[{...}]]` із нестандартними атрибутами; новини зі статусом «неопубліковано»; redirect loops між `site.edu.ua` і `old.site.edu.ua`; дублікати `nid`; відсутній `legacy_paths.php` (= порожній список, без помилки); новина, знята з публікації між прогонами (рядок має зникнути з артефакту); оновлений файл не підхоплюється OPcache без reload.
 
-### [ ] Задача 3.1: SEO-стек (Metatag, Schema Metatag, simple_sitemap)
+### [x] Задача 3.1: SEO-стек (Metatag, Schema Metatag, simple_sitemap)
 
 - **Ціль:** Сторінки віддають `canonical`, `robots`, Open Graph, `DC.*`, JSON-LD (`CollegeOrUniversity`, `NewsArticle`) і багатомовну `sitemap.xml` з `hreflang`.
 - **Залежності:** 2.2, 2.5.1
@@ -818,7 +818,7 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     scripts/smoke.sh config
     ```
 
-**Статус 2026-12-17:** SEO-стек розгорнуто на staging з фінальними PHP/Nginx image digests, активні модулі й UK/EN defaults експортовано через Drush, конфігурація чиста, cron працює з HTTPS URI, sitemap має hreflang і виключає неопубліковані translation states. PHPUnit 4/79, PHPCS, PHPStan, ShellCheck, Trivy gate, два SEO smoke та config smoke пройшли. Задачу не закривати до незалежного аудиту, фінальної перевірки documentation diff та явного приймання власника.
+**Статус 2026-12-18: ПРИЙНЯТО.** Фінальний staging release `bbb813f` має чисту Drupal config, коректні canonical/OG/DC/JSON-LD, UK/EN sitemap hreflang, автоматичну HTTPS cron-регенерацію та language-aware виключення неопублікованого контенту. EN homepage canonical/`og:url` і description/`og:image` опублікованої image-news перевірені. PHPUnit 4/79, PHPCS, PHPStan, ShellCheck, 19/19 synthetic smoke cases, фінальний SEO smoke, config smoke, Trivy gate та незалежний аудит пройшли. Власник окремо відтермінував `CVE-2026-136716` до P4.4 лише для погодженого Drupal 9.8.0 fixture path; scanner exclusion немає. Залишок — homepage HTML cache HIT, без зміни Cloudflare policy.
 
 ### [ ] Задача 3.2: `DocRedirectController` — маршрут `/doc/{mid}`
 

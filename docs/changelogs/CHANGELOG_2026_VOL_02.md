@@ -2,6 +2,15 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-18 — Complete and accept P3.1 SEO deployment
+
+- **Final metadata fix:** Through Drupal API and Drush export, set the English front-page `og:url` to `[site:url]` and added `[node:field_news_image:entity:field_media_image:entity:url]` as the shared news `og:image`. No per-news field, editorial form or permission changed.
+- **Release:** Deployed PHP/cron `ghcr.io/mzhk-repo/drupal-php@sha256:7bfeed8028155809b3eefd3887900c078b93233665a714a4b14e38a281e1c2ff` and Nginx `ghcr.io/mzhk-repo/drupal-nginx@sha256:beeda77ff4422e01d12fa09c8ad9b0e181b7dfaa57058a39dce55632a76e76cb` from `bbb813f`; MariaDB remained pinned to its approved digest. A valid pre-deploy dump was created before the release.
+- **Security:** The owner deferred exactly one additional fake-site fixture finding, `CVE-2026-136716`, to P4.4. The deferral is limited to the reviewed Drupal 9.8.0 fixture path, has no scanner exclusion and does not extend to real runtime or future findings. Real HIGH/CRITICAL OS/runtime findings remained absent.
+- **Verification:** `/en` now emits canonical and `og:url` as `https://site.pinokew.buzz/en`. A published news entity with body and image emitted the expected nonempty description and HTTPS `og:image`. ShellCheck, final SEO smoke and config smoke passed; all four services were healthy, config status clean, home and sitemap HTTP 200, and `X-Robots-Tag: noindex, nofollow` remained present.
+- **Acceptance:** Cron ran on the final image at `2026-12-18T08:28:12Z`; sitemap HTTPS origins, UK/EN hreflang and unpublished-translation exclusion remained valid. P3.1 is closed with homepage HTML cache HIT still explicitly unverified and Cloudflare policy unchanged.
+- **Rollback:** With maintenance and backup safeguards, return PHP/cron to `sha256:cdd04602ad1f50b483ddb5daaf50c3f1fe73ef4f88bc7362883d8c2cdf8baeff` and Nginx to `sha256:5ee7bae99453ef2b84f22fc8694567b0f4595f28b78892d6e4248136e20b5137`; assess the two metadata config changes and active data before any database rollback.
+
 ## 2026-12-17 — Independent P3.1 audit and align SEO smoke with approved defaults
 
 - **Audit:** Reviewed all 32 regenerated Canvas block component patches from `8a9ce51` to `23e0436`: existing versions/settings and statuses are retained; the new active version IDs do not constitute content changes. This is export inspection, not a runtime draft-preservation test.
