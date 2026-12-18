@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\university_site\Functional;
 
+use Drupal\Core\Cache\Cache;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\media\Entity\Media;
@@ -56,7 +57,9 @@ final class DocRedirectControllerTest extends BrowserTestBase {
     }
     Role::load('anonymous')->grantPermission('view media')->save();
     $this->getSession()->start();
-    $this->getSession()->getDriver()->getClient()->followRedirects(FALSE);
+    /** @var \Behat\Mink\Driver\BrowserKitDriver<object, object> $driver */
+    $driver = $this->getSession()->getDriver();
+    $driver->getClient()->followRedirects(FALSE);
     $this->maximumMetaRefreshCount = 0;
   }
 
@@ -64,6 +67,8 @@ final class DocRedirectControllerTest extends BrowserTestBase {
    * Checks redirects, access, URL validation and cache bypass.
    */
   public function testDocumentRedirect(): void {
+    $this->drupalGet('/user/login');
+    self::assertStringNotContainsString('no-store', (string) $this->getSession()->getResponseHeader('Cache-Control'));
     $url = 'https://cloud.example.org/s/first';
     $media = Media::create([
       'bundle' => 'cloud_document',
@@ -80,7 +85,9 @@ final class DocRedirectControllerTest extends BrowserTestBase {
     $this->assertSession()->responseHeaderContains('Cache-Control', 'max-age=0');
     $this->assertSession()->responseHeaderNotEquals('X-Drupal-Cache', 'HIT');
 
-    $this->getSession()->getDriver()->getClient()->request('HEAD', $this->baseUrl . $path);
+    /** @var \Behat\Mink\Driver\BrowserKitDriver<object, object> $driver */
+    $driver = $this->getSession()->getDriver();
+    $driver->getClient()->request('HEAD', $this->baseUrl . $path);
     $this->assertSession()->statusCodeEquals(302);
     $this->assertSession()->responseHeaderEquals('Location', $url);
 
@@ -91,6 +98,8 @@ final class DocRedirectControllerTest extends BrowserTestBase {
     $this->drupalGet($path);
     self::assertContains($this->getSession()->getStatusCode(), [403, 404]);
     $this->assertSession()->responseHeaderContains('Content-Type', 'text/plain');
+    $this->assertSession()->responseHeaderContains('Cache-Control', 'no-store');
+    $this->assertSession()->responseHeaderContains('Cache-Control', 'max-age=0');
     self::assertSame('Not found', $this->getSession()->getPage()->getText());
 
     $media->setPublished()->save();
@@ -101,6 +110,10 @@ final class DocRedirectControllerTest extends BrowserTestBase {
     $this->drupalGet('/doc/999999');
     $this->assertSession()->statusCodeEquals(404);
     $this->assertSession()->responseHeaderContains('Content-Type', 'text/plain');
+    $this->assertSession()->responseHeaderContains('Cache-Control', 'no-store');
+    $this->assertSession()->responseHeaderContains('Cache-Control', 'max-age=0');
+    $this->drupalGet('/doc/999999');
+    $this->assertSession()->responseHeaderNotEquals('X-Drupal-Cache', 'HIT');
     $other = Media::create([
       'bundle' => 'other_document',
       'name' => 'Other',
@@ -116,11 +129,19 @@ final class DocRedirectControllerTest extends BrowserTestBase {
     $this->drupalGet($path);
     $this->assertSession()->statusCodeEquals(403);
     $this->assertSession()->responseHeaderContains('Content-Type', 'text/plain');
+    $this->assertSession()->responseHeaderContains('Cache-Control', 'no-store');
+    $this->assertSession()->responseHeaderContains('Cache-Control', 'max-age=0');
     Role::load('anonymous')->grantPermission('view media')->save();
 
     $this->container->get('database')->update('media__field_share_url')
       ->fields(['field_share_url_uri' => 'https://other.example.org/s/token'])
       ->condition('entity_id', $media->id())->execute();
+    $this->container->get('database')->update('media_revision__field_share_url')
+      ->fields(['field_share_url_uri' => 'https://other.example.org/s/token'])
+      ->condition('entity_id', $media->id())->execute();
+    Cache::invalidateTags($media->getCacheTags());
+    $this->container->get('entity_type.manager')->getStorage('media')->resetCache([$media->id()]);
+    self::assertSame('https://other.example.org/s/token', Media::load($media->id())->get('field_share_url')->uri);
     $this->drupalGet($path);
     self::assertContains($this->getSession()->getStatusCode(), [403, 404]);
     $this->assertSession()->responseHeaderContains('Content-Type', 'text/plain');
@@ -128,6 +149,10 @@ final class DocRedirectControllerTest extends BrowserTestBase {
     $this->container->get('database')->update('media__field_share_url')
       ->fields(['field_share_url_uri' => $url])
       ->condition('entity_id', $media->id())->execute();
+    $this->container->get('database')->update('media_revision__field_share_url')
+      ->fields(['field_share_url_uri' => $url])
+      ->condition('entity_id', $media->id())->execute();
+    Cache::invalidateTags($media->getCacheTags());
     file_put_contents($this->siteDirectory . '/settings.php', "\nputenv('OPENCLOUD_HOST');\n", FILE_APPEND);
     $this->drupalGet($path);
     self::assertContains($this->getSession()->getStatusCode(), [403, 404]);

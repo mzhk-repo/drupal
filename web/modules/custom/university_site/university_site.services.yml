@@ -1,4 +1,8 @@
 services:
+  university_site.document_redirect_response_subscriber:
+    class: Drupal\university_site\EventSubscriber\DocRedirectResponseSubscriber
+    tags:
+      - {name: event_subscriber}
   university_site.share_url:
     class: Drupal\university_site\Validator\ShareUrl
     factory: ['Drupal\university_site\Validator\ShareUrl', fromEnvironment]
