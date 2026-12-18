@@ -14,7 +14,7 @@ This is a single-context project. See `docs/agents/domain.md`.
 
 ## Project workflow
 
-Read `docs/AI_CONTEXT.md`, the relevant `docs/SPEC.md` and `docs/ROADMAP.md` sections, and the active changelog before substantive work. Source documents and applicable ADRs take precedence over the summary. Follow the applicable project skill in `.claude/skills/`.
+Read `docs/AI_CONTEXT.md` for orientation and `docs/AI_STATE.md` when current work matters. Read only relevant SPEC, ROADMAP, ADR and active changelog sections. Source contracts, Git and verified runtime take precedence over summaries. Update AI_STATE at meaningful checkpoints and AI_CONTEXT only for durable changes. Runtime snapshots are generated locally with `bash scripts/ai-runtime-snapshot.sh` on the verified staging manager; never commit them. Follow the applicable project skill in `.claude/skills/`.
 
 ### Testing environment
 

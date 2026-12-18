@@ -1,6 +1,6 @@
-# AI_CONTEXT.md
+# AI_CONTEXT
 
-Compact orientation for AI agents, not a release history. Read `AGENTS.md`, the relevant `docs/SPEC.md` and `docs/ROADMAP.md` sections, applicable skills/ADRs, and recent active changelog entries. Source contracts take precedence; verify Git and runtime state. Historical releases, test counts, recovery steps and evidence belong in CHANGELOG and PoC documents.
+Project bootstrap and source map, not release history or runtime authority. Read AGENTS.md first; load only relevant sources. Source contracts and actual Git/runtime state take precedence.
 
 ## Project and architecture
 
@@ -20,64 +20,23 @@ Compact orientation for AI agents, not a release history. Read `AGENTS.md`, the 
 - Public repository: no plaintext secrets in Git, exports, artifacts or reports. `settings.php` reads runtime secret files. Preserve trusted-proxy/network boundaries and immutable runtime images.
 - Use roadmap validation contracts and approved tools. Runtime reports from operators/owners are documented evidence, not independently reproduced tests.
 
-## Current stack and content contracts
+## Stable content and security boundaries
 
-- Locked baseline: Drupal 11.4.14, PHP 8.5.x (8.5.13 previously recorded), Composer 2.11.4, Drush 13.8.1, MariaDB 11.4, Nginx unprivileged Alpine. Exact package versions in `composer.lock`; confirm runtime separately.
-- Canvas 1.13.0 + Canvas Translate 1.0.0-beta1, Canvas Palette 1.0.6, CVA 1.0.2; independent `university_theme` generated from Mercury StarterKit; Gin 5.0.16 admin. Pinned Node/npm build stage, matching compiled assets in PHP/cron and Nginx, no Node/npm runtime. Editor-local styling allowed; global design/code restricted. Ordinary pages remain fallback.
-- AI 1.5.3, AI Translate 1.4.5, Gemini Provider 1.1.1; shared Gemini 3.1 Flash-Lite for page/news/Canvas. No regeneration over existing translations; provider failures may leave partial drafts requiring editorial review. Canvas saves serialized; valid NULL inputs preserved; draft values authoritative for completeness; source-equal translated text is not inherently empty.
-- URL guard preserves exact original URLs (order, cardinality, encoding, query, fragment and HTML attribute context), rejects added/reordered URLs and keeps HostnameFilter/XSS filtering. Canvas URI-reference bypass limited to valid source-matching HTTP(S) link props with matching stored component version/schema. Version/hash-pinned Core CKEditor and Canvas Translate patches use fuzz=0; review on upstream upgrades.
-- Editorial roles: `news_moderator` merged into `news_editor`; authors edit own news, editors edit/delete any news. Basic HTML for editorial roles, Full HTML administrator-only; no editor `administer *` or Webform permissions, no content-editor alias administration. Accepted 29-tool CKEditor toolbar uses minimal Core patch; narrow Gin admin overflow is non-blocking.
-- News: image and multiple document media, `news_category`, 25 MB media limit; `/news` lists published news. Pathauto 1.16.0 generates `/news/YYYY-MM-DD/<transliterated-title>` and preserves existing aliases on title/date changes; manual alias changes/deletion remain a P3.10 risk.
-- Q11: Webform 6.3.2 only as mandatory Palette dependency; retain closed Contact form, disabled email handlers and all three Webform Canvas components, no optional submodules, non-admin access or submissions. No SMTP, system email or functional email forms in MVP. Emergency access via local `drush uli` for isolated uid=1; treat link as secret.
-- OpenCloud: `cloud_document` via media_entity_link 2.0.7, required HTTPS share URL, exact `OPENCLOUD_HOST`, port 443/default, `/s/<token>`, fail closed if host missing. Shared constraint/presave validation. P3.2 stable `/doc/{mid}` redirect pending. Fetching requires redirect validation, timeout/size limits and sanitized output. Structured lists generated server-side as saved HTML; manual editor refresh or developer-configured schedules; preserve last successful result on failure. Public shares are not confidentiality controls.
+- Drupal 11, PHP 8.5, MariaDB 11.4, Canvas, Canvas Translate, university_theme and Gin; exact package versions in composer.lock and build definitions. Immutable PHP/cron and Nginx images with matching compiled assets.
+- AI translation preserves exact URLs, HTML and existing translations; partial drafts require review. Preserve valid NULL inputs and existing URL guard, filtering and patch contracts. See SPEC and Canvas PoCs.
+- Editorial Basic HTML only; Full HTML administrator-only. Preserve role and alias restrictions, news archive, media and accepted editorial behavior.
+- No SMTP or functional email forms in MVP. Webform is a mandatory Palette dependency only; preserve closed Contact form, disabled handlers and restricted access.
+- OpenCloud uses the shared HTTPS allowlist validator, fails closed on missing host, and public shares are not confidentiality controls. See SPEC F4 and ROADMAP P3.2 onward.
+- OIDC staging PoC is not production acceptance. Temporary staging local password login must be disabled for P4.1/P4.2 and after P4.5 before Phase 4 gate; block synthetic users and revoke sessions. No offline_access without approval.
+- Staging and unknown environment values must remain noindex, nofollow; only exact production removes the restriction. No cache-policy change merely to obtain homepage HTML HIT.
+- Preserve owner Canvas drafts 12/13: do not open, modify, discard or publish. Preserve synthetic fixtures/drafts including Canvas 11 EN and pages/news 14–17; no unauthorized cleanup.
+- Security deferrals are fixture/report-specific, not blanket exceptions or scanner exclusions. P4.4/P4.5, production security, full network parity, performance, WCAG and full acceptance remain subject to ROADMAP gates.
 
-## Identity and security
+## Working state and evidence
 
-- OIDC 2.3.3 project Entra Realm, single tenant; staging PoC accepted (no cross-tenant organizational test). `DRUPAL_OIDC_POC=1` staging only. Formal P4.1/P4.2 still required, including missing refresh-token/session lifecycle defect (prior generic error with existing Entra session); no `offline_access` without approval. Nginx logs omit query strings; Traefik network attachment still needs deployment-config reconciliation.
-- Temporary standard local password login on staging: `DEPLOY_ENVIRONMENT=development` and `DRUPAL_STAGING_LOCAL_LOGIN=1` (default off, all local-password accounts eligible). Host `SERVER_ENV=dev` maps to `development`, production to production. Disable for P4.1/P4.2 and after P4.5 before Phase 4 gate; block synthetic users including ui-administrator and revoke sessions.
-- Canvas Translate beta and Gemini Provider lack security advisory coverage; owner accepted staging scope only. Recipe Locale coverage unverified. Review URL guard edge cases, Full HTML and role/security policy in P4.5.
-- Nginx hardening not complete (P4.4); deny test directories. P3.1 owner conditionally deferred exactly six fake-site Drupal 9.8.0 Trivy records (four CVEs: CVE-2026-132165, CVE-2026-9082, CVE-2024-55637, CVE-2024-55638) to P4.4. Core/core-recommended 11.4.14 outside affected ranges; require real runtime, pending updates and HTTP denial checks. Exact reviewed report/image and tuples in RUNBOOK; no blanket or future exceptions, no scanner exclusions. Earlier five-record scans are historical; new-record identity not proven. One historical synthetic Gitleaks fingerprint exception is documented.
-- Capacity/availability, performance, full network parity, production security and full WCAG/SEO remain subject to later roadmap acceptance. Do not infer clearance from prior clean scans.
+Read `docs/AI_STATE.md` when continuing work. Read `.local/ai-runtime-staging.json` only when relevant; it is a local generated observation, not a release manifest or proof of health. Refresh on the verified staging manager when needed; see scripts runbook.
 
-## Accepted phases and preservation
-
-- Phase 1 closed; Phase 2 gate accepted 6/6 on 2026-12-16, including P2.5.3, P2.5.4 and P2.6 in agreed staging scope. Evidence: ROADMAP gates, active changelog and PoCs. No production approval.
-- P2.5.4 representative component acceptance: Section/Container, Columns, Hero, Rich Text, Accordion; other components registration/availability only. Strict fresh-process CKEditor cold-start inconclusive; raw UK fixture hash change unexplained despite decoded inputs preserved; full create-from-scratch UI and full WCAG not established. No final branding or Webform functionality.
-- P2.6 config smoke category 1a checks recursive YAML hashes including language overrides, active Drush status and Symfony YAML selected credential keys; nulls and exact root Webform excluded-element ID allowed. Two final successful runs reported. Owner accepted explicit gaps: no historical page 13 autosave baseline; no separate final Hadolint/Yamllint evidence for changed Dockerfile/stack.
-- **Owner drafts:** do not open, modify, discard or publish Canvas 12/13. Page 12 saved revision 20 and 11 autosaved entries preserved; page 13 saved revision 21 preserved, historical autosave unknown. Do not infer loss or preservation of an unobserved baseline.
-- Retain synthetic fixtures/drafts as evidence (including Canvas 11 EN 19/19, pages/news 14–17); no unauthorized cleanup. Final P2.6 UI verified first-request translation, reload, URL/HTML preservation and published UK/EN isolation, with no provider failures reported. First AI launch as news_editor and standalone URL before HTML link not separately observed in UI; prior server/local tests do not replace those UI checks.
-
-## Accepted task: P3.1 SEO (closed, 2026-12-18)
-
-- Owner accepted P3.1; final implementation `bbb813f`, closure `389ef98`. Metatag 2.2.8, Schema Metatag 3.1.0 and Simple Sitemap 4.2.3 active. Shared defaults only; optional news description from `[node:summary]`, image from the approved media-image token. UK/EN canonical and OG URL match; DC.*, CollegeOrUniversity/NewsArticle, stable `[site:base-url]` organization ID, sitemap hreflang and unpublished exclusion accepted. Do not invent dates or authors; individual overrides deferred.
-- Exact production alone removes global `X-Robots-Tag: noindex, nofollow`; staging remains fail-closed. HTTPS cron, SEO/config smoke and ShellCheck passed per final operator report; 32 Canvas component diffs reviewed. Homepage HTML cache HIT unverified and accepted; no cache-policy change. See changelog for release and test evidence. The additional fixture-only CVE-2026-136716 deferral is recorded in the closure commit; verify its exact evidence before relying on it in later security gates.
-
-## Next task: P3.2 DocRedirectController (not started)
-
-- Read ROADMAP P3.2, SPEC F4, BR-08/09, AC-08 and §5.3. Reuse `university_site.share_url` (class `Validator/ShareUrl.php`, existing Unit/Kernel tests); do not duplicate URL validation or add dependencies.
-- TDD Functional tests in a separate PHPUnit DB: missing/wrong bundle/unpublished/denied view, invalid URL and missing host, valid 302, GET/HEAD, exact Location, no-store/max-age=0, page-cache bypass and immediate URL change/unpublish. Check errors are plain text without technical details. Use synthetic fixtures only.
-- Implement `/doc/{mid}` in the existing custom module with entity publication/access checks, shared allowlist, TrustedRedirectResponse and page_cache_kill_switch. No fetching/proxying OpenCloud content; public share tokens are not revoked by Drupal unpublish. Keep P3.3+ out of scope.
-- Validate targeted Functional tests, lint/stan and staging curl against approved synthetic media; do not follow external redirects or disclose share tokens. Preserve accepted SEO and owner drafts. Apply normal DoD and deployment safeguards; no production changes.
-
-### Current staging baseline
-
-- PHP/cron: `ghcr.io/mzhk-repo/drupal-php@sha256:7bfeed8028155809b3eefd3887900c078b93233665a714a4b14e38a281e1c2ff`
-- Nginx: `ghcr.io/mzhk-repo/drupal-nginx@sha256:beeda77ff4422e01d12fa09c8ad9b0e181b7dfaa57058a39dce55632a76e76cb`; prior release PHP `sha256:cdd04602ad1f50b483ddb5daaf50c3f1fe73ef4f88bc7362883d8c2cdf8baeff` and Nginx `sha256:5ee7bae99453ef2b84f22fc8694567b0f4595f28b78892d6e4248136e20b5137` are the rollback references.
-- MariaDB: `mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476` — mandatory `MARIADB_IMAGE`; preserve digest, no DB image update.
-- Verify actual service specs, images, config revision and health before any operation. Nginx config revision `280e1b5e1dce6d57`; PHP/cron retain the byte-identical prior settings revision `3562d354f2bba4c6`. No full network comparison or independent build-source attestation claimed.
-
-## Confirmed questions and pending design
-
-| Question | Decision |
-| --- | --- |
-| Q1 | Ukrainian primary; English static pages, menus and optional news translations. |
-| Q2 | Up to 10,000 news / 20 GB files; temporary `d7_source` in same MariaDB, remove after cut-over/stabilization. |
-| Q3 | One isolated dev/stage stack mirroring production. |
-| Q4 | Up to 50,000 views/day, 200 concurrent visitors, ~95% anonymous; 99.5% monthly availability, RPO 24 h, RTO 4 h. |
-| Q5 | No SMTP/system email in MVP; static contacts. |
-| Q6 | Server-generated OpenCloud lists, manual/developer-scheduled refresh. |
-
-OpenCloud source structures, listing integration/schedules and load-test pacing/duration remain open; see ROADMAP appendix B.
+Phase 1/2 and P3.1 acceptance are scoped, not production clearance. Detailed prior contracts, accepted gaps, deferred findings and rollback references are preserved in the [pre-migration context](https://github.com/mzhk-repo/drupal/blob/dc60730ca71dbf25a7e6a79ecb0068da7c363c68/docs/AI_CONTEXT.md). Consult it alongside authoritative sources when those topics matter; do not load it routinely.
 
 ## Source map
 
@@ -88,4 +47,4 @@ OpenCloud source structures, listing integration/schedules and load-test pacing/
 - `docs/poc/`: OIDC, Canvas multilingual/AI/component library, CKEditor and acceptance evidence.
 - `Dockerfile`, `docker/`, `docker-stack.yml`, `composer.lock`, `config/sync/`, `web/modules/custom/`: actual implementation. `scripts/dev/seed.php` is disposable Compose fixture tooling only, never staging/production; excluded from runtime images.
 
-Last updated: 2026-12-18.
+Use task IDs and targeted searches; CodeGraph for indexed code structure, rg for exact text, and approved local document search if available. Read source sections rather than whole documentation trees. Update this file only for material durable changes.
