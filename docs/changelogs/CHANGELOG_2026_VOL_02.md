@@ -2,6 +2,21 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-19 — P3.2 staging acceptance handoff (pending)
+
+- **Registry:** Operator pushed the approved PHP and Nginx images once; manifest config digests matched the SECURITY-tested image IDs. Registry evidence is under `/tmp/drupal-p32-registry.puSj2ZSX`.
+- **Backup:** Operator reported a protected pre-release database dump and public/private files archive with successful archive checks. Their root-owned contents were not independently read; a full restore has not been rehearsed.
+- **Observed staging:** Candidate PHP/Nginx digests and candidate cron image are configured; PHP/Nginx/MariaDB are healthy, cron is 0/0, maintenance is enabled and HTTPS returns 503. Drupal 11.4.15 reports successful bootstrap, connected database, no pending updates and no config differences. The root-owned operator deployment report was unavailable to the agent; changes and execution details beyond these observations remain unverified.
+- **Pending:** Reconcile persistent `.env` image references, run approved synthetic fixture and regression acceptance without exposing share tokens, restore fixtures, and complete the reviewed reopening/cron steps. Keep owner drafts 12/13 untouched. Do not repeat the image deployment or claim P3.2 acceptance. Stop before iteration 6.
+- **Rollback:** Previous PHP/cron and Nginx image references and backup paths are recorded in `docs/AI_STATE.md`; assess database/files and verify coordinated recovery before any restore or database updates.
+
+## 2026-12-19 — Accept P3.2 remediation SECURITY checkpoint
+
+- **Candidate:** Owner accepted SECURITY for `aec2ec3a80e4d3fb2daa242d0079f654efebb674`. The single Bake invocation built PHP/Nginx/php-dev in 193.85 s with one PHP extension compilation; source/assets and runtime dependency inventory matched.
+- **Evidence:** Runtime/full Composer audits returned zero advisories; Trivy detected Alpine advisory repository `3.24` and only the seven previously deferred fixture records per image, with no OS HIGH/CRITICAL findings. The operator reported the official Composer 2.11.4 SHA-256; it exactly matches the locally measured PHP-dev PHAR. Initial five CKEditor test failures were resolved by correcting only the Test Harness UID/secret ownership; the six affected P3.2/CKEditor tests then passed.
+- **Next:** Reuse the verified local runtime image IDs for the separately authorized registry and staging acceptance; no additional ACCEPTANCE build. Verify Composer artifact independently at build time in a later Harness improvement. No push or deployment occurred.
+- **Rollback:** Documentation only; no runtime rollback required.
+
 ## 2026-12-19 — P3.2 confirmed harness optimizations (documentation)
 
 - Agent-reported SECURITY remediation candidate `aec2ec3a80e4d3fb2daa242d0079f654efebb674`: Bake 193.85 s for PHP/Nginx/php-dev versus 233.62 s for the prior two-image build; one PHP extension compilation (71.1 s), not two. Observational comparison, not a controlled benchmark. Earlier unchanged-input DEV repeat 45.90 → 1.07 s (42.9x). Source/assets and 180 runtime packages matched.
