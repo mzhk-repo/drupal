@@ -21,9 +21,9 @@ Project bootstrap and source map, not release history or runtime authority. Read
 - Public repository: no plaintext secrets in Git, exports, artifacts or reports. `settings.php` reads runtime secret files. Preserve trusted-proxy/network boundaries and immutable runtime images.
 - Use roadmap validation contracts and approved tools. Runtime reports from operators/owners are documented evidence, not independently reproduced tests.
 
-- Build/validation profiles: DEV cached targeted checks; ACCEPTANCE cached matching images and task AC; SECURITY weekly/triggered fresh scans and selective package-layer refresh; RELEASE clean build and blocking scan. See ROADMAP §1.2 and scripts runbook. No routine full rebuild or scan for unchanged dependency inventory; explicit task/CI checks remain mandatory.
+- Build/validation profiles: DEV cached targeted checks; ACCEPTANCE reuse eligible exact verified images and task AC; SECURITY weekly/triggered fresh scans and selective package-layer refresh; RELEASE clean build and blocking scan. Use `scripts/build-images.sh` with shared Buildx Bake targets (SECURITY includes php-dev). Keep Composer audit independent of Trivy; verify advisory coverage and artifact integrity. See ROADMAP §1.2, HARNESS and scripts runbook. No routine full rebuild or scan for unchanged dependency inventory; explicit task/CI checks remain mandatory.
 
-- Test Harness validated in P3.2 per agent report; see HARNESS and scripts runbook for existing-host usage. Keep transient test services stopped between sessions; provisioning/recovery documentation pending. Route-specific cache policy must survive Drupal response subscribers; see P3.2 source and tests.
+- Test Harness validated in P3.2 per agent report; see HARNESS and scripts runbook for existing-host usage. Derive test UID/GID and secret ownership from the selected php-dev image; recheck isolation on refresh. Keep transient test services stopped between sessions; provisioning/recovery documentation pending. Route-specific cache policy must survive Drupal response subscribers; see P3.2 source and tests.
 
 ## Stable content and security boundaries
 

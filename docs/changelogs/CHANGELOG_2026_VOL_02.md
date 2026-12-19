@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-19 — P3.2 confirmed harness optimizations (documentation)
+
+- Agent-reported SECURITY remediation candidate `aec2ec3a80e4d3fb2daa242d0079f654efebb674`: Bake 193.85 s for PHP/Nginx/php-dev versus 233.62 s for the prior two-image build; one PHP extension compilation (71.1 s), not two. Observational comparison, not a controlled benchmark. Earlier unchanged-input DEV repeat 45.90 → 1.07 s (42.9x). Source/assets and 180 runtime packages matched.
+- Runtime/full Composer advisories 40/43 → 0; Trivy exact-image reports only seven previously approved fixture records each, no OS HIGH/CRITICAL, Alpine repository 3.24 confirmed by debug logs. Composer 2.11.4 official advisory review and PHAR checksum match reported by ChatGPT; self-update no-op means explicit build-time verification remains a future improvement.
+- Test Harness refresh required UID/GID 82:82 and test-only secret ownership alignment; all five initial CKEditor failures covered by successful six-test/100-assertion rerun, no other reported failures/errors. Isolation rechecked, service stopped. Derive UID/GID from actual image in future. Fresh-host provisioning/recovery still pending.
+- Update permanent HARNESS, portable HARNESS_TEMPLATE, script runbook and stable bootstrap. ACCEPTANCE exact-artifact reuse with zero builds remains planned; no registry push, staging deployment, production approval or P3.2 closure asserted. AI_STATE remains operator-managed. Documentation-only change; no runtime rollback required.
+
 ## 2026-12-19 — P3.2 security remediation and Bake preparation
 
 - Resolve Drupal 11.4.15 and affected security dependencies in an isolated worktree; owner accepted Symfony Cache 7.4.27. Runtime and full lockfile audits returned no advisories. Canvas versions and patch checksums are unchanged.

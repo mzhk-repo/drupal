@@ -81,6 +81,16 @@ Use existing SPEC, ROADMAP, ADR, RUNBOOK and CHANGELOG rather than creating para
 
 For deployed systems, prefer a deterministic snapshot with schema version, environment identity, UTC observation time, relevant artifact/config revisions and provenance where verifiable. Allowlist fields, exclude secrets, validate target, write atomically, preserve last good snapshot on failure, and keep derived data out of Git. Refresh after verified runtime changes or on demand. Distinguish observed service specs, actual running artifacts and application health. No timer or pipeline hook without approval.
 
+### Build, test and security harness — optional, stack-specific
+
+Assess native build cache and multi-target graph tools (e.g. BuildKit/Buildx Bake for Docker), CI runners, reusable isolated test services and package-native audits before adopting them. Compare with sequential builds and disposable test environments; do not require Docker, Swarm or any Drupal-specific component in other projects.
+
+- Define profiles: DEV targeted cached builds/tests; ACCEPTANCE task gates and exact verified artifact reuse where eligible; SECURITY periodic/advisory/dependency-triggered scans and selective refresh; RELEASE clean reproducible build, blocking checks and immutable artifact promotion. Set cadence, freshness and triggers per project; never skip mandatory gates or call skipped checks PASS.
+- For shared build graphs, use one approved entry point, identical common inputs, explicit target groups and selective cache invalidation where supported. Verify resolved config, actual stage execution, artifact provenance and equivalent shared assets; fail closed on unsupported refresh. Measure cold/warm and multi-target wall time, stage counts and outputs; label comparisons with changed inputs or target counts as observational. Avoid extra benchmark builds without a justified budget.
+- Reuse a test environment only with proven isolation: separate least-privilege test DB/schema and credentials, no active data mounts or public ports, test-only writable filesystem, internal endpoint, resource limits and stop/restart/cleanup. Derive runtime UID/GID and secret ownership from the selected image, not hard-coded host assumptions. Refresh dependencies/image when inputs change; use targeted mounts for compatible code-only iterations. Document provisioning/recovery and verify on a fresh host before claiming portability.
+- Use package-native audits alongside image scanners; verify advisory source coverage, DB freshness, exact artifact IDs and finding-specific approvals. No blanket exclusions or automatic security waivers. Verify tool artifacts against trusted version-specific checksums/signatures even if an updater reports no-op; version and internal archive digest alone are insufficient. Keep private raw evidence and record PASS/FAIL/BLOCKED/SKIPPED/UNVERIFIED separately.
+- Set build/test budgets and checkpoints. Reuse successful evidence only for unchanged relevant inputs; rerun failed tests and affected regressions after fixes. Promote exact verified artifacts by immutable registry digest; distinguish local image ID, source commit and registry digest. Never rebuild after acceptance merely to publish. Record rollback and separate deployment authorization.
+
 ## 3. Selection record (complete before implementation)
 
 Assessment date: YYYY-MM-DD
