@@ -2,8 +2,10 @@
 
 Last updated: 2026-12-19
 Source checkpoint: `aec2ec3a80e4d3fb2daa242d0079f654efebb674` (remediation image source; not a claim about current checkout)
-Task: P3.2 — DocRedirectController
-Status: in_progress (SECURITY accepted; registry and staging acceptance pending)
+Task: P3.2.1 — Canvas cron translation exception
+Status: open (P3.2 accepted for staging; Canvas Doctor health coverage impaired)
+
+P3.2 accepted 2026-12-19: combined final-candidate Functional, staging and operator UI evidence is recorded in the active changelog. Owner waived live repetition of access-denied and invalid-URL Functional cases, and backup/restore/rollback verification for this staging release only. Production is not authorized. Historical entries below describe earlier checkpoints, not the current release state.
 
 ## Previous milestone
 
@@ -32,6 +34,8 @@ Iteration 4 initially blocked on security findings. The first SECURITY pair was 
 Read `.local/ai-runtime-staging.json` if available; refresh with `bash scripts/ai-runtime-snapshot.sh` on the verified staging manager when runtime evidence is needed. No snapshot was captured during this documentation migration. Previous accepted image/config references and rollback digests remain in the [pre-migration checkpoint](https://github.com/mzhk-repo/drupal/blob/dc60730ca71dbf25a7e6a79ecb0068da7c363c68/docs/AI_CONTEXT.md#current-staging-baseline) and release evidence; do not infer current runtime from them.
 
 ## Blockers / handoffs
+
+P3.2.1: Canvas `HealthHooks::cron()` calls Doctor's config validation; `CanvasConfigEntityTranslationsAreValidConstraintValidator` calls `getTranslation('en')` on an entity whose default is English and throws. Drupal catches the exception per module; watchdog 19618–19631 shows subsequent scheduler, sitemap and other handlers and `Cron run completed`. The Canvas Doctor window aborts before cursor advance, so health-check coverage and record freshness may be incomplete. Same exception appeared before the P3.2 release; no evidence attributes it to the candidate. UI acceptance passed; critical public functions were not found blocked, though Canvas health coverage is impaired. Investigate under ROADMAP P3.2.1 without opening or modifying drafts 12/13.
 
 2026-12-19 smoke blocker: Drupal watchdog records recurring cron InvalidArgumentException `getTranslation() must not be called with the langcode of the default translation ("en")` in Canvas `ComponentTreeConfigEntityBase->getTranslation()` at line 447. Observed at 19:03 and 19:18 UTC after release and repeatedly before release from at least 15:47 UTC; it is not established as a candidate regression. Cron service is healthy and 1/1, but this exception means cron application work cannot be considered clean. Investigate without opening or changing owner drafts 12/13. Owner accepted final-candidate Functional evidence for access denied and invalid URL, waiving their live repetition; final remediation rerun reports 6 tests/100 assertions. P3.2 closure remains blocked by the discovered cron error and unfinished smoke. News and `/en/` returned 200; remediation PHP/Nginx source-hash lists match. Invalid URL diagnostic generated three expected media errors; a failed diagnostic generated a PHP error; do not confuse these with cron failures.
 

@@ -2,6 +2,14 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-19 — Accept P3.2 staging; track Canvas Doctor issue
+
+- **Candidate:** `aec2ec3a80e4d3fb2daa242d0079f654efebb674`; SECURITY-tested PHP/Nginx images promoted and deployed by immutable digest. ACCEPTANCE used zero additional builds or security scans.
+- **Evidence:** Post-remediation Functional rerun passed 6 tests/100 assertions including DocRedirectControllerTest; access denied and invalid URL are accepted on Functional evidence, with live repetition WAIVED BY OWNER. Staging verified GET/HEAD 302 and exact Location, no-store/max-age=0, Page Cache UNCACHEABLE, missing media and wrong bundle 404, immediate URL change and unpublish; temporary synthetic media were removed and absence verified. Operator accepted CKEditor EN node 16 and Canvas Translate page 11 UK/EN (19/19), edit/save/reload/restoration, candidate digests and ui-content-editor role. Drafts 12/13 untouched. Public home, health, news and EN route returned 200; config status clean; four services healthy, cron 1/1 and maintenance off. PHP/Nginx source-hash lists from SECURITY match.
+- **Known issue P3.2.1:** Existing Canvas Doctor cron health validation throws for an English-default config entity. Watchdog 19617 and trace show Canvas HealthHooks and config validation; preceding instances predate this candidate. Drupal catches the exception per handler; watchdog 19618–19631 records later handlers including scheduler and sitemap followed by cron completion. The Canvas Doctor window aborts before cursor advance, so health coverage/record freshness can be incomplete. No evidence of critical public functionality blocked; follow-up is required.
+- **Waivers:** Backup verification, restore rehearsal and database rollback confirmation WAIVED BY OWNER for this staging release only, not PASS; no production or future-release waiver. Existing approved scanner fixture deferrals remain scoped. Production not authorized.
+- **Harness:** Bake reuse and image-specific test UID/secret ownership findings remain documented in HARNESS and scripts runbook; avoid duplicate scenarios across levels without an explicit requirement or justified regression risk.
+
 ## 2026-12-19 — P3.2 staging acceptance handoff (pending)
 
 - **Registry:** Operator pushed the approved PHP and Nginx images once; manifest config digests matched the SECURITY-tested image IDs. Registry evidence is under `/tmp/drupal-p32-registry.puSj2ZSX`.

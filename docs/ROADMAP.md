@@ -830,7 +830,9 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 
 **Статус 2026-12-18: ПРИЙНЯТО.** Фінальний staging release `bbb813f` має чисту Drupal config, коректні canonical/OG/DC/JSON-LD, UK/EN sitemap hreflang, автоматичну HTTPS cron-регенерацію та language-aware виключення неопублікованого контенту. EN homepage canonical/`og:url` і description/`og:image` опублікованої image-news перевірені. PHPUnit 4/79, PHPCS, PHPStan, ShellCheck, 19/19 synthetic smoke cases, фінальний SEO smoke, config smoke, Trivy gate та незалежний аудит пройшли. Власник окремо відтермінував `CVE-2026-136716` до P4.4 лише для погодженого Drupal 9.8.0 fixture path; scanner exclusion немає. Залишок — homepage HTML cache HIT, без зміни Cloudflare policy.
 
-### [ ] Задача 3.2: `DocRedirectController` — маршрут `/doc/{mid}`
+### [x] Задача 3.2: `DocRedirectController` — маршрут `/doc/{mid}`
+
+**Статус 2026-12-19: ПРИЙНЯТО для staging.** Candidate `aec2ec3a80e4d3fb2daa242d0079f654efebb674`; Functional evidence після security remediation, live redirect/cache checks і операторський UI_RESULT прийнято. Live-повторення access denied та invalid URL і перевірку backup/restore/rollback для цього релізу власник відтермінував. Відоме обмеження Canvas Doctor відстежується в P3.2.1; production не погоджено. Докази — в активному changelog.
 
 - **Ціль:** `/doc/{mid}` віддає `302` на `field_share_url` лише для дозволених сутностей, без кешування.
 - **Залежності:** 2.3
@@ -850,6 +852,12 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
     curl -s -o /dev/null -w '%{http_code}\n' "${SWARM_BASE_URL:?}/doc/999999"
     test_php composer lint && test_php composer stan
     ```
+
+### [ ] Задача 3.2.1: Canvas cron translation exception
+
+- **Ціль:** усунути повторюваний `InvalidArgumentException` у Canvas Doctor під час перевірки перекладів конфігурації та перевірити повне проходження Canvas health checks.
+- **Докази:** watchdog 19591/19617; аналогічні помилки існували до P3.2 deployment. Drupal перехоплює виняток `canvas_cron`, інші cron handlers виконуються, записується `Cron run completed`. Виняток перериває поточне вікно Canvas Doctor до оновлення cursor; coverage та свіжість health records можуть бути неповними. Збереження owner drafts 12/13 обов'язкове.
+- **Приймання:** встановити причину й безпечне виправлення; підтвердити успішне проходження Canvas Doctor та відсутність цієї помилки у наступних циклах cron, без зміни owner drafts.
 
 ### [ ] Задача 3.3: Функціональний роутинг, політика кешування та maintenance-прапорець Nginx (F5 кроки 1–3)
 
