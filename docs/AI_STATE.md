@@ -25,7 +25,7 @@ Checkpoint 2 (agent-reported): `drupal_test` uses the local php-dev image, dedic
 
 Checkpoint 3 (2026-12-19, agent-reported): candidate `e7ef57ee8023aac8a207677f926af036830a225d` (GitHub HEAD independently confirmed at checkpoint); clean checkout reported, `drupal_test` scaled to zero. RED 1 Functional test/2 assertions/15.99 s (missing route 404 instead of 302). GREEN 1 Functional test/35 assertions/15.91 s, including 403/404 and unrelated route; Unit+Kernel 2 tests/25 assertions; composer lint, composer stan, changed YAML Yamllint and targeted Gitleaks passed. No external redirects in final run. Five earlier Functional reruns and two further reruns after subscriber introduction were reported; do not infer total elapsed time. Route-specific main-request subscriber `DocRedirectResponseSubscriber` priority -1 follows core FinishResponseSubscriber priority 0, adds no-store/max-age=0 preserving other directives; kill switch and TrustedRedirectResponse retained. DEV 2/2, SECURITY 0/1; no additional builds/deploys. Full PHPUnit suite, full security scan and staging acceptance not performed.
 
-Next: await explicit iteration 4 approval; SECURITY build cycle from exact candidate source (documentation-only HEAD may differ), selective refresh, fresh Trivy DB and both runtime image scans, applicable audits, compare dependency inventory with DEV and request targeted revalidation if needed. No repeat DEV build without justified approval. Iteration 5 reuse verified SECURITY pair for registry/staging acceptance; iteration 6 finalize reproducible harness and task closure. P3.2 remains open.
+Iteration 4 blocked on security findings. The first SECURITY pair was invalid because the handoff created the source worktree under umask 077; Nginx could not read its files. The owner approved a replacement. The replacement built candidate `e7ef57e` in 233.62 s; PHP/Nginx source and compiled assets matched, and Trivy reports identify the exact local images. Private evidence: `/tmp/drupal-p32-security.1abG5vm3`. Trivy reports seven known fake-site fixture records per image and no OS HIGH/CRITICAL, subject to independently confirming the Alpine advisory repository. Composer audit returned exit 1 for runtime and all dependencies: runtime has 40 advisories including one critical, 17 high, and Drupal SA-CORE-2026-020 (title says critical; severity field absent). npm runtime/all audit returned 0. SECURITY is not accepted; runtime advisories require assessment and remediation or individual owner decisions. No staging deployment. DEV 2/2; two SECURITY cycles used, second explicitly approved. Iteration 6 retains harness recovery documentation.
 
 ## Runtime
 
@@ -33,7 +33,7 @@ Read `.local/ai-runtime-staging.json` if available; refresh with `bash scripts/a
 
 ## Blockers / handoffs
 
-Iteration 4 SECURITY approval pending. No deployment authorization implied. Verify actual checkout and runtime before proceeding.
+SECURITY blocked by Composer runtime advisories; Trivy Alpine advisory repository recognition remains unverified. No deployment authorization implied. Verify actual checkout and runtime before proceeding.
 
 ## Maintenance
 
