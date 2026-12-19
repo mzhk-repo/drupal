@@ -1,9 +1,9 @@
 # AI_STATE
 
-Last updated: 2026-12-18 (initial checkpoint migrated from `docs/AI_CONTEXT.md`)
-Source checkpoint: `dc60730ca71dbf25a7e6a79ecb0068da7c363c68` (not a claim about the current checkout)
+Last updated: 2026-12-19
+Source checkpoint: `e7ef57ee8023aac8a207677f926af036830a225d` (candidate source, not a claim about current checkout)
 Task: P3.2 — DocRedirectController
-Status: in_progress (preflight accepted; DEV builds complete; implementation not started; Test Harness blocked)
+Status: in_progress (GREEN; SECURITY and staging acceptance pending)
 
 ## Previous milestone
 
@@ -11,20 +11,21 @@ P3.1 SEO accepted; implementation `bbb813f`, closure `389ef98`. Phase 1 and Phas
 
 ## Build workflow checkpoint
 
-Owner approved profile-based build/security policy before P3.2. Repository helper and documentation added; host Buildx/Trivy execution, timing and security scan remain unverified. First authorized use must verify tool support and capture results; no staging deployment or production approval.
+Owner approved profile-based build/security policy before P3.2. Build helper DEV execution and timings reported below; SECURITY selective refresh and Trivy remain unverified. No staging deployment or production approval.
 
 ## P3.2 preflight and DEV checkpoint
 
-P3.2 preflight (2026-12-18, agent/operator-reported): clean source `0c44d71c1420201ba88b328de4e6cd0e9250816c`; Buildx 0.39.1 supports selective invalidation; Bash syntax, ShellCheck, five invalid-argument cases and modeled dirty-checkout rejection passed. Staging four services 1/1; HTTPS `/` and `/healthz` 200. DEV 2/2: initial 45.90 s, warm 1.07 s, same image ID `sha256:3e124179cddb85ba247016085ee623d01c035d7ef831ce14746a4069407d8751` (42.9x for this unchanged-input repeat; not a cold-build baseline). Stage-level logs incomplete. SECURITY 0/1; no additional ACCEPTANCE/RELEASE builds. Test Harness PARTIAL: non-attachable overlay requires Swarm service; local-image launch, DB grants, isolated settings, writable test directories, HTTP and test_php not verified; no DB/service mutations or Kernel/Functional smoke reported.
+P3.2 preflight (2026-12-18, agent/operator-reported): clean source `0c44d71c1420201ba88b328de4e6cd0e9250816c`; Buildx 0.39.1 supports selective invalidation; Bash syntax, ShellCheck, five invalid-argument cases and modeled dirty-checkout rejection passed. Staging four services 1/1; HTTPS `/` and `/healthz` 200. DEV 2/2: initial 45.90 s, warm 1.07 s, same image ID `sha256:3e124179cddb85ba247016085ee623d01c035d7ef831ce14746a4069407d8751` (42.9x for this unchanged-input repeat; not a cold-build baseline). Stage-level logs incomplete. SECURITY 0/1; no additional ACCEPTANCE/RELEASE builds. 
 
-Next: complete approved Test Harness validation before TDD; do not repeat DEV builds without justification. Documentation-only commits do not invalidate the tested image inputs.
+## Test Harness checkpoint
 
-## Next task: P3.2 DocRedirectController (implementation not started)
+Checkpoint 2 (agent-reported): `drupal_test` uses the local php-dev image, dedicated `drupal_harness_test` DB/user with schema-only grants (synthetic create/drop and denied active DB read verified), test-only secret/settings, no published ports or staging data mounts, read-only custom module mount with matching file SHA-256. PHP router listens on loopback `127.0.0.1:8888`; HTTP marker verified shared filesystem. Writable public path fixed; Kernel 1 test/11 assertions/3.34 s, Functional 1/21/10.93 s, Unit/PHPCS/PHPStan smoke passed. Scale to zero and restart verified. Full staging data invariance and setup duration not measured. Host wrapper provisioning/recovery still needs reproducible documentation in iteration 6.
 
-- Read ROADMAP P3.2, SPEC F4, BR-08/09, AC-08 and §5.3. Reuse `university_site.share_url` (class `Validator/ShareUrl.php`, existing Unit/Kernel tests); do not duplicate URL validation or add dependencies.
-- TDD Functional tests in a separate PHPUnit DB: missing/wrong bundle/unpublished/denied view, invalid URL and missing host, valid 302, GET/HEAD, exact Location, no-store/max-age=0, page-cache bypass and immediate URL change/unpublish. Check errors are plain text without technical details. Use synthetic fixtures only.
-- Implement `/doc/{mid}` in the existing custom module with entity publication/access checks, shared allowlist, TrustedRedirectResponse and page_cache_kill_switch. No fetching/proxying OpenCloud content; public share tokens are not revoked by Drupal unpublish. Keep P3.3+ out of scope.
-- Validate targeted Functional tests, lint/stan and staging curl against approved synthetic media; do not follow external redirects or disclose share tokens. Preserve accepted SEO and owner drafts. Apply normal DoD and deployment safeguards; no production changes.
+## P3.2 implementation checkpoint
+
+Checkpoint 3 (2026-12-19, agent-reported): candidate `e7ef57ee8023aac8a207677f926af036830a225d` (GitHub HEAD independently confirmed at checkpoint); clean checkout reported, `drupal_test` scaled to zero. RED 1 Functional test/2 assertions/15.99 s (missing route 404 instead of 302). GREEN 1 Functional test/35 assertions/15.91 s, including 403/404 and unrelated route; Unit+Kernel 2 tests/25 assertions; composer lint, composer stan, changed YAML Yamllint and targeted Gitleaks passed. No external redirects in final run. Five earlier Functional reruns and two further reruns after subscriber introduction were reported; do not infer total elapsed time. Route-specific main-request subscriber `DocRedirectResponseSubscriber` priority -1 follows core FinishResponseSubscriber priority 0, adds no-store/max-age=0 preserving other directives; kill switch and TrustedRedirectResponse retained. DEV 2/2, SECURITY 0/1; no additional builds/deploys. Full PHPUnit suite, full security scan and staging acceptance not performed.
+
+Next: await explicit iteration 4 approval; SECURITY build cycle from exact candidate source (documentation-only HEAD may differ), selective refresh, fresh Trivy DB and both runtime image scans, applicable audits, compare dependency inventory with DEV and request targeted revalidation if needed. No repeat DEV build without justified approval. Iteration 5 reuse verified SECURITY pair for registry/staging acceptance; iteration 6 finalize reproducible harness and task closure. P3.2 remains open.
 
 ## Runtime
 
@@ -32,7 +33,7 @@ Read `.local/ai-runtime-staging.json` if available; refresh with `bash scripts/a
 
 ## Blockers / handoffs
 
-No pending handoff recorded in the source checkpoint. Verify current task state and approvals before proceeding.
+Iteration 4 SECURITY approval pending. No deployment authorization implied. Verify actual checkout and runtime before proceeding.
 
 ## Maintenance
 
