@@ -2,6 +2,12 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-19 — P3.2.1 RCA and owner deferral
+
+- **RCA (agent-reported read-only, source `efbe0df84d03b88c02984b975f03ae56dc45d2a3`):** installed validator lines 80–97 skips site default uk instead of entity default en; ComponentTreeConfigEntityBase::getTranslation() lines 445–447 rejects en; getTranslationLanguages() lines 397–417 has the same language-selection defect. Active/exported config agrees: nine English-default entities (page_variant:theme_gin and eight Gin page_region entities), no active overrides. Constraint applies to content_template and page_variant. Watchdog 19591/19617 truncates ID to page_variant:th..., so theme_gin is strongly supported but not conclusively identified historically. Doctor cursor 100; theme_gin health record last checked 2026-12-17 14:17:20 UTC. Exception prevents cursor advance; other cron handlers complete. UUID merge issue is separate. No observed public/editor regression in prior acceptance; other validator callers untested. Official MR/diff and fix in 1.14.2 unverified. No tests, forced cron, builds, deployment or draft 12/13 access in RCA (agent-reported).
+- **Decision:** Owner decision 2026-12-19: P3.2.1 remains open/deferred as a known non-critical Canvas 1.13.0 upstream defect ([#3591850](https://git.drupalcode.org/project/canvas/-/work_items/3591850)); proceed to P3.2.2. No local patch, dependency or config changes. Reassess on confirmed official fix or editor/public impact.
+- **Acceptance:** P3.2.1 AC remains unmet; P3.2.2 must distinguish cron completion from Canvas Doctor failure, not silently pass it. No new release waiver. Documentation only; no runtime rollback required.
+
 ## 2026-12-19 — Accept P3.2 staging; track Canvas Doctor issue
 
 - **Candidate:** `aec2ec3a80e4d3fb2daa242d0079f654efebb674`; SECURITY-tested PHP/Nginx images promoted and deployed by immutable digest. ACCEPTANCE used zero additional builds or security scans.
