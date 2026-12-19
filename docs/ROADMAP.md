@@ -859,6 +859,24 @@ scripts/       docs/{AI_CONTEXT,ROADMAP,RUNBOOK,MIGRATION,scripts_runbook}.md   
 - **Докази:** watchdog 19591/19617; аналогічні помилки існували до P3.2 deployment. Drupal перехоплює виняток `canvas_cron`, інші cron handlers виконуються, записується `Cron run completed`. Виняток перериває поточне вікно Canvas Doctor до оновлення cursor; coverage та свіжість health records можуть бути неповними. Збереження owner drafts 12/13 обов'язкове.
 - **Приймання:** встановити причину й безпечне виправлення; підтвердити успішне проходження Canvas Doctor та відсутність цієї помилки у наступних циклах cron, без зміни owner drafts.
 
+### [ ] Задача 3.2.2: Дострокова автоматизація staging preflight, deployment і smoke (частина фази 5)
+
+- **Ціль:** зменшити ручні команди та повторну діагностику при прийманні наступних задач; повторно використовувати перевірені immutable digests без rebuild.
+- **Порядок:** після 3.2.1; спочатку read-only preflight і smoke, потім лише безпечна частина release workflow за наявності залежностей. Реалізовувати у вже запланованих `scripts/preflight-checks.sh` (5.3), `scripts/smoke.sh` (5.8), `scripts/release-drupal.sh` (5.6) та за потреби 5.5; не створювати паралельний staging deploy script. Нереалізовані залежності 5.2–5.7 не обходити: якщо повний безпечний release неможливий, залишити мутації ручному RUNBOOK до фази 5.
+- **Приймання:** перевірка середовища/context, lock, digest/provenance, health, config status, HTTP/SEO та фактичного виконання cron (не лише container health); редаговані докази без secrets/share URLs; відхилення неправильного середовища, digest і невдалого smoke; повторний запуск без зайвого деплою. Не послаблювати backup/rollback, approvals або AC/DoD; винятки P3.2 не переносити. Порівняти кількість ручних кроків і wall time на наступному погодженому staging release без додаткового деплою лише для benchmark. Повний orchestration, SOPS, production і drills залишаються у фазі 5.
+
+### [ ] Задача 3.2.3: Build-time перевірка Composer PHAR
+
+- **Ціль:** усунути повторну ручну перевірку provenance, включно з no-op `self-update`.
+- **Реалізація:** у наявному Dockerfile stage composer-bin перевіряти SHA-256 фактичного PHAR за зафіксованим trusted version-specific checksum з офіційного Composer release; версію і checksum оновлювати разом. Не використовувати лише embedded digest, не вимикати перевірку при no-op, не додавати мережевий lookup на кожну cached build.
+- **Приймання:** коректний checksum проходить, невідповідний або відсутній блокує збірку; перевірити статично та негативним ізольованим сценарієм, фактичну збірку сумістити з наступною необхідною SECURITY/RELEASE. Не перебудовувати прийняті P3.2 образи лише заради цієї задачі.
+
+### [ ] Задача 3.2.4: Відтворюване provisioning/recovery Test Harness
+
+- **Ціль:** усунути залежність від ручного host setup; відновити тестове середовище після втрати хоста без копії staging.
+- **Реалізація:** інвентаризувати існуючий `test_php` і службовий Swarm service; мінімальний ідемпотентний provisioning/recovery entry point та runbook із dry-run, перевіркою середовища, окремими DB/user/secret, UID/GID з фактичного php-dev, test-only mounts і loopback endpoint. Не переносити staging credentials/data; не видаляти активну БД; не встановлювати нові інструменти без погодження.
+- **Приймання:** повторний запуск без зайвих мутацій; негативна перевірка доступу до активної БД, відсутність published ports/staging mounts, Kernel/Functional smoke, stop/restart і cleanup. Перевірити provisioning на погодженому чистому хості або ізольованому еквіваленті; до цього portability UNVERIFIED. Виміряти setup/recovery time і кількість ручних кроків; не створювати новий сервер лише заради benchmark. Виконувати після 3.2.2 або при першій потребі перенесення/відновлення; не блокувати незалежний MVP.
+
 ### [ ] Задача 3.3: Функціональний роутинг, політика кешування та maintenance-прапорець Nginx (F5 кроки 1–3)
 
 - **Ціль:** Nginx коректно розрізняє існуючі файли, відсутні старі файли (`302` без PHP) і `styles|css|js` (генерація на льоту), віддає кеш-заголовки за політикою й вміє повністю закривати сайт прапорцем.

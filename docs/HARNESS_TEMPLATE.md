@@ -92,6 +92,14 @@ Assess native build cache and multi-target graph tools (e.g. BuildKit/Buildx Bak
 - Set build/test budgets and checkpoints. Reuse successful evidence only for unchanged relevant inputs; rerun failed tests and affected regressions after fixes. Promote exact verified artifacts by immutable registry digest; distinguish local image ID, source commit and registry digest. Never rebuild after acceptance merely to publish. Record rollback and separate deployment authorization.
 - Do not duplicate a scenario across test levels unless explicitly required or justified by a regression risk; retain evidence for each applicable acceptance criterion.
 
+**Acceptance defect triage:**
+- A new regression blocks acceptance.
+- A pre-existing non-critical defect may be tracked separately and does not block unrelated acceptance after explicit owner approval; document evidence, impact, residual risk and follow-up.
+- A defect with unknown impact requires time-boxed diagnosis; if impact remains unknown, report a blocker rather than assume it is harmless.
+- A critical defect blocks acceptance regardless of when it originated.
+
+These rules do not waive mandatory security gates or AC/DoD. Record any owner-approved exception explicitly; never label an unverified check PASS.
+
 ## 3. Selection record (complete before implementation)
 
 Assessment date: YYYY-MM-DD
