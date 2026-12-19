@@ -7,8 +7,9 @@ profile=$1
 tag=$2
 [[ $tag =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ ]] || usage
 case "$profile" in
-  dev) targets=("${3:-php-dev}");;
-  acceptance|security|release) [[ $# == 2 ]] || usage; targets=(php nginx);;
+  dev) targets=("${3:-php-dev}"); bake_target=${targets[0]};;
+  acceptance|release) [[ $# == 2 ]] || usage; targets=(php nginx); bake_target=runtime;;
+  security) [[ $# == 2 ]] || usage; targets=(php nginx php-dev); bake_target=security;;
   *) usage;;
 esac
 case "${targets[0]}" in php|nginx|php-dev) ;; *) usage;; esac
@@ -20,17 +21,19 @@ if [[ -n $(git status --porcelain) ]]; then
 fi
 docker context show
 docker buildx version
+args=()
+case "$profile" in
+  security)
+    args+=(--pull)
+    for stage in php-build php-base composer-bin; do
+      args+=(--set "*.no-cache-filter+=$stage")
+    done
+    args+=(--set 'nginx.no-cache-filter+=nginx');;
+  release) args+=(--pull --no-cache);;
+esac
+TAG="$tag" docker buildx bake --file docker-bake.hcl --load "${args[@]}" "$bake_target"
 for target in "${targets[@]}"; do
-  args=()
-  case "$profile" in
-    security)
-      filters=php-build,php-base,composer-bin
-      [[ $target != nginx ]] || filters+=,nginx
-      args+=(--pull --no-cache-filter "$filters");;
-    release) args+=(--pull --no-cache);;
-  esac
   image="ghcr.io/mzhk-repo/drupal-$target:$tag"
-  docker buildx build --load "${args[@]}" --target "$target" -t "$image" .
   docker image inspect "$image" --format 'IMAGE_ID={{.Id}}'
 done
 [[ $(git rev-parse HEAD) == "$sha" && -z $(git status --porcelain) ]] || { echo "Checkout changed during build" >&2; exit 1; }

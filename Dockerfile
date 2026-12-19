@@ -48,7 +48,7 @@ COPY patches/drupal/ckeditor5-empty-disabled-plugins.patch /tmp/ckeditor5.patch
 COPY patches/drupal/canvas-translate-save-queue.patch /tmp/canvas-translate.patch
 COPY patches/drupal/canvas-translate-ai-link.patch /tmp/canvas-translate-ai-link.patch
 COPY patches/drupal/canvas-translate-index.global.js /tmp/canvas-translate-index.global.js
-RUN test "$(php -r 'require "vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("drupal/core");')" = '11.4.14' \
+RUN test "$(php -r 'require "vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("drupal/core");')" = '11.4.15' \
     && echo '890bfab03071367cdd81a0333e3c3e0b0aa55dba7238f057eec17fd576d9d878  /tmp/ckeditor5.patch' | sha256sum -c - \
     && echo '6bf19f9dd98044cb141f04d9e5519c19dbbf30e987aab871ab338eb3c53acfa4  web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/StyleSensibleElementConstraintValidator.php' | sha256sum -c - \
     && echo 'c9fb66a82abaeaac21320145d9253c745ee2c01f9c2558f4842495d65c534744  web/core/modules/ckeditor5/src/Plugin/Validation/Constraint/SourceEditingRedundantTagsConstraintValidator.php' | sha256sum -c - \

@@ -33,7 +33,7 @@ Read `.local/ai-runtime-staging.json` if available; refresh with `bash scripts/a
 
 ## Blockers / handoffs
 
-SECURITY blocked by Composer runtime advisories; Trivy Alpine advisory repository recognition remains unverified. No deployment authorization implied. Verify actual checkout and runtime before proceeding.
+SECURITY remediation Stage A/B in progress: active staging `jsonapi` and `graphql` are disabled (read-only check). Owner accepted Symfony Cache 7.4.27 because requested 8.1+ conflicts with Drupal core-recommended 11.4.15's var-exporter pin. Candidate lock selects Drupal 11.4.15 and 36 dependency updates; runtime/full Composer audits returned 0. Canvas versions are unchanged. Drupal 11.4.15 CKEditor original and patched file hashes match existing guards; patch applied with zero fuzz. Bake groups PHP, Nginx and php-dev in one SECURITY invocation; static checks do not establish actual shared-stage reuse. Composer CLI 2.11.4 official security and release review is pending operator web research. No new build or deployment. Trivy Alpine advisory repository recognition remains unverified.
 
 ## Maintenance
 

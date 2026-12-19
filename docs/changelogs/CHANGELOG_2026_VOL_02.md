@@ -2,6 +2,13 @@
 
 Continuation of VOL 01, rotated at approximately 600 lines.
 
+## 2026-12-19 — P3.2 security remediation and Bake preparation
+
+- Resolve Drupal 11.4.15 and affected security dependencies in an isolated worktree; owner accepted Symfony Cache 7.4.27. Runtime and full lockfile audits returned no advisories. Canvas versions and patch checksums are unchanged.
+- Upstream Drupal 11.4.15 CKEditor files matched the existing original hashes; the existing patch applied without fuzz and produced the guarded patched hashes. Only the Dockerfile Drupal version guard changed.
+- Group PHP, Nginx and php-dev SECURITY targets into one Bake invocation with selective invalidation. Bake `--print`, profile and negative-path mocks, Bash syntax, ShellCheck and Hadolint passed; actual build-stage reuse and image acceptance remain unverified. Composer CLI official advisory review is pending operator research.
+- Rollback: revert this change before deployment; no runtime operation was performed.
+
 ## 2026-12-19 — P3.2 Test Harness and TDD candidate checkpoint
 
 - Checkpoint 2 (agent-reported): `drupal_test` uses the local php-dev image, dedicated `drupal_harness_test` DB/user with schema-only grants (synthetic create/drop and denied active DB read verified), test-only secret/settings, no published ports or staging data mounts, read-only custom module mount with matching file SHA-256. PHP router listens on loopback `127.0.0.1:8888`; HTTP marker verified shared filesystem. Writable public path fixed; Kernel 1 test/11 assertions/3.34 s, Functional 1/21/10.93 s, Unit/PHPCS/PHPStan smoke passed. Scale to zero and restart verified. Full staging data invariance and setup duration not measured. Host wrapper provisioning/recovery still needs reproducible documentation in iteration 6.
